@@ -1,0 +1,55 @@
+# OS / temp
+.DS_Store
+*.tmp
+*.swp
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+**/secrets/
+*.pem
+*.key
+*.p12
+*.p8
+*.pfx
+*.cer
+*.mobileprovision
+*.keystore
+*.jks
+keystore.properties
+local.properties
+*.xcconfig.local
+Local.xcconfig
+google-services.json
+GoogleService-Info.plist
+.claude/settings.local.json
+
+# Android
+.gradle/
+build/
+captures/
+.idea/
+*.iml
+.externalNativeBuild/
+.cxx/
+.kotlin/
+*.apk
+*.aab
+*.hprof
+
+# iOS
+xcuserdata/
+*.xcuserstate
+DerivedData/
+*.ipa
+*.xcresult
+*.dSYM/
+
+# Evidence and mockup images
+.evidence/
+docs/02-design/mockups/**/*.png
+
+# Logs and local data
+*.log
+*.db
