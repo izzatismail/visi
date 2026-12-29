@@ -1,6 +1,6 @@
 # Visi: Product Requirements (version 1)
 
-**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29).** Drafted and revised 2026-12-29. One PRD for Android and iOS.
+**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29); amendment 2 (D45 to D47) is Proposed and awaiting approval.** Drafted and revised 2026-12-29. One PRD for Android and iOS.
 Source: [product brief](../00-overview/PROJECT-BRIEF.md) and the decisions in section 2.
 
 ## How to read the status column
@@ -11,6 +11,7 @@ Source: [product brief](../00-overview/PROJECT-BRIEF.md) and the decisions in se
 | Approved (Brief §n) | Marked [Confirmed] in the brief |
 | Approved (Standard) | The user's standing standard for all their projects |
 | Approved (Pn) | Drafter's wording or detail, accepted by the user on 2026-12-29. All are listed in section 16 |
+| Proposed (Dn) | A user decision of 2026-12-29 written into amendment 2; the amended wording is awaiting approval |
 | Unknown | Not stated by anyone. See section 17 |
 
 A row with two labels has a core and a detail approved from different sources.
@@ -77,6 +78,9 @@ Visi ("vision" in Malay) is a native mobile app for vision board journaling: set
 | D42 | A picked note over 80 characters fills the editable highlight line with its start, cut at a whole word. The note is unchanged, and the user can edit the line before export. |
 | D43 | Backups and export files also keep photo order, crops and layout choices. |
 | D44 | In a video, a month with no photos shows the chosen theme's placeholder art, never "+". |
+| D45 | In "Delete all", the question about the cloud backup has "Keep it" preselected. |
+| D46 | Deleting a goal asks for confirmation. |
+| D47 | The theme names Minimal, Warm and Dark stay in English in both languages. |
 
 ### Where decisions replace earlier statements
 
@@ -98,6 +102,8 @@ Visi ("vision" in Malay) is a native mobile app for vision board journaling: set
 | P26: the widget reflects edits to the month or theme | D36: there is no theme to change; it reflects edits to the month |
 | P57: theme fonts on the goal card and video | D36: in exported videos only |
 | P22: the export file holds goals, categories, notes, photos, results and settings | D43: also photo order, crops and layout choices |
+| P5, earlier MON-9: confirm before deleting a note or photo | D46: also before deleting a goal |
+| P27, GEN-1: all text is in English and Bahasa Malaysia | D47: except the theme names, which stay in English |
 
 Where this PRD and the brief differ, this PRD's approved decisions win. Brief items marked [Proposed] that are not carried into this PRD are not requirements. (Approved, P33)
 
@@ -129,7 +135,7 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | MON-6 | For a future month the user can set goal, category and photos; notes and result are unavailable until it starts. | Approved (D10) |
 | MON-7 | Result is Achieved, Partly or Not yet, and can be set during or after the month. | Approved (Brief §2, D11) |
 | MON-8 | Goal, category, result, notes and photos can always be edited and deleted. | Approved (D11) |
-| MON-9 | Deleting a note or photo asks for confirmation. | Approved (P5) |
+| MON-9 | Deleting a goal, note or photo asks for confirmation. | Approved (P5); goals are Proposed (D46) |
 | MON-10 | The app moves to the new year on 1 January; earlier years stay viewable. | Approved (D16) |
 | MON-11 | Every month of any stored year can be filled in, edited and deleted, as in MON-8; future months still follow MON-6. | Approved (P34), reading of D11 |
 | MON-12 | Goal text is limited to 80 characters, wherever it is entered. Both apps count characters the same way, so a goal accepted on one platform is accepted and restores on the other. | Approved (D37) |
@@ -228,7 +234,7 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | BAK-9 | Before exporting, the app says that anyone with the file can read the notes and see the photos in it. | Approved (P23) |
 | BAK-10 | Restore warns first, then replaces current data. | Approved (D19) |
 | BAK-11 | A restore that fails or is given an unreadable file leaves current data unchanged. | Approved (P24) |
-| BAK-12 | "Delete all" also asks whether to delete the cloud backup. | Approved (D19) |
+| BAK-12 | "Delete all" also asks whether to delete the cloud backup, with "Keep it" preselected. | Approved (D19); the preselection is Proposed (D45) |
 | BAK-13 | "Delete all" asks for confirmation before anything is removed. | Approved (P25) |
 | BAK-14 | Turning cloud backup off asks whether to keep or delete the cloud copy; keep is the default. | Approved (D34) |
 | BAK-15 | The iPhone's own iCloud device backup may include Visi data, even when Visi's cloud backup is off. | Approved (D31) |
@@ -298,7 +304,7 @@ Note for the technical plan: the Android project still has `android:allowBackup=
 
 | ID | Acceptance criterion | Status |
 |---|---|---|
-| GEN-1 | All app text, reminders, widget text and video text is available in English and Bahasa Malaysia. | Approved (Brief §1) for both languages; coverage list is Approved (P27) |
+| GEN-1 | All app text, reminders, widget text and video text is available in English and Bahasa Malaysia. The theme names Minimal, Warm and Dark stay in English in both. | Approved (Brief §1) for both languages; coverage list is Approved (P27); theme names are Proposed (D47) |
 | GEN-2 | The app follows the phone's language and falls back to English. | Approved (P28) |
 | GEN-3 | Android and iOS have the same screens, flows, wording and states, differing only where the operating system owns the behaviour, or where this PRD says so; other differences are listed in DESIGN.md. | Approved (Standard) |
 | GEN-4 | The system text-size setting works: at the largest setting, all text can be read and all controls can be reached. | Approved (Standard) for the setting; the test is Approved (P56) |
@@ -349,7 +355,7 @@ The user accepted all of these on 2026-12-29.
 | P2 | Goal and category can be skipped in setup. |
 | P3 | Theme can be changed in settings and applies to the app and widget. (Replaced by D35, D36) |
 | P4 | "Earlier months" means the current year; years before first use cannot be added. |
-| P5 | Confirm before deleting a note or photo. |
+| P5 | Confirm before deleting a note or photo. (Extended by D46) |
 | P6 | Starting prompts: "What went well?" and "What got in the way?" |
 | P7 | Note date defaults to today in the current month; in an earlier month the user picks a date within it; a date always falls inside its month; notes listed by date. |
 | P8 | Layout (single, 2x2, 3x3) remembered per month. |
@@ -371,7 +377,7 @@ The user accepted all of these on 2026-12-29.
 | P24 | A failed restore changes nothing. |
 | P25 | Confirm before "Delete all". |
 | P26 | Widget reflects edits to the month or theme. (Narrowed by D36) |
-| P27 | Both languages cover app text, reminders, widget and video text. |
+| P27 | Both languages cover app text, reminders, widget and video text. (Narrowed by D47) |
 | P28 | Follow the phone's language, fall back to English. |
 | P29 | The listed main actions work with TalkBack and VoiceOver. |
 | P30 | Compress photos, keeping at least 1920 pixels on the long edge. |
