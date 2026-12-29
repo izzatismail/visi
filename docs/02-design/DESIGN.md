@@ -159,7 +159,7 @@ The widget uses the app font. Community reports say Android widgets (Glance and 
 
 ## 7. Mockups
 
-Saved images and their checksums: [mockups/README.md](mockups/README.md), 90 images, local only. Penpot pages: `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Large text and dark`, after `Components`.
+Saved images and their checksums: [mockups/README.md](mockups/README.md), 90 images, local only (see the gaps below). Penpot pages: `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Large text and dark`, after `Components`.
 
 The user accepted the look, the 2x2 card, the video themes, the placeholder grey strength and cutting long goals with "…" (2026-12-29). This is not approval of these documents or images.
 
@@ -171,8 +171,14 @@ The user accepted the look, the 2x2 card, the video themes, the placeholder grey
 
 **Large text.** At large sizes the goal card grows over neighbouring tiles and stays centred; the screen scrolls and Add stays pinned. Settings rows grow and wrap. The images show the top of each scrolled screen.
 
-**Bahasa Malaysia.** Sample wording only, to check that longer text fits; the product owner checks the wording. The theme names Minimal, Warm and Dark are left in English (not decided).
+**Bahasa Malaysia.** Sample wording only, to check that longer text fits; the product owner checks the wording. The theme names Minimal, Warm and Dark stay in English (user, 2026-12-29; PRD D47, amendment 2 Proposed). No Malay version of the delete dialogs is drawn.
 
-**Wording.** All on-screen text is Proposed draft copy, including the video title "My year in goals" and the message heading "To me".
+**Wording.** On-screen text is Proposed draft copy, except the video title "My year in goals" and the message heading "To me", which the user accepted on 2026-12-29.
+
+**Confirm dialogs (user, 2026-12-29).**
+- Delete all: title "Are you sure?"; body "Your goals, notes, photos, results and settings on this phone will be deleted. This cannot be undone." "Keep it" stays preselected for the cloud copy (D45, Proposed).
+- Delete goal (D46, Proposed): title "Delete this goal?"; body "This cannot be undone." Whether the category, result, notes and photos are deleted with the goal is **not decided**, so the dialog claims neither.
+
+**Images behind the design (2026-12-29).** `delete-all-confirm-light` and `delete-all-confirm-dark` still show the old title "Delete everything?", and `goal-delete-confirm-light` has no image. The Penpot boards are updated, but Penpot was not loading the font, and exports with a substitute font are not allowed.
 
 **Not drawn:** system screens (pickers, permission prompts, share sheets, date and time pickers); the licences list; the privacy policy page; the widgets' data-unavailable state; iPhone Duo, Fold8 and Fold8 Ultra device shapes, folded and unfolded; square versions of the intro, summary and message frames; video motion and timing.

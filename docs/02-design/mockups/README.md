@@ -4,7 +4,9 @@
 
 Penpot file ID: `f58314f6-2d68-802a-8009-2a7b200a7d84`
 
-Pages, in flow order: `Components`, `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Large text and dark`. (Penpot lists the two newest pages at the end; the numbers give the order.)
+Pages, in flow order: `Components`, `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Large text and dark`. (Penpot lists `1 Setup` and `5 Backup and settings` at the end until the pages are dragged into order by hand; the plugin API cannot reorder pages.)
+
+**Pending exports (2026-12-29):** `delete-all-confirm-light` and `-dark` below are out of date (old title "Delete everything?"; the board now says "Are you sure?"). Board `goal-delete-confirm-light` (`5ef3fd63-addc-80c0-8009-2b806dba2f10`, page `2 Month`, PRD amendment 2, Proposed) has no image yet. Do not build from or approve those two dialogs until re-exported.
 
 Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minimal` / `-warm` / `-dark`.
 

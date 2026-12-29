@@ -38,7 +38,7 @@ Setup has no theme step (SET-2), so there is no S01; other IDs are unchanged.
 | S04 | Setup: reminders | What is sent and when (15th, last day, 8pm; 1st if no goal). "Allow reminders", "Not now". | default, system prompt, refused | SET-5, REM-1 to REM-4, REM-6 |
 | S05 | Month (home) | Top bar: year, recap, settings. Month with previous/next arrows and layout switch (single, 2x2, 3x3). Photo grid with centred goal card. Result chip. Notes by date. One large Add button. | see section 3 | MON-1 to MON-11, PHO-3, PHO-6, PHO-7, PHO-10, LAY-2 to LAY-6 |
 | S06 | Add sheet | Note, Photos, Goal, Result. Unavailable items are explained, not hidden. | current or past month; future month (Note and Result unavailable: "Opens on 1 March") | MON-4, MON-6 |
-| S07 | Goal | Goal text (up to 80 characters, with a counter), category, Save, Delete goal. | new, edit, at limit, unsaved changes, save failed | MON-2, MON-6, MON-8, MON-12 |
+| S07 | Goal | Goal text (up to 80 characters, with a counter), category, Save, Delete goal (confirmed first, PRD amendment 2, Proposed). | new, edit, at limit, unsaved changes, save failed, delete confirm | MON-2, MON-6, MON-8, MON-12 |
 | S08 | Result | Achieved, Partly, Not yet; Clear. | none, selected | MON-7, MON-8, REC-9 |
 | S09 | Note | Date, text, optional prompts ("What went well?", "What got in the way?"). Save, Delete. | new, edit, draft kept, save failed, delete confirm | NOTE-1 to NOTE-4, MON-8, MON-9 |
 | S10 | Photos | All of the month's photos (up to 9). Add, swap, delete, reorder, choose which show in single and 2x2 and which 8 show in 3x3. Count "4 of 9". | empty, partly, full (Add disabled with reason), importing, import failed, not enough storage, camera refused, delete confirm | PHO-1, PHO-2, PHO-4, PHO-5, PHO-8, PHO-9, PHO-11, PHO-12, MON-9 |
@@ -53,7 +53,7 @@ Setup has no theme step (SET-2), so there is no S01; other IDs are unchanged.
 | S19 | Reminders | Mid-month on/off, month-end on/off, 1st nudge on/off, time. | on; notifications refused: banner "Turn on in phone settings" with a button, shown here only | REM-3, REM-6, REM-9 |
 | S20 | Backup | Turn on (states where the copy goes), last success, latest attempt, turn off (keep or delete, keep preselected), Disconnect Google Drive (Android). | off, turning on, on, backing up, failed, no network, existing copy found (restore or replace), another phone wrote last (paused), deletion failed with Retry | BAK-2, BAK-14, BAK-17 to BAK-19, BAK-24 to BAK-28 |
 | S21 | Export file and restore | Export with "anyone with the file can read your notes and see your photos"; restore with replace warning. | idle, working, done, cancelled, rejected (damaged, too large, newer version, rule-breaking), failed with data unchanged | BAK-6 to BAK-11, BAK-20, BAK-21, BAK-29 |
-| S22 | Delete all | What is removed and what is not; cloud copy choice ("Keep it" preselected, Proposed); confirm. | confirm, deleting, done (back to S01), cloud deletion failed with Retry | BAK-12, BAK-13, BAK-16, BAK-22 to BAK-24 |
+| S22 | Delete all | What is removed and what is not; cloud copy choice ("Keep it" preselected); confirm ("Are you sure?"). | confirm, deleting, done (back to S01), cloud deletion failed with Retry | BAK-12, BAK-13, BAK-16, BAK-22 to BAK-24 |
 | W1 | Widget small | Month, goal, one photo. | see section 4 | WID-1 to WID-6 |
 | W2 | Widget medium | Photo beside month and goal. | see section 4 | WID-1 to WID-6 |
 
