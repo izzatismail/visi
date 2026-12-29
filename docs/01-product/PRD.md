@@ -1,6 +1,6 @@
 # Visi: Product Requirements (version 1)
 
-**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29); amendment 2 (D45 to D47) is Proposed and awaiting approval.** Drafted and revised 2026-12-29. One PRD for Android and iOS.
+**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29); amendment 2 (D45 to D50) is Proposed and awaiting approval.** Drafted and revised 2026-12-29. One PRD for Android and iOS.
 Source: [product brief](../00-overview/PROJECT-BRIEF.md) and the decisions in section 2.
 
 ## How to read the status column
@@ -81,6 +81,9 @@ Visi ("vision" in Malay) is a native mobile app for vision board journaling: set
 | D45 | In "Delete all", the question about the cloud backup has "Keep it" preselected. |
 | D46 | Deleting a goal asks for confirmation. It removes the goal's category and result and keeps that month's notes and photos. |
 | D47 | The theme names Minimal, Warm and Dark stay in English in both languages. |
+| D48 | The "message to yourself" is limited to 80 characters. |
+| D49 | When a goal's text is erased to empty, Save is disabled; a goal is removed only by Delete, which asks first. |
+| D50 | A month with no goal has no result; "Set result" is offered only when the month has a goal. |
 
 ### Where decisions replace earlier statements
 
@@ -104,6 +107,7 @@ Visi ("vision" in Malay) is a native mobile app for vision board journaling: set
 | P22: the export file holds goals, categories, notes, photos, results and settings | D43: also photo order, crops and layout choices |
 | P5, earlier MON-9: confirm before deleting a note or photo | D46: also before deleting a goal |
 | P27, GEN-1: all text is in English and Bahasa Malaysia | D47: except the theme names, which stay in English |
+| D11, MON-7: the result can be set during or after the month | D50: only when the month has a goal |
 
 Where this PRD and the brief differ, this PRD's approved decisions win. Brief items marked [Proposed] that are not carried into this PRD are not requirements. (Approved, P33)
 
@@ -133,12 +137,13 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | MON-4 | The user can swipe between months; there is one large Add button. | Approved (D2) |
 | MON-5 | Earlier months of the current year can be filled in at any time. There is no streak, no missed-month score or count, and no message about unfilled months. | Approved (D3, D9); "current year" is Approved (P4) |
 | MON-6 | For a future month the user can set goal, category and photos; notes and result are unavailable until it starts. | Approved (D10) |
-| MON-7 | Result is Achieved, Partly or Not yet, and can be set during or after the month. | Approved (Brief §2, D11) |
+| MON-7 | Result is Achieved, Partly or Not yet, and can be set during or after the month. A month with no goal has no result; "Set result" is offered only when the month has a goal. | Approved (Brief §2, D11); the goal condition is Proposed (D50) |
 | MON-8 | Goal, category, result, notes and photos can always be edited and deleted. | Approved (D11) |
 | MON-9 | Deleting a goal, note or photo asks for confirmation. Deleting a goal removes its category and result and keeps that month's notes and photos. | Approved (P5); goals are Proposed (D46) |
 | MON-10 | The app moves to the new year on 1 January; earlier years stay viewable. | Approved (D16) |
 | MON-11 | Every month of any stored year can be filled in, edited and deleted, as in MON-8; future months still follow MON-6. | Approved (P34), reading of D11 |
 | MON-12 | Goal text is limited to 80 characters, wherever it is entered. Both apps count characters the same way, so a goal accepted on one platform is accepted and restores on the other. | Approved (D37) |
+| MON-13 | When a goal's text is erased to empty, Save is disabled. A goal is removed only by Delete, which asks first (MON-9). | Proposed (D49) |
 
 ## 5. Notes
 
@@ -198,7 +203,7 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | REC-4 | Short video lasts about 30 seconds, is a trimmed version of the full one, has goals and up to 3 photos per month, no notes or message, and hides results by default. The photos are picked automatically from those not hidden: the single-view photo first, then the user's order. | Approved (D13, D14, D33); the 3-photo limit and picking are Approved (D38) |
 | REC-5 | Before export the user can hide any month or photo, choose highlight lines or leave them out (the only place a note appears), pick a theme (Minimal is always preselected), choose vertical or square, and hide results in either video. Results are shown by default in the full video. | Approved (Brief §5, D12, D15, D25); how hiding notes works is Approved (P38); the full video default is Approved (D40); the preselected theme is Approved (D41) |
 | REC-6 | The highlight line is a picked note or a typed line; if neither, the month has none. A highlight line is at most 80 characters. A longer picked note fills the editable highlight line with its start, cut at a whole word; the note is unchanged, and the user can edit the line before export. | Approved (D12); the limit and cut are Approved (D37, D42) |
-| REC-7 | The message to yourself is off by default, chosen at export and appears only in the full video. | Approved (D13) |
+| REC-7 | The message to yourself is off by default, chosen at export and appears only in the full video. It is at most 80 characters, counted as in MON-12. | Approved (D13); the limit is Proposed (D48) |
 | REC-8 | Goals without a category appear as "No category" in the summary. | Approved (D5) |
 | REC-9 | "Not yet" is worded gently: it is never shown as "failed" or "missed", and has no cross mark or warning colour. | Approved (D15) for gentle wording; the test is Approved (P39) |
 | REC-10 | The user previews the video before saving it. | Approved (D15) |
