@@ -1,9 +1,9 @@
 # Visi
 
-Monthly goals journal for Android and iOS: one goal per month, notes and photos, and an exportable year-end video. Separate native apps in one repo. Android first, then iOS.
+Monthly goals journal for Android and iOS: one goal per month, notes and photos, and an exportable year-end video. Separate native apps in one repo. Both are in version 1, built in tandem (Android then iOS for each build task) and launched the same day.
 
 - Brief: `docs/00-overview/PROJECT-BRIEF.md`. Items marked [Proposed] are not requirements until confirmed.
-- PRD: not written yet.
+- PRD: `docs/01-product/PRD.md` (approved 2026-12-29).
 - Android: `android/`. iOS: `ios/`.
 
 ## Rules
