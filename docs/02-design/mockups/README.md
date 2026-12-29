@@ -34,7 +34,7 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/month-add-sheet-light.png` | S06 | current month | light | MON-4 | `5ef3fd63-addc-80c0-8009-2b6ce65d8cbf` | `a851847fc02a574daf7758d976f1fffb4eed743d67e45aa849ec0f723cfeb336` |
 | `mobile/month-add-sheet-future-light.png` | S06 | future month | light | MON-6 | `5ef3fd63-addc-80c0-8009-2b6ce6e1fed9` | `db29c9f1769fa028e176190591b758c859828c9d7dcb72bd3593631a2ee76871` |
 | `mobile/goal-edit-light.png` | S07 | edit | light | MON-2, MON-8, MON-12 | `5ef3fd63-addc-80c0-8009-2b6d1dcad946` | `162f8fe086c5b0c14908ccc0fdbfef34a694548fdaa5b15248ddd34164c319ca` |
-| `mobile/goal-edit-empty-light.png` | S07 | empty goal, Save disabled | light | MON-13 (D49, Proposed) | `47afb6b8-84e5-8036-8009-2b9a9bbb0512` | `66071005ad0c1136cbd04c25c7553c6cf5939de281c7c825c1c5974030b8e5e6` |
+| `mobile/goal-edit-empty-light.png` | S07 | empty goal, Save disabled | light | MON-13 (D49, Proposed) | `47afb6b8-84e5-8036-8009-2b9a9bbb0512` | `e45dbee6b89250f5b33d1fbd953145af46c65220afd6bfaff0d6ef29f5003566` |
 | `mobile/goal-delete-confirm-light.png` | S07 | delete confirm | light | MON-9 (D46, Proposed) | `5ef3fd63-addc-80c0-8009-2b806dba2f10` | `e7bbca91c701e77c5b86773cfbd369e2cd2bd74b795723fe934ee6a4c26b8602` |
 | `mobile/result-sheet-light.png` | S08 | Partly selected | light | MON-7, REC-9 | `5ef3fd63-addc-80c0-8009-2b6d1e3a8792` | `7931589f9d2dbab085b4f3fa935d3dac5ecb1ef52e9b5c22a19de8154a84fcca` |
 | `mobile/note-new-light.png` | S09 | new | light | NOTE-1 to NOTE-4 | `5ef3fd63-addc-80c0-8009-2b6d1ec4dffc` | `4b9f8c625356e811eb7272fbd811b2974f374f0ae21db02cbc0ecd4a7602069c` |
@@ -56,7 +56,7 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/recap-content-trimmed-light.png` | S14 | note trimmed | light | REC-6 | `5ef3fd63-addc-80c0-8009-2b6d55b106c7` | `d66d8c47a4da72cc9932e87a22549a5973ec2d610b8d55919298a21000fa8786` |
 | `mobile/recap-content-all-hidden-light.png` | S14 | all hidden | light | REC-5, REC-17 | `5ef3fd63-addc-80c0-8009-2b6d55eab0a7` | `831b33d392d6af3013dd346371da2a5b3902b4c09ab2002ff83af5b820dc24c6` |
 | `mobile/recap-content-short-light.png` | S14 | short video | light | REC-4, REC-22 | `5ef3fd63-addc-80c0-8009-2b6d98328e9b` | `dd2fa0c9070e8c5fd6c39af214ea4738315639d72df7e3ab0919e9dcef04306c` |
-| `mobile/recap-content-message-light.png` | S14 | message on | light | REC-7 | `5ef3fd63-addc-80c0-8009-2b6d986c2adc` | `5111f1a82bd47dbae83447c2367af22a320865c409700253971b106a5a6a4fb2` |
+| `mobile/recap-content-message-light.png` | S14 | message on | light | REC-7 | `5ef3fd63-addc-80c0-8009-2b6d986c2adc` | `992cbad26090586cc7bfae6d8166eadacdf204f7f05b5b65f905ded2d32923a7` |
 | `mobile/recap-content-message-limit-light.png` | S14 | message at 80 | light | REC-7 (D48, Proposed) | `47afb6b8-84e5-8036-8009-2b9b3faaa85f` | `a5a41fd63a57e998bdf3a5e27d0421084eab0d766fc588f822684249ec6f823c` |
 | `mobile/recap-pick-note-light.png` | S14 | pick a note | light | REC-6 | `5ef3fd63-addc-80c0-8009-2b6d98a3e2f3` | `cb97cb4b91d8eb1471a30363bf6ea992d7fc71d62bcd1426aeda3f06176807b3` |
 | `mobile/recap-preview-playing-light.png` | S15 | playing | light | REC-10, REC-11 | `5ef3fd63-addc-80c0-8009-2b6d56246a9c` | `dcaa7762a599a06dc9bb6f405a568da07e1f0f5628a821646b1dd5199a752a71` |
@@ -110,4 +110,4 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/month-add-sheet-dark.png` | S06 | current month | dark | THM-7 | `5ef3fd63-addc-80c0-8009-2b6e494ca4fb` | `970e9bc403d4470e7cedb5179d5898df83b8f4be84225275e7575dd210dd23ee` |
 | `mobile/recap-options-default-dark.png` | S13 | default | dark | THM-7 | `5ef3fd63-addc-80c0-8009-2b6e49dcbc8d` | `3293bf735cb151593c1c38cd6d3acee66a3b0fbfe5b8675fa9b3ed263751da69` |
 | `mobile/backup-failed-dark.png` | S20 | failed | dark | BAK-26, THM-7 | `5ef3fd63-addc-80c0-8009-2b6e4a4bb3fc` | `239e930cd1d18ae660ff85d59e733b62f2d7655f9b23a8222336fa8f9148d95a` |
-| `mobile/delete-all-confirm-dark.png` | S22 | confirm | dark | BAK-13, THM-7 | `5ef3fd63-addc-80c0-8009-2b6e4a848406` | `caa25e8dc870b6485e6b844b0bfb4a333c45400c780296bd1673f45b8578f71b` |
+| `mobile/delete-all-confirm-dark.png` | S22 | confirm | dark | BAK-13, THM-7 | `5ef3fd63-addc-80c0-8009-2b6e4a848406` | `a2bc6dc9475225719c7def73c7b130a6a7c08b9f1cee3b9b498b398ead1f8438` |

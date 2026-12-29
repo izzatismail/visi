@@ -123,6 +123,8 @@ Sizes are for a 540 x 960 design frame and scale with the export size; they do n
 
 ## Components
 
+A disabled button uses a `color.slot` fill with a `color.textMuted` label, and no border or opacity change (measured 5.6 light, 6.8 dark). A disabled icon button, such as the arrow past the latest year, is shown at 38% opacity.
+
 | Component | Variants | States |
 |---|---|---|
 | Button | primary, secondary, text, destructive | default, pressed, disabled with reason, working |

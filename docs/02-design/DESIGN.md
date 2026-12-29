@@ -185,7 +185,7 @@ The user accepted the look, the 2x2 card, the video themes, the placeholder grey
 
 **Components.** Switch, chip, radio, settings row, banner, dialog and the Travel empty slot are registered in light and dark, and screens use instances of them. Still plain drawings, because their content differs from the component: sheets, banners with no action or two actions, the dialogs that hold choices, and some large-text settings rows.
 
-**Input rules (user, 2026-12-29; PRD amendment 2, Proposed).** The message to yourself has a counter and stops at 80 characters. Save is disabled when a goal is erased to empty. "Set result" shows only for a month with a goal.
+**Input rules (user, 2026-12-29; PRD amendment 2, Proposed).** The message to yourself has a counter and stops at 80 characters. Save is disabled when a goal is erased to empty. A category is saved only with a goal. "Set result" shows only for a month with a goal.
 
 **Video photo choice.** In "What goes in", each month has a photo chooser for the full and short video; turning a photo off leaves it in the month (REC-5, REC-4).
 
