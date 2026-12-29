@@ -159,12 +159,20 @@ The widget uses the app font. Community reports say Android widgets (Glance and 
 
 ## 7. Mockups
 
-Saved images and their checksums: [mockups/README.md](mockups/README.md). Images are local only.
+Saved images and their checksums: [mockups/README.md](mockups/README.md), 90 images, local only. Penpot pages: `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Large text and dark`, after `Components`.
 
-**First set (for the user to react to):** month 3x3 filled (light, dark), 3x3 partly filled, 2x2 partly filled (light, dark), empty month, unfolded, widget states (light, dark), one video month frame in each theme.
+The user accepted the look, the 2x2 card, the video themes, the placeholder grey strength and cutting long goals with "…" (2026-12-29). This is not approval of these documents or images.
 
 **File name suffixes (accepted exception to the project standard, user, 2026-12-29):** app and widget screens end `-light` or `-dark`; video theme screens end `-minimal`, `-warm` or `-dark`. The `video-` prefix keeps the Dark theme apart from dark mode.
 
-**Known limits of the first set:** the goal shown is short (an 80-character goal does not fit the 3x3 tile or the small widget and is cut with an ellipsis there); no Bahasa Malaysia, largest text size, square video or foldable device shapes yet; photos are simple drawn samples.
+**Light and dark coverage.** Dark mode changes only the colour tokens, so most screens are drawn in light only. Dark is drawn where colour carries risk: the month (3x3, 2x2 with empty slots, unfolded), the widgets, a sheet, a settings list, the recap choices (chips and switches), an error banner and a destructive dialog. Every other screen uses the same components and tokens in dark.
 
-**Later:** setup, sheets and editors, photos, recap and export, settings, backup, delete, large-text and Bahasa Malaysia checks, and the foldable shapes from the brief (iPhone Duo, Fold8, Fold8 Ultra, folded and unfolded).
+**Video frames.** Intro, summary and message are drawn in one theme each; they differ between themes only in tokens and display font. A month with no photos is drawn in all three.
+
+**Large text.** At large sizes the goal card grows over neighbouring tiles and stays centred; the screen scrolls and Add stays pinned. Settings rows grow and wrap. The images show the top of each scrolled screen.
+
+**Bahasa Malaysia.** Sample wording only, to check that longer text fits; the product owner checks the wording. The theme names Minimal, Warm and Dark are left in English (not decided).
+
+**Wording.** All on-screen text is Proposed draft copy, including the video title "My year in goals" and the message heading "To me".
+
+**Not drawn:** system screens (pickers, permission prompts, share sheets, date and time pickers); the licences list; the privacy policy page; the widgets' data-unavailable state; iPhone Duo, Fold8 and Fold8 Ultra device shapes, folded and unfolded; square versions of the intro, summary and message frames; video motion and timing.
