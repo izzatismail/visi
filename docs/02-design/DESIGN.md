@@ -96,6 +96,23 @@ Hidden: month name on the app surface colour only.
 ```
 Text sits on a solid panel, not directly on the photo. The goal is cut at 2 lines (small) and 3 lines (medium).
 
+### Export animations (S16; user's request, 2026-12-29)
+Three original animations made for Visi from its own landscape, sun, hill and path shapes and app colours. Nothing is copied or downloaded, so no third-party artwork licence applies. Files are shared by both apps: `shared/animations/`. Preview: [export-animations.html](previews/export-animations.html) (needs a connection to load the preview player).
+
+| File | State | Play | Length at 60 fps | Still frame |
+|---|---|---|---|---|
+| `export-progress.json` | exporting | loops | 2 s (120 frames) | 0 |
+| `export-done.json` | done, saved | once, then holds | 1.5 s (90 frames) | 89 |
+| `export-failed.json` | failed, not enough storage | once, then holds | 1.25 s (75 frames) | 74 |
+
+- **Size and place:** 200 x 140 dp/pt, centred above the title text. On short screens or at large text sizes the screen scrolls; the animation may shrink but never pushes the buttons off screen (Proposed).
+- **Tone:** failure is calm, a cloud passing over the sun. No red, cross or warning sign.
+- **Reduce motion:** show the still frame, without playing.
+- **Screen readers:** decorative and hidden; the text and progress value carry the meaning.
+- **Dark mode:** the files hold the light colours. Each colour sits in a group named after its token (`c-slot`, `c-slotArt`, `c-slotLight`, `c-onSlot`, `c-primary`, `c-onPrimary`), and the app overrides fill and stroke colours by that name. Runtime colour override in lottie-android and lottie-ios is **unverified**; the technical plan tests it, and separate dark files are the fallback.
+- **Player:** showing these needs a Lottie player library on each platform (lottie-android, lottie-ios). This is a new dependency for the technical plan, which also checks its licence, version and app size.
+- **Format:** shapes, transforms, easing and one trim path only; no images, fonts, masks or expressions. The project's [feature table](https://github.com/airbnb/lottie/blob/master/supported-features.md) lists these for Android and iOS. Playback in the two native players is **unverified**.
+
 ## 3. Platform differences (GEN-3)
 
 | Area | Android | iOS |

@@ -61,9 +61,9 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/recap-pick-note-light.png` | S14 | pick a note | light | REC-6 | `5ef3fd63-addc-80c0-8009-2b6d98a3e2f3` | `cb97cb4b91d8eb1471a30363bf6ea992d7fc71d62bcd1426aeda3f06176807b3` |
 | `mobile/recap-preview-playing-light.png` | S15 | playing | light | REC-10, REC-11 | `5ef3fd63-addc-80c0-8009-2b6d56246a9c` | `dcaa7762a599a06dc9bb6f405a568da07e1f0f5628a821646b1dd5199a752a71` |
 | `mobile/recap-preview-failed-light.png` | S15 | failed | light | Proposed state, REC-10 | `5ef3fd63-addc-80c0-8009-2b6d5656c9ed` | `325bbece4ec858d0cc72c43700746cf26410e839aeadfe7b5a82393eab694468` |
-| `mobile/export-progress-light.png` | S16 | exporting | light | REC-12, REC-18 | `5ef3fd63-addc-80c0-8009-2b6d56755dac` | `238c318821a29072e279dcd8f1a144967186ee560c12577dfb90200641226e3d` |
-| `mobile/export-done-light.png` | S16 | done | light | REC-13, REC-18 | `5ef3fd63-addc-80c0-8009-2b6d56921152` | `8446c96464c97dcc3cd531e507e005e9e623a90bafd664bd70c00fc52c113fe4` |
-| `mobile/export-failed-light.png` | S16 | failed | light | REC-18 | `5ef3fd63-addc-80c0-8009-2b6d56b53bae` | `7cd68428be1198a48eb84a7e1397d2c5d7c453482ad20ee4bb8c45d6e2a7c3c9` |
+| `mobile/export-progress-light.png` | S16 | exporting | light | REC-12, REC-18 | `5ef3fd63-addc-80c0-8009-2b6d56755dac` | `3ff70b88ec93a4b8ee91a666a4147eeed786e2e89f39b061f665973c4ec48c48` |
+| `mobile/export-done-light.png` | S16 | done | light | REC-13, REC-18 | `5ef3fd63-addc-80c0-8009-2b6d56921152` | `41a1713dd4ac0c0e5b7a52ef61c2bbdea4bdce17f13d341a78e8debb6833d8e4` |
+| `mobile/export-failed-light.png` | S16 | failed | light | REC-18 | `5ef3fd63-addc-80c0-8009-2b6d56b53bae` | `5664228230ac6ec05b0a6ded13f10e469f27de847755c2a10b7357f4f568fae6` |
 | `mobile/next-year-partly-light.png` | S17 | partly filled | light | REC-13, REC-14 | `5ef3fd63-addc-80c0-8009-2b6d56d36d7c` | `55fc7a17f8f17ee4f468bbec5e44a2a2356842a84f6fa68cbac13c82ac0161b0` |
 | `mobile/video-intro-minimal.png` | Video intro | title and year | Minimal (video) | REC-2 | `5ef3fd63-addc-80c0-8009-2b6d9709cf9c` | `55bf6e155820177a6f032cc28f395c64b523f49658ee8f8799c37d8666fe331b` |
 | `mobile/video-month-notyet-warm.png` | Video month | Not yet | Warm (video) | REC-9 | `5ef3fd63-addc-80c0-8009-2b6d96186ce4` | `71ae86841e5f4ed5a4e967acfb03d2d9a5b44ab83d67bd5953e107f29ad1c468` |
