@@ -6,8 +6,6 @@ Penpot file ID: `f58314f6-2d68-802a-8009-2a7b200a7d84`
 
 Pages, in flow order: `Components`, `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Large text and dark`. (Penpot lists `1 Setup` and `5 Backup and settings` at the end until the pages are dragged into order by hand; the plugin API cannot reorder pages.)
 
-**Pending exports (2026-12-29):** `delete-all-confirm-light` and `-dark` below are out of date (old title "Delete everything?"; the board now says "Are you sure?"). Board `goal-delete-confirm-light` (`5ef3fd63-addc-80c0-8009-2b806dba2f10`, page `2 Month`, PRD amendment 2, Proposed) has no image yet. Do not build from or approve those two dialogs until re-exported.
-
 Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minimal` / `-warm` / `-dark`.
 
 | File | Screen | State | Theme or mode | Requirement | Board ID | SHA-256 |
@@ -21,13 +19,13 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/month-3x3-filled-dark.png` | S05 Month | 3x3, filled | dark | THM-7 | `5ef3fd63-addc-80c0-8009-2b64349c070e` | `4146ca314101642356d2a95d4984b07d922e9cdfef81d2bc217d8be7505508ed` |
 | `mobile/month-2x2-partly-dark.png` | S05 Month | 2x2, partly filled | dark | PHO-6, THM-7 | `5ef3fd63-addc-80c0-8009-2b6b1de8ceee` | `a10251b103c998381730877a3099d4908959955b99d26295a54d9bf466048e36` |
 | `mobile/widgets-states-dark.png` | W1, W2 Widgets | photo, no photo, no goal, hidden | dark | WID-1, WID-2, WID-5, THM-7 | `5ef3fd63-addc-80c0-8009-2b64612caa27` | `9dda44fbc49b0d444942ba6cd6f882a7f4c8fb7233b47f2cf8056cd4b7599108` |
-| `mobile/video-month-minimal.png` | Video month frame | achieved, with highlight line | Minimal (video) | REC-2, THM-1 | `5ef3fd63-addc-80c0-8009-2b6466cd0724` | `bb1f0f762042f521e4f346128285551c963b1a178ce3596a07a20c0177af109e` |
+| `mobile/video-month-minimal.png` | Video month frame | achieved, with highlight line | Minimal (video) | REC-2, THM-1 | `5ef3fd63-addc-80c0-8009-2b6466cd0724` | `e1cf6333ee542099b02b6b956ff38ab9057d52e1fca85dcde4cbdbe2e4a59e32` |
 | `mobile/video-month-warm.png` | Video month frame | achieved, with highlight line | Warm (video) | REC-2, THM-1, GEN-9 | `5ef3fd63-addc-80c0-8009-2b6466fc42ff` | `8e6ae9529ff46e49229edbdc0cbc006612335527743c643a86b29f77ea7515dd` |
 | `mobile/video-month-dark.png` | Video month frame | achieved, with highlight line | Dark (video) | REC-2, THM-1, GEN-9 | `5ef3fd63-addc-80c0-8009-2b646721ae18` | `64d0b5dc1200c53a19beaa1b51ed619b4c30fcc883c949e940f23ce91e7930ca` |
 | `mobile/setup-goal-empty-light.png` | S02 | empty | light | SET-2, SET-3, SET-6, MON-2 | `5ef3fd63-addc-80c0-8009-2b6ca461b4eb` | `0b41d1f71176222444dd7683056271265aa9122028ddfbcf4b143df3efc4e9ee` |
 | `mobile/setup-goal-limit-light.png` | S02 | 80 characters | light | MON-12 | `5ef3fd63-addc-80c0-8009-2b6ca4b13bb2` | `d4915d56938b982f43ab7f93c8cf14a1b3accd6c922aa54119a530bb27430ffd` |
 | `mobile/setup-photos-partly-light.png` | S03 | partly filled | light | SET-4, PHO-1, PHO-2 | `5ef3fd63-addc-80c0-8009-2b6ca4f79e01` | `5742175c852695e57f2db4c9330f3d4de7b4d74a8cbfacb65ff787a8342a6b96` |
-| `mobile/setup-photos-camera-refused-light.png` | S03 | camera refused | light | PHO-9 | `5ef3fd63-addc-80c0-8009-2b6ca541140d` | `6f0d1039eebc1befaad92faf4a00e2d4ba9e17a5fbbb1d68b2ced5b9770babac` |
+| `mobile/setup-photos-camera-refused-light.png` | S03 | camera refused | light | PHO-9 | `5ef3fd63-addc-80c0-8009-2b6ca541140d` | `6235c69a43358e17559fec0ce932dda83ddf0c9527ade664e6c9d0572d2b2bb7` |
 | `mobile/setup-reminders-default-light.png` | S04 | default | light | SET-5, REM-1 to REM-4 | `5ef3fd63-addc-80c0-8009-2b6ca5978c88` | `4e7f43dafdb6bf4f57765b86e38387748d1960dfc5a0496da9a4aed83aa9d4d9` |
 | `mobile/month-future-light.png` | S05 | future month | light | MON-6 | `5ef3fd63-addc-80c0-8009-2b6ce54dcf27` | `6bdee243ed19c74627dfb3728cdf25c989143973fa5b6a71efaa8857d3bdcd53` |
 | `mobile/month-load-failed-light.png` | S05 | load failed | light | Proposed state | `5ef3fd63-addc-80c0-8009-2b6ce58cd340` | `dbe3a527caa3d02173215d5ad2f07c1bdfd1e52642bf233a36daabd34c9d0b95` |
@@ -36,6 +34,7 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/month-add-sheet-light.png` | S06 | current month | light | MON-4 | `5ef3fd63-addc-80c0-8009-2b6ce65d8cbf` | `a851847fc02a574daf7758d976f1fffb4eed743d67e45aa849ec0f723cfeb336` |
 | `mobile/month-add-sheet-future-light.png` | S06 | future month | light | MON-6 | `5ef3fd63-addc-80c0-8009-2b6ce6e1fed9` | `db29c9f1769fa028e176190591b758c859828c9d7dcb72bd3593631a2ee76871` |
 | `mobile/goal-edit-light.png` | S07 | edit | light | MON-2, MON-8, MON-12 | `5ef3fd63-addc-80c0-8009-2b6d1dcad946` | `162f8fe086c5b0c14908ccc0fdbfef34a694548fdaa5b15248ddd34164c319ca` |
+| `mobile/goal-delete-confirm-light.png` | S07 | delete confirm | light | MON-9 (D46, Proposed) | `5ef3fd63-addc-80c0-8009-2b806dba2f10` | `e7bbca91c701e77c5b86773cfbd369e2cd2bd74b795723fe934ee6a4c26b8602` |
 | `mobile/result-sheet-light.png` | S08 | Partly selected | light | MON-7, REC-9 | `5ef3fd63-addc-80c0-8009-2b6d1e3a8792` | `7931589f9d2dbab085b4f3fa935d3dac5ecb1ef52e9b5c22a19de8154a84fcca` |
 | `mobile/note-new-light.png` | S09 | new | light | NOTE-1 to NOTE-4 | `5ef3fd63-addc-80c0-8009-2b6d1ec4dffc` | `4b9f8c625356e811eb7272fbd811b2974f374f0ae21db02cbc0ecd4a7602069c` |
 | `mobile/note-delete-confirm-light.png` | S09 | delete confirm | light | MON-9 | `5ef3fd63-addc-80c0-8009-2b6d1efd98d9` | `43ba06c73cb8579217171883f967aadc826c2d1a45b5a0ee2d037f3e5eb7cca7` |
@@ -72,10 +71,10 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/video-message-warm.png` | Video message | message | Warm (video) | REC-7 | `5ef3fd63-addc-80c0-8009-2b6d9760d875` | `e246c52dae2e927572149f72b542dc3e7786be37aab9c5840553815ba63d7549` |
 | `mobile/settings-default-light.png` | S18 | default | light | THM-7, WID-5, PRI-5 | `5ef3fd63-addc-80c0-8009-2b6dd8dbd2ba` | `aef57ea98fb4d8e96a279d03f24c9750010c746b1a479cc22a93daaf8313ac1d` |
 | `mobile/reminders-on-light.png` | S19 | on | light | REM-3, REM-9 | `5ef3fd63-addc-80c0-8009-2b6dd92b59ac` | `c6571374967142c7e0045e7e02904e8e0aa2ef349ae6bae856981c805099f47e` |
-| `mobile/reminders-refused-light.png` | S19 | notifications refused | light | REM-6 | `5ef3fd63-addc-80c0-8009-2b6dd95a37cb` | `1388e56fde739984a692ffa03e7356f990c4ed1e96b3bef5a1474939f83047e0` |
+| `mobile/reminders-refused-light.png` | S19 | notifications refused | light | REM-6 | `5ef3fd63-addc-80c0-8009-2b6dd95a37cb` | `cba2098a4a7676177f5f8f20b9342dbd4e7b61d4d61592ddefb9f9186d4debfc` |
 | `mobile/backup-off-light.png` | S20 | off | light | BAK-2, BAK-27 | `5ef3fd63-addc-80c0-8009-2b6dd9934c63` | `a2b2e53da621f608477239155355a8f103cb05fcff7c3097bb9316f9bceff6b9` |
 | `mobile/backup-on-light.png` | S20 | on (Android) | light | BAK-26, BAK-28 | `5ef3fd63-addc-80c0-8009-2b6dd9a5e592` | `5f1a69df13f03bfa015c70bf438bd1280a98f8583088fa1c099f1daea74197eb` |
-| `mobile/backup-failed-light.png` | S20 | failed | light | BAK-26 | `5ef3fd63-addc-80c0-8009-2b6dd9cadd70` | `faf94f97daf20d78a2698c825fa30fc0c64f55b3605e61dc08908a9ccf73d96d` |
+| `mobile/backup-failed-light.png` | S20 | failed | light | BAK-26 | `5ef3fd63-addc-80c0-8009-2b6dd9cadd70` | `d6ca3250982a377ec9c006bc07499b578f4b100a976ddf469e54fe74c7dead9f` |
 | `mobile/backup-existing-found-light.png` | S20 | existing copy found | light | BAK-17 | `5ef3fd63-addc-80c0-8009-2b6dd9fb3e18` | `1123cfb805e7d3aadd528efac8e46da24f3a3ac32c075c061958ca46416e1c8a` |
 | `mobile/backup-other-phone-light.png` | S20 | another phone wrote last | light | BAK-19 | `5ef3fd63-addc-80c0-8009-2b6dda30f1be` | `8067ec446d4926da2c35a582eb9952eecbdee1421031988983ac65232235cbf7` |
 | `mobile/backup-turn-off-dialog-light.png` | S20 | turn off | light | BAK-14 | `5ef3fd63-addc-80c0-8009-2b6dda680e58` | `12f99d5b96d3a12619386e62ca108e3753a27fc865b813db6db0529b239da7d2` |
@@ -85,8 +84,8 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/restore-warning-light.png` | S21 | restore warning | light | BAK-10, BAK-29 | `5ef3fd63-addc-80c0-8009-2b6ddb2b59a2` | `5958f4e5d7bda9f5921e289cd879c3e47f94ad19b76cb7803e40b20d6cfeefa6` |
 | `mobile/restore-rejected-light.png` | S21 | rejected | light | BAK-20 | `5ef3fd63-addc-80c0-8009-2b6ddb5ef798` | `52ca6a2b8306aa167051a9a5d4feb08953b35362a05abab584edd6074f990370` |
 | `mobile/delete-all-choose-light.png` | S22 | cloud choice (Android) | light | BAK-12, BAK-16, BAK-23 | `5ef3fd63-addc-80c0-8009-2b6ddb79229b` | `cae59b668d7b84ac38163c854dcee2d36887f45744f9e131f51709e794577f52` |
-| `mobile/delete-all-iphone-light.png` | S22 | cloud choice (iPhone) | light | BAK-12, BAK-23 | `5ef3fd63-addc-80c0-8009-2b6ddbb19301` | `c3b3f8b5b546b6e3a23182278d8d7c17861af6745ba80694e148f43e8fd3823e` |
-| `mobile/delete-all-confirm-light.png` | S22 | confirm | light | BAK-13 | `5ef3fd63-addc-80c0-8009-2b6ddbee5f47` | `860030ea94aaa9c3958df80281c864229dfd373870837fec85154b071ee18c76` |
+| `mobile/delete-all-iphone-light.png` | S22 | cloud choice (iPhone) | light | BAK-12, BAK-23 | `5ef3fd63-addc-80c0-8009-2b6ddbb19301` | `3e2dac219650b3123f34935ba42e547ce3f4a875016a33ad2a9909d56e9f2772` |
+| `mobile/delete-all-confirm-light.png` | S22 | confirm | light | BAK-13 | `5ef3fd63-addc-80c0-8009-2b6ddbee5f47` | `8cb0f043f6732e68c8f32b4bd55ee591898e03e0ad526a9f5e7bea89c718171e` |
 | `mobile/delete-all-cloud-failed-light.png` | S22 | cloud deletion failed | light | BAK-24 | `5ef3fd63-addc-80c0-8009-2b6ddc3f5b67` | `24096e72b0e8a0c967946922c810078e5d49ed1d371348bb65855d8b7893ca34` |
 | `mobile/month-unfolded-dark.png` | S05 unfolded | 3x3 and notes | dark | LAY-3, THM-7 | `5ef3fd63-addc-80c0-8009-2b6e46477fc4` | `d3ad99cd6666715956eb0fcfd118e27529915d98f7f221af7000e2998fed6297` |
 | `mobile/month-goal-80-light.png` | S05 | 80-character goal | light | MON-12 | `5ef3fd63-addc-80c0-8009-2b6e46aef58e` | `4f89dce4ad9d37ad12e0a02eb87aaf92506e6c3910b0fb861e6809c84456301f` |
@@ -94,11 +93,11 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/month-large-text-light.png` | S05 | large text, 80-character goal | light | GEN-4 | `5ef3fd63-addc-80c0-8009-2b6e472351bf` | `1c56af4db916341ba1e1f3d7e8f580957fec4d1dfae8979ab816cbe2cbd7007c` |
 | `mobile/settings-large-text-light.png` | S18 | large text | light | GEN-4 | `5ef3fd63-addc-80c0-8009-2b6e477797ec` | `01c7a5cfd4653b2dc4013e581033aaba464b0fde326aaf4af2fb40f26b9f8b9c` |
 | `mobile/month-3x3-filled-bm-light.png` | S05 | Bahasa Malaysia | light | GEN-1 | `5ef3fd63-addc-80c0-8009-2b6e47ace72a` | `1cefb7c4d3e56ed2f0ab659ab05b1d950eaaa9b08876ee8a37c6551d9c6673e5` |
-| `mobile/settings-default-bm-light.png` | S18 | Bahasa Malaysia | light | GEN-1 | `5ef3fd63-addc-80c0-8009-2b6e48046b36` | `8d98d0a986339a736cb080f2bb0a3fd5c52e688e3372fc92f831ea44e5616fa9` |
+| `mobile/settings-default-bm-light.png` | S18 | Bahasa Malaysia | light | GEN-1 | `5ef3fd63-addc-80c0-8009-2b6e48046b36` | `b42c9e6caf3f4af957dcad4db9541c254fd18d21997a39303e4c2ed19319d453` |
 | `mobile/recap-options-bm-light.png` | S13 | Bahasa Malaysia | light | GEN-1 | `5ef3fd63-addc-80c0-8009-2b6e485ab831` | `6ca5caa67fc5c1c12d04a8901b3763eb43c099860fd2cc62abab3947542f3415` |
 | `mobile/video-month-goal-80-minimal.png` | Video month | 80-character goal and line | Minimal (video) | MON-12, REC-6 | `5ef3fd63-addc-80c0-8009-2b6e48c23044` | `d958c769cc268a41bbf3d55b10ffc0da77ba19dbc4d93b061844330a9abefbb1` |
 | `mobile/settings-default-dark.png` | S18 | default | dark | THM-7 | `5ef3fd63-addc-80c0-8009-2b6e48f2915c` | `fe7ca170b02643f7c8edcb394cccb08d27e27d7a8bdeaf06c52c06c70e3aad8b` |
 | `mobile/month-add-sheet-dark.png` | S06 | current month | dark | THM-7 | `5ef3fd63-addc-80c0-8009-2b6e494ca4fb` | `970e9bc403d4470e7cedb5179d5898df83b8f4be84225275e7575dd210dd23ee` |
 | `mobile/recap-options-default-dark.png` | S13 | default | dark | THM-7 | `5ef3fd63-addc-80c0-8009-2b6e49dcbc8d` | `3293bf735cb151593c1c38cd6d3acee66a3b0fbfe5b8675fa9b3ed263751da69` |
 | `mobile/backup-failed-dark.png` | S20 | failed | dark | BAK-26, THM-7 | `5ef3fd63-addc-80c0-8009-2b6e4a4bb3fc` | `239e930cd1d18ae660ff85d59e733b62f2d7655f9b23a8222336fa8f9148d95a` |
-| `mobile/delete-all-confirm-dark.png` | S22 | confirm | dark | BAK-13, THM-7 | `5ef3fd63-addc-80c0-8009-2b6e4a848406` | `58de7ccd1833ba1c36a17847adabadb006e3395f275faa6460bdb8bbf55a3e1d` |
+| `mobile/delete-all-confirm-dark.png` | S22 | confirm | dark | BAK-13, THM-7 | `5ef3fd63-addc-80c0-8009-2b6e4a848406` | `caa25e8dc870b6485e6b844b0bfb4a333c45400c780296bd1673f45b8578f71b` |

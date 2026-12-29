@@ -81,7 +81,7 @@ Always centred, never draggable (MON-3, D6), on an opaque surface so text stays 
 |  Highlight line  |
 +------------------+
 ```
-Photos are on top, the theme's goal card below, then the highlight line. The result chip is left out when results are hidden. Safe margins, the square version, the title, summary and message screens, and timing are designed in the recap round.
+Photos are on top, the theme's goal card below, then the highlight line. The result chip is left out when results are hidden. A month with no goal but with notes or photos (not empty, REC-15) keeps the card with the month name only: no goal line, result chip, prompt or "no goal" text (Proposed). Its highlight line and photos work as usual, or theme artwork if it has no photos (REC-24). This is a shorter card, not a new layout, so it is not drawn separately. Safe margins, the square version, the title, summary and message screens, and timing are designed in the recap round.
 
 ### Widgets (WID-1 to WID-6)
 Same look as the app, light or dark following the phone.
@@ -147,19 +147,21 @@ Used for the month and goal on the video goal card and for video titles. Highlig
 | Video theme | Font | Licence | Coverage of the list above |
 |---|---|---|---|
 | Minimal | Plus Jakarta Sans (no extra font) | as above | as above |
-| Warm | Fraunces (soft serif), SemiBold | <https://github.com/undercasetype/Fraunces/blob/master/OFL.txt> | all except `฿` (falls back) |
-| Dark | Space Grotesk, Medium and Bold | <https://github.com/floriankarsten/space-grotesk/blob/master/OFL.txt> | all |
+| Warm | Fraunces (soft serif), SemiBold | <https://github.com/undercasetype/Fraunces/blob/master/OFL.txt> | all except `฿` (falls back); no `✓` |
+| Dark | Space Grotesk, Medium and Bold | <https://github.com/floriankarsten/space-grotesk/blob/master/OFL.txt> | all; no `✓` |
+
+None of the three has the `✓` glyph, so the app and videos draw ticks as icons; a tick the user types uses the fallback font.
 
 All three families are available in Penpot with these weights (checked 2026-12-29). The Fraunces coverage check used its 9pt Regular file; the optical size to ship is fixed in the ADR. Using more than one family departs from the project standard, which is why the ADR is needed (D32, D36, GEN-9).
 
 The user accepted these font choices on 2026-12-29 (not approval of the ADR or these documents).
 
 ### Widget font
-The widget uses the app font. Community reports say Android widgets (Glance and RemoteViews) cannot use a bundled font; this is **not confirmed from official documentation** and the technical plan must test it. If true, the Android widget uses the system font (accepted, GEN-8). Drawing text as a picture to keep the font would break system text size and screen reading, so it is not recommended.
+The widget uses the app font where the platform allows, and never a theme font ([ADR-001](../03-architecture/decisions/ADR-001-fonts.md), Proposed). Google's documentation says Glance, Android's widget toolkit, supports system fonts but not custom app fonts (checked for the ADR). Whether an older-style RemoteViews widget can use a bundled font is **unverified**; the technical plan tests it. If it cannot, the Android widget uses the system font (accepted, GEN-8). Drawing text as a picture to keep the font would break system text size and screen reading, so it is not recommended.
 
 ## 7. Mockups
 
-Saved images and their checksums: [mockups/README.md](mockups/README.md), 90 images, local only (see the gaps below). Penpot pages: `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Large text and dark`, after `Components`.
+Saved images and their checksums: [mockups/README.md](mockups/README.md), 91 images, local only. Penpot pages: `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Large text and dark`, after `Components`.
 
 The user accepted the look, the 2x2 card, the video themes, the placeholder grey strength and cutting long goals with "…" (2026-12-29). This is not approval of these documents or images.
 
@@ -177,8 +179,10 @@ The user accepted the look, the 2x2 card, the video themes, the placeholder grey
 
 **Confirm dialogs (user, 2026-12-29).**
 - Delete all: title "Are you sure?"; body "Your goals, notes, photos, results and settings on this phone will be deleted. This cannot be undone." "Keep it" stays preselected for the cloud copy (D45, Proposed).
-- Delete goal (D46, Proposed): title "Delete this goal?"; body "This cannot be undone." Whether the category, result, notes and photos are deleted with the goal is **not decided**, so the dialog claims neither.
+- Delete goal (D46, Proposed): title "Delete this goal?"; body "Its category and result will also be removed. Notes and photos for this month are kept. This cannot be undone." (user: remove category and result, keep notes and photos).
 
-**Images behind the design (2026-12-29).** `delete-all-confirm-light` and `delete-all-confirm-dark` still show the old title "Delete everything?", and `goal-delete-confirm-light` has no image. The Penpot boards are updated, but Penpot was not loading the font, and exports with a substitute font are not allowed.
+**Components.** Switch, chip, radio, settings row, banner and dialog are registered in light and dark, and screens use instances of them. Still plain drawings, because their content differs from the component: sheets, banners with no action or two actions, the dialog that holds choices, and some large-text settings rows.
+
+**Fraunces cut: mismatch with ADR-001.** The ADR proposes 72pt SemiBold. The Warm frames drawn in Penpot do not match it. Rendering the same two lines with the official 1.000 files at 48 and 30, "Run 5 km without stopping" is about 395 wide in the 9pt cut, 361 in 72pt and 321 in 144pt; the mockup is about 393, and its low contrast also looks like the 9pt cut. So the approved look is close to 9pt. Either ship the 9pt cut, or accept that 72pt text is narrower with finer strokes. This needs the user's decision before the ADR is approved.
 
 **Not drawn:** system screens (pickers, permission prompts, share sheets, date and time pickers); the licences list; the privacy policy page; the widgets' data-unavailable state; iPhone Duo, Fold8 and Fold8 Ultra device shapes, folded and unfolded; square versions of the intro, summary and message frames; video motion and timing.
