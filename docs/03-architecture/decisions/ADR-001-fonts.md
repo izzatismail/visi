@@ -25,7 +25,7 @@ Labels: **Verified** = checked on 2026-12-29 at the source given (S1 to S7, belo
    | Family | Release | Files | Size in bytes |
    |---|---|---|---|
    | Plus Jakarta Sans | 2.7.1 | Regular, Medium, SemiBold, Bold | 528,880 |
-   | Fraunces | 1.000 | 72pt SemiBold | 63,816 |
+   | Fraunces | 1.000 | 9pt SemiBold | 64,856 |
    | Space Grotesk | 2.0.0 | Medium, Bold | 232,720 |
 
    Releases, files and sizes: Verified (S1 to S3).
@@ -41,7 +41,9 @@ Labels: **Verified** = checked on 2026-12-29 at the source given (S1 to S7, belo
 All other parts of the standard still apply: bundled, same release, licence kept, system text size works. Video text is part of the picture and does not follow the system text size.
 
 ### Fraunces cut
-Fraunces comes in several optical sizes and softness levels. The 72pt cut is proposed because Warm uses it only at display sizes (48 and 30 on a 540-wide frame). It is the standard cut, not "Soft". Which cut Penpot drew in the mockups is **Unverified**, so the first Warm frame must be compared with the approved mockup. A visible difference goes back to the user.
+Fraunces comes in several optical sizes and softness levels. Warm uses the **9pt SemiBold** cut, standard and not "Soft". The user chose it on 2026-12-29, "as mocked"; this is not approval of this ADR.
+
+An earlier draft of this ADR proposed the 72pt cut because Warm uses Fraunces only at display sizes. The 9pt cut is wider with sturdier strokes, and it matches the mockups the user liked. The designer measured the sample goal "Run 5 km without stopping" with the official 1.000 files: about 395 wide in 9pt and 361 in 72pt, against about 393 in the mockup. The first Warm video frame must still be compared with the approved mockup.
 
 ## Licence
 All three use the SIL Open Font License 1.1 (OFL). Verified in each project's own `OFL.txt` (S1 to S3) and the OFL FAQ (S4).
@@ -81,7 +83,7 @@ Verified by reading the character tables of the exact files listed above.
 - That fallback works in the video renderer on both platforms is **Unverified**. A missing-character box must never appear in a video.
 
 ## App size
-- Font files total 825,416 bytes, about 0.8 MB per app before compression. The theme fonts are about 0.3 MB of that.
+- Font files total 826,456 bytes, about 0.8 MB per app before compression. The theme fonts are about 0.3 MB of that.
 - The effect on download size is **Unverified**; measure it from release builds.
 - The iOS widget may need its own copy of the app font, up to about 0.5 MB more. **Unverified.**
 
@@ -101,6 +103,7 @@ Verified by reading the character tables of the exact files listed above.
 | System fonts | No size or licence work, but Android and iOS would differ and the standard would not be met. |
 | Downloaded fonts | Break offline use and the standard. |
 | Variable font files | Plus Jakarta Sans would be 182,180 bytes instead of 528,880, but static files are simpler to keep the same in the interface, widget and video renderer. The technical plan may propose a change if size matters. |
+| Fraunces 72pt cut | Drawn for large sizes, but narrower and finer than the mockups. The user chose 9pt. |
 | Fraunces 1.003 from the main branch | Newer, but not a published release. |
 
 ## Consequences
