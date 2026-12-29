@@ -1,6 +1,6 @@
 # Visi: Product Requirements (version 1)
 
-**Status: Approved (2026-12-29).** Drafted and revised 2026-12-29. One PRD for Android and iOS.
+**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29); amendment 2 (D45 to D51) Approved (2026-12-29).** Drafted and revised 2026-12-29. One PRD for Android and iOS.
 Source: [product brief](../00-overview/PROJECT-BRIEF.md) and the decisions in section 2.
 
 ## How to read the status column
@@ -67,19 +67,47 @@ Visi ("vision" in Malay) is a native mobile app for vision board journaling: set
 | D32 | In the user's words: "the overall app use a single font, but for themes can have different fonts." |
 | D33 | The short video shows a few photos per month; the full video shows all (narrows D8 for the short video). |
 | D34 | Turning cloud backup off asks to keep or delete the cloud copy; keep is the default. |
+| D35 | In the user's words: "for the app, support light and dark mode, but the exports can have different theme." The app and widget have one look, in light and dark, following the phone; there is no in-app setting. |
+| D36 | Minimal, Warm and Dark apply to exported videos only; setup asks for no theme. Theme fonts are not used on the widget; the Android widget may use the system font if it cannot use the app font. |
+| D37 | Goal text and highlight lines are limited to 80 characters. |
+| D38 | The short video has up to 3 photos per month, picked automatically: the single-view photo first, then the user's order. |
+| D39 | Next-year goals set from a recap fill the year after the recap's year. Existing goals are kept. It is not offered if that year has ended. |
+| D40 | Results are shown by default in the full video. |
+| D41 | The theme preselected for an export is always Minimal. |
+| D42 | A picked note over 80 characters fills the editable highlight line with its start, cut at a whole word. The note is unchanged, and the user can edit the line before export. |
+| D43 | Backups and export files also keep photo order, crops and layout choices. |
+| D44 | In a video, a month with no photos shows the chosen theme's placeholder art, never "+". |
+| D45 | In "Delete all", the question about the cloud backup has "Keep it" preselected. |
+| D46 | Deleting a goal asks for confirmation. It removes the goal's category and result and keeps that month's notes and photos. |
+| D47 | The theme names Minimal, Warm and Dark stay in English in both languages. |
+| D48 | The "message to yourself" is limited to 80 characters. |
+| D49 | When a goal's text is erased to empty, Save is disabled; a goal is removed only by Delete, which asks first. |
+| D50 | A month with no goal has no result; "Set result" is offered only when the month has a goal. |
+| D51 | A month cannot have a category without a goal; a category is saved only together with a goal. |
 
 ### Where decisions replace earlier statements
 
 | Earlier statement | Now |
 |---|---|
 | Project notes: "Android first, then iOS" | D1: both in version 1, built in tandem, same launch day |
-| Brief §3 step 1: pick a starting month and theme | D9: pick a theme only; setup opens on the current month |
+| Brief §3 step 1: pick a starting month and theme | D9, D36: neither is asked; setup opens on the current month |
 | Brief §2 [Proposed]: small movable card for single and 2x2 | D6: always centred |
 | Brief §2 [Proposed]: carry an unfinished goal; app lock | D2: later |
 | Brief §8 [Proposed]: hide widget content when the privacy lock is on | D21: a separate hide switch |
 | Brief §12 open questions 1 to 3 | D25 (music, shared code), D3 (mid-year start) |
 | D17: crash reports sent by Visi | D29: Visi sends nothing |
 | D8: the video shows all photos | D33: the full video does; the short video shows a few per month |
+| Earlier SET-2: setup asks for a theme | D36: setup asks for no theme |
+| P3, earlier SET-7: the theme changes in settings and applies to the app and widget | D35, D36: no theme setting; themes apply to exported videos only |
+| Brief §8, earlier WID-1: the widget follows the chosen theme | D35: the widget follows the phone's light or dark setting |
+| Brief §2, D7: empty slots use theme colours | D35, D36: empty slots in the app and widget use the app's light or dark colours |
+| D21, earlier WID-5: the hidden widget keeps month and theme | D35, D36: it keeps the month, in the app's light or dark look |
+| P26: the widget reflects edits to the month or theme | D36: there is no theme to change; it reflects edits to the month |
+| P57: theme fonts on the goal card and video | D36: in exported videos only |
+| P22: the export file holds goals, categories, notes, photos, results and settings | D43: also photo order, crops and layout choices |
+| P5, earlier MON-9: confirm before deleting a note or photo | D46: also before deleting a goal |
+| P27, GEN-1: all text is in English and Bahasa Malaysia | D47: except the theme names, which stay in English |
+| D11, MON-7: the result can be set during or after the month | D50: only when the month has a goal |
 
 Where this PRD and the brief differ, this PRD's approved decisions win. Brief items marked [Proposed] that are not carried into this PRD are not requirements. (Approved, P33)
 
@@ -90,12 +118,12 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | ID | Acceptance criterion | Status |
 |---|---|---|
 | SET-1 | Setup needs no account or sign-up. A first-time user can complete it in under 2 minutes. | Approved (Brief §3) |
-| SET-2 | Setup asks for a theme, not a starting month, and works on the current month. | Approved (D9) |
+| SET-2 | Setup asks for neither a theme nor a starting month, and works on the current month. | Approved (D9); no theme is Approved (D36) |
 | SET-3 | The user can set this month's goal and category; other months can wait. | Approved (Brief §3) |
 | SET-4 | The user can add inspiration photos or keep placeholders. | Approved (Brief §3, D8) |
 | SET-5 | Setup asks to allow notifications. Refusing does not block setup. | Approved (Brief §3, D26) |
 | SET-6 | The goal and category steps can be skipped. | Approved (P2) |
-| SET-7 | The theme can be changed later in settings and applies to the whole app and widget. | Approved (P3) |
+| SET-7 | Withdrawn: there is no theme setting. See THM-7. | Approved (D35, D36) |
 
 ## 4. Months and goals
 
@@ -109,11 +137,14 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | MON-4 | The user can swipe between months; there is one large Add button. | Approved (D2) |
 | MON-5 | Earlier months of the current year can be filled in at any time. There is no streak, no missed-month score or count, and no message about unfilled months. | Approved (D3, D9); "current year" is Approved (P4) |
 | MON-6 | For a future month the user can set goal, category and photos; notes and result are unavailable until it starts. | Approved (D10) |
-| MON-7 | Result is Achieved, Partly or Not yet, and can be set during or after the month. | Approved (Brief §2, D11) |
+| MON-7 | Result is Achieved, Partly or Not yet, and can be set during or after the month. A month with no goal has no result; "Set result" is offered only when the month has a goal. | Approved (Brief §2, D11); the goal condition is Approved (D50) |
 | MON-8 | Goal, category, result, notes and photos can always be edited and deleted. | Approved (D11) |
-| MON-9 | Deleting a note or photo asks for confirmation. | Approved (P5) |
+| MON-9 | Deleting a goal, note or photo asks for confirmation. Deleting a goal removes its category and result and keeps that month's notes and photos. | Approved (P5); goals are Approved (D46) |
 | MON-10 | The app moves to the new year on 1 January; earlier years stay viewable. | Approved (D16) |
 | MON-11 | Every month of any stored year can be filled in, edited and deleted, as in MON-8; future months still follow MON-6. | Approved (P34), reading of D11 |
+| MON-12 | Goal text is limited to 80 characters, wherever it is entered. Both apps count characters the same way, so a goal accepted on one platform is accepted and restores on the other. | Approved (D37) |
+| MON-13 | When a goal's text is erased to empty, Save is disabled. A goal is removed only by Delete, which asks first (MON-9). | Approved (D49) |
+| MON-14 | A month cannot have a category without a goal: a category is saved only together with a goal, including in setup and on the Goal screen. | Approved (D51) |
 
 ## 5. Notes
 
@@ -137,7 +168,7 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | PHO-3 | The month shows as single, 2x2 or 3x3. In 3x3 the centre is the month and goal card with 8 photos around it. | Approved (Brief §2) |
 | PHO-4 | The user picks which photos show in single and 2x2. | Approved (D8) |
 | PHO-5 | The user can drag to rearrange and pinch to crop. | Approved (D2) |
-| PHO-6 | Empty or partly filled layouts show theme colours, original category artwork and a "+" in empty slots, never blank space. | Approved (Brief §2, D7) |
+| PHO-6 | Empty or partly filled layouts show the app's colours (light or dark), original category artwork and a "+" in empty slots, never blank space. | Approved (Brief §2, D7); app colours are Approved (D35, D36) |
 | PHO-7 | The chosen layout is remembered for each month. | Approved (P8) |
 | PHO-8 | A photo added to Visi stays in Visi if it is later removed from the phone's library. | Approved (P9) |
 | PHO-9 | The library is reached through the system photo picker, without asking for access to the whole library. Camera access is requested only when needed; if refused, the rest of the app still works. | Approved (P10) |
@@ -170,16 +201,16 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | REC-1 | Recap can be made at any time using the months that exist. Empty months are skipped. | Approved (D3, D15) |
 | REC-2 | Full video order: intro with title and year; each month (goal, result, photos, highlight line); summary of results by category; optional message to yourself. | Approved (Brief §5, D12, D13) |
 | REC-3 | Full video lasts 1 to 2 minutes and shows all of each month's photos. | Approved (D8, D14, D33) |
-| REC-4 | Short video lasts about 30 seconds, is a trimmed version of the full one, has goals and a few photos per month, no notes or message, and hides results by default. | Approved (D13, D14, D33) |
-| REC-5 | Before export the user can hide any month or photo, choose highlight lines or leave them out (the only place a note appears), pick a theme, choose vertical or square, and hide results in either video. | Approved (Brief §5, D12, D15, D25); how hiding notes works is Approved (P38) |
-| REC-6 | The highlight line is a picked note or a typed line; if neither, the month has none. | Approved (D12) |
-| REC-7 | The message to yourself is off by default, chosen at export and appears only in the full video. | Approved (D13) |
+| REC-4 | Short video lasts about 30 seconds, is a trimmed version of the full one, has goals and up to 3 photos per month, no notes or message, and hides results by default. The photos are picked automatically from those not hidden: the single-view photo first, then the user's order. | Approved (D13, D14, D33); the 3-photo limit and picking are Approved (D38) |
+| REC-5 | Before export the user can hide any month or photo, choose highlight lines or leave them out (the only place a note appears), pick a theme (Minimal is always preselected), choose vertical or square, and hide results in either video. Results are shown by default in the full video. | Approved (Brief §5, D12, D15, D25); how hiding notes works is Approved (P38); the full video default is Approved (D40); the preselected theme is Approved (D41) |
+| REC-6 | The highlight line is a picked note or a typed line; if neither, the month has none. A highlight line is at most 80 characters. A longer picked note fills the editable highlight line with its start, cut at a whole word; the note is unchanged, and the user can edit the line before export. | Approved (D12); the limit and cut are Approved (D37, D42) |
+| REC-7 | The message to yourself is off by default, chosen at export and appears only in the full video. It is at most 80 characters, counted as in MON-12. | Approved (D13); the limit is Approved (D48) |
 | REC-8 | Goals without a category appear as "No category" in the summary. | Approved (D5) |
 | REC-9 | "Not yet" is worded gently: it is never shown as "failed" or "missed", and has no cross mark or warning colour. | Approved (D15) for gentle wording; the test is Approved (P39) |
 | REC-10 | The user previews the video before saving it. | Approved (D15) |
 | REC-11 | Videos have no audio, use gentle transitions and steady timing, and never show "+". | Approved (Brief §5, D7) |
 | REC-12 | Export is free and works offline. | Approved (Brief §5, §6, §7) |
-| REC-13 | From the recap the user can optionally set next year's goals for any of the 12 months. | Approved (D16) |
+| REC-13 | From the recap the user can optionally set goals for any of the 12 months of the year after the recap's year. Months that already have a goal show it, and it changes only if the user edits it. This is not offered if that year has ended. | Approved (D16); which year, keeping goals and the ended-year rule are Approved (D39) |
 | REC-14 | Next-year setup covers goal and category. | Approved (P14) |
 | REC-15 | A month counts as empty when it has no goal, photo, note or result. | Approved (P15) |
 | REC-16 | Months that have not started are left out of the video. | Approved (P16) |
@@ -190,6 +221,7 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | REC-21 | The full video shows a month's photos several to a screen where needed to meet REC-3, and each photo screen stays for at least 2 seconds. | Approved (P40) |
 | REC-22 | The short video has no highlight lines and no category summary. | Approved (P41) |
 | REC-23 | A recap can be made for any stored year, not only the current one. | Approved (P42) |
+| REC-24 | In a video, a month with no photos shows the chosen theme's placeholder art, never "+". | Approved (D44) |
 
 ## 9. Backup, restore and deletion
 
@@ -203,12 +235,12 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | BAK-4 | After the first few photos the app suggests turning on backup, with a message the user can dismiss that blocks nothing. | Approved (Brief §6) |
 | BAK-5 | "First few" means 3 photos, and the suggestion appears once. | Approved (P21) |
 | BAK-6 | The user can make a manual export file, and a file made on either platform restores on the other. | Approved (Brief §6, D19) |
-| BAK-7 | The export file holds goals, categories, notes, photos, results and settings. | Approved (P22) |
+| BAK-7 | The export file holds goals, categories, notes, photos, results, settings, photo order, crops and layout choices. There is no theme or light/dark setting to include. | Approved (P22); order, crops, layouts and no theme setting are Approved (D35, D36, D43) |
 | BAK-8 | The export file has no password. | Approved (D27) |
 | BAK-9 | Before exporting, the app says that anyone with the file can read the notes and see the photos in it. | Approved (P23) |
 | BAK-10 | Restore warns first, then replaces current data. | Approved (D19) |
 | BAK-11 | A restore that fails or is given an unreadable file leaves current data unchanged. | Approved (P24) |
-| BAK-12 | "Delete all" also asks whether to delete the cloud backup. | Approved (D19) |
+| BAK-12 | "Delete all" also asks whether to delete the cloud backup, with "Keep it" preselected. | Approved (D19); the preselection is Approved (D45) |
 | BAK-13 | "Delete all" asks for confirmation before anything is removed. | Approved (P25) |
 | BAK-14 | Turning cloud backup off asks whether to keep or delete the cloud copy; keep is the default. | Approved (D34) |
 | BAK-15 | The iPhone's own iCloud device backup may include Visi data, even when Visi's cloud backup is off. | Approved (D31) |
@@ -216,12 +248,12 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | BAK-17 | If turning on backup finds an existing cloud backup, the app asks to restore it or replace it, and uploads nothing until the user chooses. | Approved (P44) |
 | BAK-18 | An app with no user data never overwrites a cloud backup without asking. | Approved (P45) |
 | BAK-19 | Cloud backup is not sync: data from two phones is never merged. If a phone finds that another phone wrote the cloud copy last, it pauses uploading and asks whether to restore that copy or replace it. | Approved (P46) |
-| BAK-20 | Before replacing any data, an import or cloud restore is checked. A damaged, too large, newer-version or rule-breaking backup (for example, two goals in a month or more than 9 photos) is rejected with a message, and current data is unchanged. | Approved (P47) |
+| BAK-20 | Before replacing any data, an import or cloud restore is checked. A damaged, too large, newer-version or rule-breaking backup (for example, two goals in a month, more than 9 photos or a goal over 80 characters) is rejected with a message, and current data is unchanged. | Approved (P47); the goal length example is Approved (D37) |
 | BAK-21 | A restore never writes outside the app's own storage. | Approved (P48) |
 | BAK-22 | "Delete all" removes goals, notes, photos, results, settings, scheduled reminders, widget content and the app's temporary files. | Approved (P49) |
 | BAK-23 | "Delete all" does not remove videos or export files already saved or shared outside the app, and says so. On iPhone it also says that an existing iCloud device backup may still hold Visi data, and that this is managed in iPhone settings. | Approved (P50) |
 | BAK-24 | If deleting the cloud backup fails, the app says so and offers a retry; it never reports success. | Approved (P51) |
-| BAK-25 | Cloud backup holds the same content as the export file (BAK-7). | Approved (P52) |
+| BAK-25 | Cloud backup holds the same content as the export file (BAK-7), including photo order, crops and layout choices. | Approved (P52); order, crops and layouts are Approved (D43) |
 | BAK-26 | Backup settings show when the last backup succeeded and whether the latest attempt failed. | Approved (P53) |
 | BAK-27 | Before backup is turned on, the app states where the copy will be stored. | Approved (P54) |
 | BAK-28 | On Android the user can disconnect Google Drive in the app: backup turns off and Visi's access is withdrawn, after the keep-or-delete choice in BAK-14. | Approved (P55) |
@@ -235,12 +267,13 @@ Note for the technical plan: the Android project still has `android:allowBackup=
 
 | ID | Acceptance criterion | Status |
 |---|---|---|
-| THM-1 | Version 1 has Minimal, Warm and Dark, all free; the export style is the theme. | Approved (D25) |
+| THM-1 | Version 1 has Minimal, Warm and Dark, all free. They apply to exported videos only, and the export style is the theme. | Approved (D25); exports only is Approved (D36) |
 | THM-2 | Anything free in version 1 stays free, including its themes and the silent full recap. No "all features free forever" promise. | Approved (Brief §7) |
-| THM-3 | Themes are data (colours, fonts, goal card, placeholder art, video style) defined in files shared by both apps. | Approved (Brief §7) |
+| THM-3 | Themes are data (colours, fonts, goal card, placeholder art, video style) defined in files shared by both apps. They define the look of exported videos only. | Approved (Brief §7); exports only is Approved (D36) |
 | THM-4 | Every theme and video style passes one "is this unlocked?" check, which always says yes in version 1. | Approved (Brief §7) |
 | THM-5 | Video export allows a music track to be added later without a rewrite. | Approved (Brief §7) |
 | THM-6 | Version 1 contains no billing code or in-app purchase. | Approved (Brief §7) |
+| THM-7 | The app and widget have one look, in light and dark. It follows the phone's setting; there is no in-app light, dark or theme setting. The look changes when the phone's setting changes, without restarting the app. The theme picked for an export does not change it. | Approved (D35, D36) |
 
 ## 11. Home screen widget
 
@@ -248,12 +281,12 @@ Note for the technical plan: the Android project still has `android:allowBackup=
 
 | ID | Acceptance criterion | Status |
 |---|---|---|
-| WID-1 | Widgets exist on both platforms in small and medium sizes, free, following the theme. | Approved (Brief §8, D24) |
+| WID-1 | Widgets exist on both platforms in small and medium sizes, free, in the app's look, light or dark following the phone. | Approved (Brief §8, D24); the look is Approved (D35) |
 | WID-2 | It shows the month, goal and one photo (the single-view pick) or a placeholder; with no goal it asks for one. | Approved (D24) |
 | WID-3 | Tapping it opens that month. | Approved (D24) |
 | WID-4 | It works offline and updates when the month changes. | Approved (D24) |
-| WID-5 | A hide switch, off by default, hides goal and photos and keeps month and theme. | Approved (D21) |
-| WID-6 | Edits to the month or theme show on the widget. | Approved (P26) |
+| WID-5 | A hide switch, off by default, hides goal and photos and keeps the month. | Approved (D21); no theme is Approved (D36) |
+| WID-6 | Edits to the month show on the widget. | Approved (P26); narrowed, Approved (D36) |
 
 ## 12. Foldables, tablets and screen layouts
 
@@ -277,17 +310,17 @@ Note for the technical plan: the Android project still has `android:allowBackup=
 
 | ID | Acceptance criterion | Status |
 |---|---|---|
-| GEN-1 | All app text, reminders, widget text and video text is available in English and Bahasa Malaysia. | Approved (Brief §1) for both languages; coverage list is Approved (P27) |
+| GEN-1 | All app text, reminders, widget text and video text is available in English and Bahasa Malaysia. The theme names Minimal, Warm and Dark stay in English in both. | Approved (Brief §1) for both languages; coverage list is Approved (P27); theme names are Approved (D47) |
 | GEN-2 | The app follows the phone's language and falls back to English. | Approved (P28) |
 | GEN-3 | Android and iOS have the same screens, flows, wording and states, differing only where the operating system owns the behaviour, or where this PRD says so; other differences are listed in DESIGN.md. | Approved (Standard) |
 | GEN-4 | The system text-size setting works: at the largest setting, all text can be read and all controls can be reached. | Approved (Standard) for the setting; the test is Approved (P56) |
 | GEN-5 | Setting a goal, adding a note or photo, setting a result, exporting, backup and "Delete all" can each be completed with TalkBack and VoiceOver. | Approved (P29) |
 | GEN-6 | Photos are compressed to limit storage and backup size (up to 108 a year). Each stored photo keeps at least 1920 pixels on its long edge, or its original size if smaller. | Approved (P30) |
 | GEN-7 | Artwork and fonts are original or licensed for this use. | Approved (D7 for placeholder artwork; Standard for fonts) |
-| GEN-8 | The app's interface uses one font. | Approved (D32) |
-| GEN-9 | Theme content (goal card and video) may use the theme's own fonts. | Approved (P57), reading of D32 |
+| GEN-8 | The app's interface uses one font. The widget does not use theme fonts; the Android widget may use the system font if it cannot use the app font. | Approved (D32); the widget rules are Approved (D36) |
+| GEN-9 | Exported videos, including their goal card, may use the theme's own fonts. | Approved (P57), reading of D32; exports only is Approved (D36) |
 
-Theme fonts need an ADR approved by the user before design is approved. Whether theme fonts also apply to the widget is for design.
+Theme fonts need an ADR approved by the user before design is approved.
 
 ## 14. Privacy and data
 
@@ -326,9 +359,9 @@ The user accepted all of these on 2026-12-29.
 |---|---|
 | P1 | Focus on what the user did, not on manifestation. |
 | P2 | Goal and category can be skipped in setup. |
-| P3 | Theme can be changed in settings and applies to the app and widget. |
+| P3 | Theme can be changed in settings and applies to the app and widget. (Replaced by D35, D36) |
 | P4 | "Earlier months" means the current year; years before first use cannot be added. |
-| P5 | Confirm before deleting a note or photo. |
+| P5 | Confirm before deleting a note or photo. (Extended by D46) |
 | P6 | Starting prompts: "What went well?" and "What got in the way?" |
 | P7 | Note date defaults to today in the current month; in an earlier month the user picks a date within it; a date always falls inside its month; notes listed by date. |
 | P8 | Layout (single, 2x2, 3x3) remembered per month. |
@@ -345,12 +378,12 @@ The user accepted all of these on 2026-12-29.
 | P19 | With results hidden, the summary shows goal counts per category only. |
 | P20 | Length targets apply to a full year; fewer months make a shorter video. |
 | P21 | Backup suggestion after 3 photos, once. |
-| P22 | Export file holds goals, categories, notes, photos, results and settings. |
+| P22 | Export file holds goals, categories, notes, photos, results and settings. (Extended by D43) |
 | P23 | Warn that anyone with the export file can read your notes and see your photos. |
 | P24 | A failed restore changes nothing. |
 | P25 | Confirm before "Delete all". |
-| P26 | Widget reflects edits to the month or theme. |
-| P27 | Both languages cover app text, reminders, widget and video text. |
+| P26 | Widget reflects edits to the month or theme. (Narrowed by D36) |
+| P27 | Both languages cover app text, reminders, widget and video text. (Narrowed by D47) |
 | P28 | Follow the phone's language, fall back to English. |
 | P29 | The listed main actions work with TalkBack and VoiceOver. |
 | P30 | Compress photos, keeping at least 1920 pixels on the long edge. |
@@ -380,7 +413,7 @@ The user accepted all of these on 2026-12-29.
 | P54 | State the backup destination before enabling. |
 | P55 | Disconnect Google Drive in the app. |
 | P56 | Test for the largest text size. |
-| P57 | Theme content (goal card, video) may use theme fonts. |
+| P57 | Theme content (goal card, video) may use theme fonts. (Narrowed by D36) |
 | P58 | Design as if PDPA applies. |
 | P59 | A new age and privacy check before adding any country. |
 | P60 | A restore never turns cloud backup on or the widget hide switch off; with backup on, the warning says the cloud copy is replaced too. |
@@ -390,11 +423,8 @@ The user accepted all of these on 2026-12-29.
 | ID | Question | Needed by |
 |---|---|---|
 | Q1 | What public contact email (Google Play), support URL (Apple) and contact method in the privacy policy? Do not put a personal email in this public repo. | Launch |
-| Q5 | Should the app follow the phone's light or dark setting, or only the chosen theme? | Design |
-| Q7 | How many photos per month does the short video show, and who picks them? | Recap design |
-| Q8 | When a past year's recap is made (for example in January), which year does "set next year's goals" fill? | Recap design |
 
-Q6 (who checks the Bahasa Malaysia wording) is answered: the product owner (the user) checks it (2026-12-29). Q2 (short video photos) was answered by D33, Q3 (cloud copy when backup is turned off) by D34, and Q4 (turning crash reports off) no longer applies to Visi itself, which has no crash tool (D29).
+Q6 (who checks the Bahasa Malaysia wording) is answered: the product owner (the user) checks it (2026-12-29). Q2 (short video photos) was answered by D33, Q3 (cloud copy when backup is turned off) by D34, Q4 (turning crash reports off) no longer applies to Visi itself, which has no crash tool (D29), Q5 (light or dark) is answered by D35, Q7 (short video photos per month) by D38, Q8 (which year next-year goals fill) by D39, Q9 (preselected export theme) by D41, and Q10 (a picked note over 80 characters) by D42.
 
 Minimum OS versions, technology, storage and what code the two apps share are decided in the technical plan, not here.
 
