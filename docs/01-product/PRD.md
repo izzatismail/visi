@@ -79,7 +79,7 @@ Visi ("vision" in Malay) is a native mobile app for vision board journaling: set
 | D43 | Backups and export files also keep photo order, crops and layout choices. |
 | D44 | In a video, a month with no photos shows the chosen theme's placeholder art, never "+". |
 | D45 | In "Delete all", the question about the cloud backup has "Keep it" preselected. |
-| D46 | Deleting a goal asks for confirmation. |
+| D46 | Deleting a goal asks for confirmation. It removes the goal's category and result and keeps that month's notes and photos. |
 | D47 | The theme names Minimal, Warm and Dark stay in English in both languages. |
 
 ### Where decisions replace earlier statements
@@ -135,7 +135,7 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | MON-6 | For a future month the user can set goal, category and photos; notes and result are unavailable until it starts. | Approved (D10) |
 | MON-7 | Result is Achieved, Partly or Not yet, and can be set during or after the month. | Approved (Brief §2, D11) |
 | MON-8 | Goal, category, result, notes and photos can always be edited and deleted. | Approved (D11) |
-| MON-9 | Deleting a goal, note or photo asks for confirmation. | Approved (P5); goals are Proposed (D46) |
+| MON-9 | Deleting a goal, note or photo asks for confirmation. Deleting a goal removes its category and result and keeps that month's notes and photos. | Approved (P5); goals are Proposed (D46) |
 | MON-10 | The app moves to the new year on 1 January; earlier years stay viewable. | Approved (D16) |
 | MON-11 | Every month of any stored year can be filled in, edited and deleted, as in MON-8; future months still follow MON-6. | Approved (P34), reading of D11 |
 | MON-12 | Goal text is limited to 80 characters, wherever it is entered. Both apps count characters the same way, so a goal accepted on one platform is accepted and restores on the other. | Approved (D37) |
