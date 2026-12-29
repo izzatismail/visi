@@ -17,7 +17,9 @@ Two modes, following the phone (THM-7).
 | `color.outline` | Control borders | #80808A | #7E808C |
 | `color.danger` | Destructive actions and errors only | #B3261E | #FFB4AB |
 | `color.slot` | Empty photo slot | #ECECE8 | #2A2D34 |
-| `color.onSlot` | Art and "+" on slot | #4A4A53 | #CBCDD6 |
+| `color.onSlot` | Category art and "+" badge outline | #4A4A53 | #CBCDD6 |
+| `color.slotArt` | Hill in the greyed placeholder landscape | #D3D3CF | #3B3F49 |
+| `color.slotLight` | Sun and path in the placeholder landscape | #F9F9F7 | #474B56 |
 
 Result chips use `surface`, `text` and `outline` for all three results, told apart by icon and word.
 
@@ -33,6 +35,9 @@ Measured contrast (WCAG ratio), computed 2026-12-29:
 | outline on background | 3.7 | 4.7 |
 | danger on surface | 6.5 | 9.6 |
 | onSlot on slot | 7.4 | 8.7 |
+| onSlot on slotArt | 5.8 | 6.6 |
+| onSlot on slotLight | 8.3 | 5.5 |
+| "+" (text on surface badge) | 17.2 | 14.6 |
 
 ## Video theme tokens (exported videos only)
 
@@ -44,6 +49,7 @@ Theme data shared by both apps (THM-3). The app and widget never use these.
 | `video.color.surface` (goal card, placeholder) | #F4F4F1 | #FFFBF5 | #1E2025 |
 | `video.color.text` | #1B1B1F | #33241C | #F2F2F5 |
 | `video.color.textMuted` | #5C5C66 | #6F5A4D | #B4B6C0 |
+| `video.color.slotArt` (placeholder hill) | #D6D6D5 | #E2DBD3 | #3C3E44 |
 | `video.color.accent` (result chip) | #2F4BC7 | #9C4221 | #A9B8FF |
 | `video.font.display` | Plus Jakarta Sans | Fraunces | Space Grotesk |
 | `video.radius.card` | 0 | 20 | 14 |
@@ -58,6 +64,21 @@ Measured contrast, computed 2026-12-29:
 | text on surface | 15.6 | 14.4 | 14.6 |
 | textMuted on background | 6.6 | 5.9 | 9.2 |
 | accent on surface (chip border) | 6.5 | 6.3 | 8.5 |
+
+## Placeholder artwork
+
+An empty slot is a greyed version of a landscape picture, never a flat block (PHO-6). Original shapes, the same on both apps.
+
+| Layer, back to front | App and widget | Video |
+|---|---|---|
+| Sky (fill) | `color.slot` | `video.color.surface` |
+| Sun | `color.slotLight` | `video.color.background` |
+| Hill | `color.slotArt` | `video.color.slotArt` |
+| Path on the hill | `color.slotLight` | `video.color.background` |
+| Category art (neutral with no category or goal) | `color.onSlot` line art | `video.color.textMuted` line art |
+| "+" | 32 to 48 badge: `color.surface`, `color.onSlot` outline, `color.text` plus | never (REC-11, REC-24) |
+
+It is told apart from a photo by being grey only, with line art and, in the app, the "+" badge. The widget has no "+". The art and badge sit where the goal card does not cover them. The badge is a mark, not the only target: the whole slot is tappable and is labelled "Empty slot, add photo".
 
 ## Text styles
 
@@ -110,7 +131,7 @@ Sizes are for a 540 x 960 design frame and scale with the export size; they do n
 | Layout switch | single, 2x2, 3x3 | selected, unselected |
 | Goal card | centred, 3x3 tile | goal, no goal, with result, long goal |
 | Photo grid | single, 2x2, 3x3 | filled, partly, empty |
-| Photo slot | photo, placeholder, add | importing, unreadable, selected, reordering |
+| Photo slot | photo; empty (greyed landscape): tile, 2x2, single, widget | importing, unreadable, selected, reordering |
 | Category chip | 8 categories | selected, unselected |
 | Result chip | Achieved, Partly, Not yet | none, selected |
 | Note row | dated | default, pressed |

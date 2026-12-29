@@ -16,7 +16,9 @@
 | Warm | Like a paper journal | Cream, terracotta accent | 20 radius, soft shadow | Fraunces | Soft cross-fades |
 | Dark | Night, photos glow | Near black, periwinkle accent | 14 radius, thin border | Space Grotesk | Fade through black |
 
-Artwork is original: one motif for each of the eight categories and one neutral motif (PHO-10, GEN-7), in the app's colours on screen and in the theme's colours in video (REC-24).
+Artwork is original: one motif for each of the eight categories and one neutral motif (PHO-10, GEN-7).
+
+**Placeholders:** an empty slot is a greyed landscape, in the same style as the sample pictures, with the category art and a "+" badge (PHO-6; user's change, 2026-12-29). In the app and widget it uses the app's light or dark greys. A video month with no photos uses the same landscape in the chosen theme's colours with the category art and no "+" (REC-24). Values are in the [design system](DESIGN-SYSTEM.md).
 
 ## 2. Layouts
 
@@ -159,7 +161,7 @@ The widget uses the app font. Community reports say Android widgets (Glance and 
 
 Saved images and their checksums: [mockups/README.md](mockups/README.md). Images are local only.
 
-**First set (for the user to react to):** month 3x3 filled (light, dark), 2x2 partly filled, empty month, unfolded, widget states (light, dark), one video month frame in each theme.
+**First set (for the user to react to):** month 3x3 filled (light, dark), 3x3 partly filled, 2x2 partly filled (light, dark), empty month, unfolded, widget states (light, dark), one video month frame in each theme.
 
 **File name suffixes (accepted exception to the project standard, user, 2026-12-29):** app and widget screens end `-light` or `-dark`; video theme screens end `-minimal`, `-warm` or `-dark`. The `video-` prefix keeps the Dark theme apart from dark mode.
 
