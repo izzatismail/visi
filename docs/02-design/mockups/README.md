@@ -60,7 +60,7 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/recap-content-message-limit-light.png` | S14 | message at 80 | light | REC-7 (D48, Proposed) | `47afb6b8-84e5-8036-8009-2b9b3faaa85f` | `a5a41fd63a57e998bdf3a5e27d0421084eab0d766fc588f822684249ec6f823c` |
 | `mobile/recap-pick-note-light.png` | S14 | pick a note | light | REC-6 | `5ef3fd63-addc-80c0-8009-2b6d98a3e2f3` | `cb97cb4b91d8eb1471a30363bf6ea992d7fc71d62bcd1426aeda3f06176807b3` |
 | `mobile/recap-preview-playing-light.png` | S15 | playing | light | REC-10, REC-11 | `5ef3fd63-addc-80c0-8009-2b6d56246a9c` | `dcaa7762a599a06dc9bb6f405a568da07e1f0f5628a821646b1dd5199a752a71` |
-| `mobile/recap-preview-failed-light.png` | S15 | failed | light | Proposed state, REC-10 | `5ef3fd63-addc-80c0-8009-2b6d5656c9ed` | `325bbece4ec858d0cc72c43700746cf26410e839aeadfe7b5a82393eab694468` |
+| `mobile/recap-preview-failed-light.png` | S15 | failed | light | Proposed state, REC-10 | `5ef3fd63-addc-80c0-8009-2b6d5656c9ed` | `6f2eaf94728fdca54689d85cad5ea6f09d880d3d843474c888248445e3e8ae95` |
 | `mobile/export-progress-light.png` | S16 | exporting | light | REC-12, REC-18 | `5ef3fd63-addc-80c0-8009-2b6d56755dac` | `3ff70b88ec93a4b8ee91a666a4147eeed786e2e89f39b061f665973c4ec48c48` |
 | `mobile/export-done-light.png` | S16 | done | light | REC-13, REC-18 | `5ef3fd63-addc-80c0-8009-2b6d56921152` | `41a1713dd4ac0c0e5b7a52ef61c2bbdea4bdce17f13d341a78e8debb6833d8e4` |
 | `mobile/export-failed-light.png` | S16 | failed | light | REC-18 | `5ef3fd63-addc-80c0-8009-2b6d56b53bae` | `5664228230ac6ec05b0a6ded13f10e469f27de847755c2a10b7357f4f568fae6` |

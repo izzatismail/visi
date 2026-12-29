@@ -144,7 +144,7 @@ A disabled button uses a `color.slot` fill with a `color.textMuted` label, and n
 | Banner | info, error | with action, dismissible |
 | Sheet, Dialog | system style, app colours | confirm, choice |
 | Progress | bar, spinner | determinate with Cancel, indeterminate |
-| Export animation | progress, done, failed (`shared/animations/`) | playing, still (reduce motion) |
+| Status animation | export progress, done, failed; preview failed (`shared/animations/`) | playing, still (reduce motion) |
 | Empty and error block | art, message, action | empty, failed with Retry |
 | Video goal card | per video theme | with result, result hidden |
 | Widget | small, medium | photo, placeholder, no goal, hidden |
