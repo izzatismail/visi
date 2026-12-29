@@ -11,7 +11,7 @@ Labels: **Verified** = checked on 2026-12-29 at the source given (S1 to S7, belo
 
 ## Decision
 1. **App font: Plus Jakarta Sans** on Android and iOS, for the whole interface in light and dark.
-2. **Theme fonts, in exported videos only.** They are used for the month, titles and goal. Highlight lines, results and other video text stay in Plus Jakarta Sans.
+2. **Theme fonts, in exported videos only.** They are used for the month, titles, goal, and the "message to yourself" (heading and body; at most 80 characters, PRD D48, Proposed). The user chose the theme font for the message body on 2026-12-29, as mocked. It uses only the weights listed in item 4. Highlight lines, results and other video text stay in Plus Jakarta Sans.
 
    | Video theme | Extra font |
    |---|---|
@@ -78,6 +78,7 @@ Verified by reading the character tables of the exact files listed above.
 | Tick `✓` | **no** | **no** | **no** |
 
 - **Tick:** the app and videos draw their own ticks as icons, never as text. A tick typed by the user uses the fallback.
+- **Text the user types in a theme font:** the goal and the message to yourself. Any character the theme font lacks uses the fallbacks here.
 - **Baht in Warm:** use Plus Jakarta Sans for that character, then the system font.
 - **Everything else** (emoji, Chinese, Tamil, Jawi): the system font, on screen and in video. It will look different on Android and iOS.
 - That fallback works in the video renderer on both platforms is **Unverified**. A missing-character box must never appear in a video.
@@ -91,7 +92,7 @@ Verified by reading the character tables of the exact files listed above.
 1. **Android widget font.** Google's documentation says Glance, its widget toolkit, supports system fonts but not custom app fonts (Verified, S5). Whether an older-style widget layout (RemoteViews) can use a bundled font is **Unverified**. Test it on the oldest supported Android version, a current one, and a Pixel and a Samsung launcher. If it is not reliable on all of them, use the system font. Do not draw text as a picture: it breaks text size and screen readers.
 2. **iOS widget font.** Apple documents bundled fonts for apps (Verified, S6, S7). Confirm that the font loads in the widget, including after a restart (**Unverified**).
 3. **Text size.** App text in the bundled font follows the system setting up to the largest size (GEN-4). Apple documents this for custom fonts (Verified, S6, S7).
-4. **Video.** All three themes export offline with the right font on both platforms. Include `฿`, `✓`, an emoji, and Chinese, Tamil and Jawi text in the goal and highlight line.
+4. **Video.** All three themes export offline with the right font on both platforms. Include `฿`, `✓`, an emoji, and Chinese, Tamil and Jawi text in the goal, highlight line and message to yourself, and an 80-character message.
 5. **Missing font.** iOS silently shows the system font if a bundled one fails to load (Verified, S6). An automated test must confirm that every bundled font loads.
 6. **Licences.** The Licences screen shows all three notices and the licence text with no connection.
 
