@@ -1,6 +1,6 @@
 # Visi: Design System (draft)
 
-**Status: Proposed (2026-12-29). Not approved.** Tokens have the same names on Android and iOS; screens use tokens, not raw values.
+**Status: Approved (2026-12-29, APR-051).** Tokens have the same names on Android and iOS; screens use tokens, not raw values.
 
 ## App colour (app and widget)
 

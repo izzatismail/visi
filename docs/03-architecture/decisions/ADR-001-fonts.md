@@ -1,6 +1,6 @@
 # ADR-001: Fonts
 
-Status: **Proposed v1** (2026-12-29). Not approved. · Task: TASK-016
+Status: **Approved v1** (2026-12-29, APR-050). · Task: TASK-016
 
 Labels: **Verified** = checked on 2026-12-29 at the source given (S1 to S7, below). **Unverified** = not confirmed; must be tested or checked. "Accepted by the user" means the choice was accepted during design; it is not approval of this ADR.
 
@@ -11,7 +11,7 @@ Labels: **Verified** = checked on 2026-12-29 at the source given (S1 to S7, belo
 
 ## Decision
 1. **App font: Plus Jakarta Sans** on Android and iOS, for the whole interface in light and dark.
-2. **Theme fonts, in exported videos only.** They are used for the month, titles, goal, and the "message to yourself" (heading and body; at most 80 characters, PRD D48, Proposed). The user chose the theme font for the message body on 2026-12-29, as mocked. It uses only the weights listed in item 4. Highlight lines, results and other video text stay in Plus Jakarta Sans.
+2. **Theme fonts, in exported videos only.** They are used for the month, titles, goal, and the "message to yourself" (heading and body; at most 80 characters, PRD D48, Approved). The user chose the theme font for the message body on 2026-12-29, as mocked. It uses only the weights listed in item 4. Highlight lines, results and other video text stay in Plus Jakarta Sans.
 
    | Video theme | Extra font |
    |---|---|

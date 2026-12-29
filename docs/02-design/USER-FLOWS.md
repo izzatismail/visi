@@ -1,6 +1,6 @@
 # Visi: User Flows and Screens
 
-**Status: Proposed (2026-12-29). Not approved.** Source: [PRD](../01-product/PRD.md), including amendment 1 and the proposed amendment 2 (D45 to D50). Android and iOS share these flows. IDs in brackets are PRD requirements. Wording shown is draft English; Bahasa Malaysia wording is checked by the product owner.
+**Status: Approved (2026-12-29, APR-051).** Source: [PRD](../01-product/PRD.md), including amendment 1 and amendment 2 (D45 to D51). Android and iOS share these flows. IDs in brackets are PRD requirements. Wording shown is draft English; Bahasa Malaysia wording is checked by the product owner.
 
 ## 1. Flows
 
@@ -25,7 +25,7 @@ Entry from outside
   Widget tap   -> S05 for that month (WID-3)
 ```
 
-Back returns one step. In setup, Back keeps what was typed. Setup is done after S04 and is not shown again, except after "Delete all" (Proposed).
+Back returns one step. In setup, Back keeps what was typed. Setup is done after S04 and is not shown again, except after "Delete all" (Approved).
 
 ## 2. Screens
 
@@ -33,13 +33,13 @@ Setup has no theme step (SET-2), so there is no S01; other IDs are unchanged.
 
 | ID | Screen | Content and actions | States | PRD |
 |---|---|---|---|---|
-| S02 | Setup: this month's goal | Goal text (up to 80 characters, with a counter), optional category chips. A category is saved only together with a goal (MON-14, Proposed). Continue, Skip. | empty, typing, at limit, filled | SET-2, SET-3, SET-6, MON-1, MON-2, MON-12, MON-14 |
+| S02 | Setup: this month's goal | Goal text (up to 80 characters, with a counter), optional category chips. A category is saved only together with a goal (MON-14, Approved). Continue, Skip. | empty, typing, at limit, filled | SET-2, SET-3, SET-6, MON-1, MON-2, MON-12, MON-14 |
 | S03 | Setup: photos | 3x3 placeholder grid; add from camera or library. Continue, "Keep placeholders". | empty, partly filled, full (9), importing, import failed, camera refused | SET-4, PHO-1, PHO-2, PHO-6, PHO-9, PHO-11 |
 | S04 | Setup: reminders | What is sent and when (15th, last day, 8pm; 1st if no goal). "Allow reminders", "Not now". | default, system prompt, refused | SET-5, REM-1 to REM-4, REM-6 |
 | S05 | Month (home) | Top bar: year, recap, settings. Month with previous/next arrows and layout switch (single, 2x2, 3x3). Photo grid with centred goal card. Result chip. Notes by date. One large Add button. | see section 3 | MON-1 to MON-11, PHO-3, PHO-6, PHO-7, PHO-10, LAY-2 to LAY-6 |
 | S06 | Add sheet | Note, Photos, Goal, Result. Unavailable items are explained, not hidden. Result needs a goal ("Set a goal first"). | current or past month; no goal (Result unavailable); future month (Note and Result unavailable: "Opens on 1 March") | MON-4, MON-6 |
-| S07 | Goal | Goal text (up to 80 characters, with a counter), category (saved only together with a goal), Save (disabled when the text is empty), Delete goal (confirmed first; removes category and result, keeps notes and photos; amendment 2, Proposed). | new, edit, empty, at limit, unsaved changes, save failed, delete confirm | MON-2, MON-6, MON-8, MON-12, MON-13, MON-14 |
-| S08 | Result | Achieved, Partly, Not yet; Clear. Only for a month with a goal (D50, Proposed). | none, selected | MON-7, MON-8, REC-9 |
+| S07 | Goal | Goal text (up to 80 characters, with a counter), category (saved only together with a goal), Save (disabled when the text is empty), Delete goal (confirmed first; removes category and result, keeps notes and photos; amendment 2, Approved). | new, edit, empty, at limit, unsaved changes, save failed, delete confirm | MON-2, MON-6, MON-8, MON-12, MON-13, MON-14 |
+| S08 | Result | Achieved, Partly, Not yet; Clear. Only for a month with a goal (D50, Approved). | none, selected | MON-7, MON-8, REC-9 |
 | S09 | Note | Date, text, optional prompts ("What went well?", "What got in the way?"). Save, Delete. | new, edit, draft kept, save failed, delete confirm | NOTE-1 to NOTE-4, MON-8, MON-9 |
 | S10 | Photos | All of the month's photos (up to 9). Add, swap, delete, reorder, three pickers: the single-view photo, the 4 for 2x2, and the 8 around the 3x3 card. Count "4 of 9". | empty, partly, full (Add disabled with reason), importing, import failed, not enough storage, camera refused, delete confirm | PHO-1, PHO-2, PHO-4, PHO-5, PHO-8, PHO-9, PHO-11, PHO-12, MON-9 |
 | S11 | Crop | Pinch and drag one photo in its frame. Zoom buttons as the non-gesture option. Done, Cancel. | default | PHO-5 |
@@ -63,7 +63,7 @@ A one-time, dismissible backup suggestion appears on S05 after the 3rd photo (BA
 
 | State | What shows |
 |---|---|
-| Loading | Card and grid outlines, no spinner unless it takes over 1 second (Proposed) |
+| Loading | Card and grid outlines, no spinner unless it takes over 1 second (Approved) |
 | No goal, no photos | Single layout for a new month: neutral art and "+" clear of the card; card: "What is your goal for March?". No Result row |
 | Goal, no category | Neutral placeholder art (PHO-10) |
 | Partly filled | Photos plus placeholder art and "+" |
@@ -85,7 +85,7 @@ Light or dark follows the phone (WID-1, THM-7).
 | No goal | Month, "Set a goal" (WID-2) |
 | Hidden (switch on) | Month only (WID-5) |
 | New month | Updates to the new month (WID-4) |
-| Data unavailable | Month name and "Open Visi" (Proposed) |
+| Data unavailable | Month name and "Open Visi" (Approved) |
 
 ## 5. Design choices
 
@@ -95,4 +95,4 @@ Accepted by the user on 2026-12-29 (this is not approval of these documents):
 3. Month arrows sit beside the swipe, for accessibility.
 4. Results are shown by default in the full video; a Licences row is in Settings.
 
-Still Proposed: the recap defaults not listed above (results hidden in the short video is REC-4), the single layout as the starting layout of a new month, and the states marked "(Proposed)".
+Approved with this document (APR-051): the recap defaults not listed above (results hidden in the short video is REC-4), the single layout as the starting layout of a new month, and the states marked "(Approved)".

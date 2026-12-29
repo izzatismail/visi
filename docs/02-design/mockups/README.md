@@ -1,6 +1,6 @@
 # Visi mockups
 
-**Status: Proposed (2026-12-29). Not approved.** Images are in `mobile/`, shared by Android and iOS, stored on the design machine only and never committed. All content is sample data; photos and art are original drawings.
+**Status: Approved (2026-12-29, APR-051).** Images are in `mobile/`, shared by Android and iOS, stored on the design machine only and never committed. All content is sample data; photos and art are original drawings.
 
 Penpot file ID: `f58314f6-2d68-802a-8009-2a7b200a7d84`
 
@@ -28,14 +28,14 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/setup-photos-camera-refused-light.png` | S03 | camera refused | light | PHO-9 | `5ef3fd63-addc-80c0-8009-2b6ca541140d` | `c15dc11d151eb6ce52533b8db52a6a33553061944720f15ed14b582f0f78a6f7` |
 | `mobile/setup-reminders-default-light.png` | S04 | default | light | SET-5, REM-1 to REM-4 | `5ef3fd63-addc-80c0-8009-2b6ca5978c88` | `4e7f43dafdb6bf4f57765b86e38387748d1960dfc5a0496da9a4aed83aa9d4d9` |
 | `mobile/month-future-light.png` | S05 | future month | light | MON-6 | `5ef3fd63-addc-80c0-8009-2b6ce54dcf27` | `ebd852a466c48744966c352b64016c06dd811b16feeacf72d7ad2246cdce3e5b` |
-| `mobile/month-load-failed-light.png` | S05 | load failed | light | Proposed state | `5ef3fd63-addc-80c0-8009-2b6ce58cd340` | `dbe3a527caa3d02173215d5ad2f07c1bdfd1e52642bf233a36daabd34c9d0b95` |
-| `mobile/month-photo-unreadable-light.png` | S05 | photo unreadable | light | Proposed state, PHO-8 | `5ef3fd63-addc-80c0-8009-2b6ce5b5028a` | `7c5fc33c7bf8233a8ceebb2f35665ccd8f3579fd1b478d1da4b242dbb3d4b1b0` |
+| `mobile/month-load-failed-light.png` | S05 | load failed | light | Approved state | `5ef3fd63-addc-80c0-8009-2b6ce58cd340` | `dbe3a527caa3d02173215d5ad2f07c1bdfd1e52642bf233a36daabd34c9d0b95` |
+| `mobile/month-photo-unreadable-light.png` | S05 | photo unreadable | light | Approved state, PHO-8 | `5ef3fd63-addc-80c0-8009-2b6ce5b5028a` | `7c5fc33c7bf8233a8ceebb2f35665ccd8f3579fd1b478d1da4b242dbb3d4b1b0` |
 | `mobile/month-backup-suggestion-light.png` | S05 | backup suggestion | light | BAK-4, BAK-5 | `5ef3fd63-addc-80c0-8009-2b6ce5f07149` | `bb3a282fe1eba84e2b44a03aff90bf58443828b592771cef89ac3aec29bfae72` |
 | `mobile/month-add-sheet-light.png` | S06 | current month | light | MON-4 | `5ef3fd63-addc-80c0-8009-2b6ce65d8cbf` | `a851847fc02a574daf7758d976f1fffb4eed743d67e45aa849ec0f723cfeb336` |
 | `mobile/month-add-sheet-future-light.png` | S06 | future month | light | MON-6 | `5ef3fd63-addc-80c0-8009-2b6ce6e1fed9` | `db29c9f1769fa028e176190591b758c859828c9d7dcb72bd3593631a2ee76871` |
 | `mobile/goal-edit-light.png` | S07 | edit | light | MON-2, MON-8, MON-12 | `5ef3fd63-addc-80c0-8009-2b6d1dcad946` | `162f8fe086c5b0c14908ccc0fdbfef34a694548fdaa5b15248ddd34164c319ca` |
-| `mobile/goal-edit-empty-light.png` | S07 | empty goal, Save disabled | light | MON-13 (D49, Proposed) | `47afb6b8-84e5-8036-8009-2b9a9bbb0512` | `e45dbee6b89250f5b33d1fbd953145af46c65220afd6bfaff0d6ef29f5003566` |
-| `mobile/goal-delete-confirm-light.png` | S07 | delete confirm | light | MON-9 (D46, Proposed) | `5ef3fd63-addc-80c0-8009-2b806dba2f10` | `e7bbca91c701e77c5b86773cfbd369e2cd2bd74b795723fe934ee6a4c26b8602` |
+| `mobile/goal-edit-empty-light.png` | S07 | empty goal, Save disabled | light | MON-13 (D49, Approved) | `47afb6b8-84e5-8036-8009-2b9a9bbb0512` | `e45dbee6b89250f5b33d1fbd953145af46c65220afd6bfaff0d6ef29f5003566` |
+| `mobile/goal-delete-confirm-light.png` | S07 | delete confirm | light | MON-9 (D46, Approved) | `5ef3fd63-addc-80c0-8009-2b806dba2f10` | `e7bbca91c701e77c5b86773cfbd369e2cd2bd74b795723fe934ee6a4c26b8602` |
 | `mobile/result-sheet-light.png` | S08 | Partly selected | light | MON-7, REC-9 | `5ef3fd63-addc-80c0-8009-2b6d1e3a8792` | `7931589f9d2dbab085b4f3fa935d3dac5ecb1ef52e9b5c22a19de8154a84fcca` |
 | `mobile/note-new-light.png` | S09 | new | light | NOTE-1 to NOTE-4 | `5ef3fd63-addc-80c0-8009-2b6d1ec4dffc` | `4b9f8c625356e811eb7272fbd811b2974f374f0ae21db02cbc0ecd4a7602069c` |
 | `mobile/note-delete-confirm-light.png` | S09 | delete confirm | light | MON-9 | `5ef3fd63-addc-80c0-8009-2b6d1efd98d9` | `43ba06c73cb8579217171883f967aadc826c2d1a45b5a0ee2d037f3e5eb7cca7` |
@@ -43,7 +43,7 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/photos-pick-single-light.png` | S10 | choose single-view photo | light | PHO-4 | `47afb6b8-84e5-8036-8009-2b9aac87eb03` | `ce6235b85e272602f0abc9e9d81a2740dfd12e76f66aec1401f9d44fc0654c25` |
 | `mobile/photos-pick-2x2-light.png` | S10 | choose 4 for 2x2 | light | PHO-4 | `47afb6b8-84e5-8036-8009-2b9aacd987b4` | `6026d1a4a3cc47d89d35e38cdc31a298cff6e7d53a755532053215cef9ef9a87` |
 | `mobile/photos-pick-3x3-light.png` | S10 | choose 8 for 3x3 | light | PHO-12 | `47afb6b8-84e5-8036-8009-2b9aad3195eb` | `f0aba5db6907808325626d2dc9f3389fa78949c859efa25dc0f67cb05b0255b3` |
-| `mobile/photos-import-failed-light.png` | S10 | import failed | light | PHO-2, Proposed state | `5ef3fd63-addc-80c0-8009-2b6d1fbc2c72` | `ee2c0b0ca7dbe976b73f4347c993d014884e5317c16f34f367289f30c756bff6` |
+| `mobile/photos-import-failed-light.png` | S10 | import failed | light | PHO-2, Approved state | `5ef3fd63-addc-80c0-8009-2b6d1fbc2c72` | `ee2c0b0ca7dbe976b73f4347c993d014884e5317c16f34f367289f30c756bff6` |
 | `mobile/photos-arrange-light.png` | S10 | arrange | light | PHO-2, PHO-5 | `5ef3fd63-addc-80c0-8009-2b6d206946f9` | `eaafe4e222fd255406e1cf6796dce58714fd7063ce6a1b65f21472431bab4cd6` |
 | `mobile/crop-default-light.png` | S11 | default | light | PHO-5 | `5ef3fd63-addc-80c0-8009-2b6d20ebc774` | `0e745b018df23449be5d52a5d42f21070a352a35d911fb09f5d154f54f1d6bd0` |
 | `mobile/year-filled-light.png` | S12 | current year | light | MON-5, MON-10, REC-23 | `5ef3fd63-addc-80c0-8009-2b6d21249570` | `d141803b5b5121910d421c859e92553e470bae2b6da3abb1b80ddac9f00095cf` |
@@ -57,10 +57,10 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/recap-content-all-hidden-light.png` | S14 | all hidden | light | REC-5, REC-17 | `5ef3fd63-addc-80c0-8009-2b6d55eab0a7` | `831b33d392d6af3013dd346371da2a5b3902b4c09ab2002ff83af5b820dc24c6` |
 | `mobile/recap-content-short-light.png` | S14 | short video | light | REC-4, REC-22 | `5ef3fd63-addc-80c0-8009-2b6d98328e9b` | `dd2fa0c9070e8c5fd6c39af214ea4738315639d72df7e3ab0919e9dcef04306c` |
 | `mobile/recap-content-message-light.png` | S14 | message on | light | REC-7 | `5ef3fd63-addc-80c0-8009-2b6d986c2adc` | `992cbad26090586cc7bfae6d8166eadacdf204f7f05b5b65f905ded2d32923a7` |
-| `mobile/recap-content-message-limit-light.png` | S14 | message at 80 | light | REC-7 (D48, Proposed) | `47afb6b8-84e5-8036-8009-2b9b3faaa85f` | `a5a41fd63a57e998bdf3a5e27d0421084eab0d766fc588f822684249ec6f823c` |
+| `mobile/recap-content-message-limit-light.png` | S14 | message at 80 | light | REC-7 (D48, Approved) | `47afb6b8-84e5-8036-8009-2b9b3faaa85f` | `a5a41fd63a57e998bdf3a5e27d0421084eab0d766fc588f822684249ec6f823c` |
 | `mobile/recap-pick-note-light.png` | S14 | pick a note | light | REC-6 | `5ef3fd63-addc-80c0-8009-2b6d98a3e2f3` | `cb97cb4b91d8eb1471a30363bf6ea992d7fc71d62bcd1426aeda3f06176807b3` |
 | `mobile/recap-preview-playing-light.png` | S15 | playing | light | REC-10, REC-11 | `5ef3fd63-addc-80c0-8009-2b6d56246a9c` | `dcaa7762a599a06dc9bb6f405a568da07e1f0f5628a821646b1dd5199a752a71` |
-| `mobile/recap-preview-failed-light.png` | S15 | failed | light | Proposed state, REC-10 | `5ef3fd63-addc-80c0-8009-2b6d5656c9ed` | `6f2eaf94728fdca54689d85cad5ea6f09d880d3d843474c888248445e3e8ae95` |
+| `mobile/recap-preview-failed-light.png` | S15 | failed | light | Approved state, REC-10 | `5ef3fd63-addc-80c0-8009-2b6d5656c9ed` | `6f2eaf94728fdca54689d85cad5ea6f09d880d3d843474c888248445e3e8ae95` |
 | `mobile/export-progress-light.png` | S16 | exporting | light | REC-12, REC-18 | `5ef3fd63-addc-80c0-8009-2b6d56755dac` | `3ff70b88ec93a4b8ee91a666a4147eeed786e2e89f39b061f665973c4ec48c48` |
 | `mobile/export-done-light.png` | S16 | done | light | REC-13, REC-18 | `5ef3fd63-addc-80c0-8009-2b6d56921152` | `41a1713dd4ac0c0e5b7a52ef61c2bbdea4bdce17f13d341a78e8debb6833d8e4` |
 | `mobile/export-failed-light.png` | S16 | failed | light | REC-18 | `5ef3fd63-addc-80c0-8009-2b6d56b53bae` | `5664228230ac6ec05b0a6ded13f10e469f27de847755c2a10b7357f4f568fae6` |
