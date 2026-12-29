@@ -24,6 +24,11 @@ Local.xcconfig
 google-services.json
 GoogleService-Info.plist
 .claude/settings.local.json
+Secrets.xcconfig
+client_secret*.json
+*service-account*.json
+*.provisionprofile
+*.certSigningRequest
 
 # Android
 .gradle/
@@ -49,7 +54,15 @@ DerivedData/
 # Evidence and mockup images
 .evidence/
 docs/02-design/mockups/**/*.png
+docs/02-design/mockups/**/*.jpg
+docs/02-design/mockups/**/*.jpeg
+docs/02-design/mockups/**/*.webp
+docs/02-design/mockups/**/*.gif
+docs/02-design/mockups/**/*.svg
+docs/02-design/mockups/**/*.pdf
 
 # Logs and local data
 *.log
 *.db
+*.sqlite
+CLAUDE.local.md
