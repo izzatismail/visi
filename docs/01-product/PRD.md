@@ -1,6 +1,6 @@
 # Visi: Product Requirements (version 1)
 
-**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29); amendment 2 (D45 to D50) is Proposed and awaiting approval.** Drafted and revised 2026-12-29. One PRD for Android and iOS.
+**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29); amendment 2 (D45 to D51) is Proposed and awaiting approval.** Drafted and revised 2026-12-29. One PRD for Android and iOS.
 Source: [product brief](../00-overview/PROJECT-BRIEF.md) and the decisions in section 2.
 
 ## How to read the status column
@@ -84,6 +84,7 @@ Visi ("vision" in Malay) is a native mobile app for vision board journaling: set
 | D48 | The "message to yourself" is limited to 80 characters. |
 | D49 | When a goal's text is erased to empty, Save is disabled; a goal is removed only by Delete, which asks first. |
 | D50 | A month with no goal has no result; "Set result" is offered only when the month has a goal. |
+| D51 | A month cannot have a category without a goal; a category is saved only together with a goal. |
 
 ### Where decisions replace earlier statements
 
@@ -144,6 +145,7 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | MON-11 | Every month of any stored year can be filled in, edited and deleted, as in MON-8; future months still follow MON-6. | Approved (P34), reading of D11 |
 | MON-12 | Goal text is limited to 80 characters, wherever it is entered. Both apps count characters the same way, so a goal accepted on one platform is accepted and restores on the other. | Approved (D37) |
 | MON-13 | When a goal's text is erased to empty, Save is disabled. A goal is removed only by Delete, which asks first (MON-9). | Proposed (D49) |
+| MON-14 | A month cannot have a category without a goal: a category is saved only together with a goal, including in setup and on the Goal screen. | Proposed (D51) |
 
 ## 5. Notes
 
