@@ -1,6 +1,6 @@
 # Visi: Design System (draft)
 
-**Status: Proposed (2026-12-29). Not approved.** Tokens have the same names on Android and iOS; screens use tokens, not raw values. Values may change after the first mockups.
+**Status: Proposed (2026-12-29). Not approved.** Tokens have the same names on Android and iOS; screens use tokens, not raw values.
 
 ## App colour (app and widget)
 
@@ -51,7 +51,7 @@ Theme data shared by both apps (THM-3). The app and widget never use these.
 | `video.color.textMuted` | #5C5C66 | #6F5A4D | #B4B6C0 |
 | `video.color.slotArt` (placeholder hill) | #D6D6D5 | #E2DBD3 | #3C3E44 |
 | `video.color.accent` (result chip) | #2F4BC7 | #9C4221 | #A9B8FF |
-| `video.font.display` | Plus Jakarta Sans | Fraunces | Space Grotesk |
+| `video.font.display` | Plus Jakarta Sans | Fraunces 9pt SemiBold, release 1.000 (ADR-001) | Space Grotesk |
 | `video.radius.card` | 0 | 20 | 14 |
 | `video.radius.photo` | 0 | 16 | 10 |
 | `video.gap.photo` | 6 | 10 | 8 |
@@ -103,6 +103,7 @@ Sizes are for a 540 x 960 design frame and scale with the export size; they do n
 |---|---|---|---|
 | `video.<theme>.display` | 48 / 56 | theme font, 700 (Warm 600) | Month, titles |
 | `video.<theme>.goal` | 30 / 38 | theme font, 600 (Dark 500) | Goal |
+| `video.<theme>.message` | 30 / 38 | Minimal: app font 600. Warm: Fraunces 9pt SemiBold. Dark: Space Grotesk Medium | Message to yourself, up to 80 characters |
 | `video.line` | 22 / 32 | app font, 500 | Highlight line |
 | `video.meta` | 18 / 24 | app font, 600 | Result |
 

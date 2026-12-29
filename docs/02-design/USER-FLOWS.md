@@ -1,6 +1,6 @@
 # Visi: User Flows and Screens
 
-**Status: Proposed (2026-12-29). Not approved.** Source: [PRD](../01-product/PRD.md), including amendment 1. Android and iOS share these flows. IDs in brackets are PRD requirements. Wording shown is draft English; Bahasa Malaysia wording is checked by the product owner.
+**Status: Proposed (2026-12-29). Not approved.** Source: [PRD](../01-product/PRD.md), including amendment 1 and the proposed amendment 2 (D45 to D50). Android and iOS share these flows. IDs in brackets are PRD requirements. Wording shown is draft English; Bahasa Malaysia wording is checked by the product owner.
 
 ## 1. Flows
 
@@ -37,23 +37,23 @@ Setup has no theme step (SET-2), so there is no S01; other IDs are unchanged.
 | S03 | Setup: photos | 3x3 placeholder grid; add from camera or library. Continue, "Keep placeholders". | empty, partly filled, full (9), importing, import failed, camera refused | SET-4, PHO-1, PHO-2, PHO-6, PHO-9, PHO-11 |
 | S04 | Setup: reminders | What is sent and when (15th, last day, 8pm; 1st if no goal). "Allow reminders", "Not now". | default, system prompt, refused | SET-5, REM-1 to REM-4, REM-6 |
 | S05 | Month (home) | Top bar: year, recap, settings. Month with previous/next arrows and layout switch (single, 2x2, 3x3). Photo grid with centred goal card. Result chip. Notes by date. One large Add button. | see section 3 | MON-1 to MON-11, PHO-3, PHO-6, PHO-7, PHO-10, LAY-2 to LAY-6 |
-| S06 | Add sheet | Note, Photos, Goal, Result. Unavailable items are explained, not hidden. | current or past month; future month (Note and Result unavailable: "Opens on 1 March") | MON-4, MON-6 |
-| S07 | Goal | Goal text (up to 80 characters, with a counter), category, Save, Delete goal (confirmed first, PRD amendment 2, Proposed). | new, edit, at limit, unsaved changes, save failed, delete confirm | MON-2, MON-6, MON-8, MON-12 |
-| S08 | Result | Achieved, Partly, Not yet; Clear. | none, selected | MON-7, MON-8, REC-9 |
+| S06 | Add sheet | Note, Photos, Goal, Result. Unavailable items are explained, not hidden. Result needs a goal ("Set a goal first"). | current or past month; no goal (Result unavailable); future month (Note and Result unavailable: "Opens on 1 March") | MON-4, MON-6 |
+| S07 | Goal | Goal text (up to 80 characters, with a counter), category, Save (disabled when the text is empty), Delete goal (confirmed first; removes category and result, keeps notes and photos; amendment 2, Proposed). | new, edit, empty, at limit, unsaved changes, save failed, delete confirm | MON-2, MON-6, MON-8, MON-12 |
+| S08 | Result | Achieved, Partly, Not yet; Clear. Only for a month with a goal (D50, Proposed). | none, selected | MON-7, MON-8, REC-9 |
 | S09 | Note | Date, text, optional prompts ("What went well?", "What got in the way?"). Save, Delete. | new, edit, draft kept, save failed, delete confirm | NOTE-1 to NOTE-4, MON-8, MON-9 |
-| S10 | Photos | All of the month's photos (up to 9). Add, swap, delete, reorder, choose which show in single and 2x2 and which 8 show in 3x3. Count "4 of 9". | empty, partly, full (Add disabled with reason), importing, import failed, not enough storage, camera refused, delete confirm | PHO-1, PHO-2, PHO-4, PHO-5, PHO-8, PHO-9, PHO-11, PHO-12, MON-9 |
+| S10 | Photos | All of the month's photos (up to 9). Add, swap, delete, reorder, three pickers: the single-view photo, the 4 for 2x2, and the 8 around the 3x3 card. Count "4 of 9". | empty, partly, full (Add disabled with reason), importing, import failed, not enough storage, camera refused, delete confirm | PHO-1, PHO-2, PHO-4, PHO-5, PHO-8, PHO-9, PHO-11, PHO-12, MON-9 |
 | S11 | Crop | Pinch and drag one photo in its frame. Zoom buttons as the non-gesture option. Done, Cancel. | default | PHO-5 |
 | S12 | Year | Year switcher; 12 month tiles with photo, goal, result. No counts, streaks or "missed" marks. The next year appears once it has at least one goal; its months are future months. | filled months, plain unfilled months, future months, only one year | MON-4, MON-5, MON-6, MON-10, MON-11, REC-13, REC-23 |
 | S13 | Recap options | Year, Full or Short, video theme (Minimal always preselected), vertical or square, show results (on for Full, off for Short), "Message to yourself" (Full only, off). | default; no months: "Add a goal, photo or note first" and no video | REC-1 to REC-5, REC-7, REC-12, REC-15 to REC-17, REC-23, THM-1, THM-4 |
-| S14 | Recap content | Per month: include on/off, photos on/off, highlight line (none, pick a note, type; up to 80 characters). A longer picked note fills the line with its start, cut at a whole word, still editable. Message text if on. Short video: no highlight lines; up to 3 photos per month picked automatically. | default, month hidden, all hidden (cannot continue), note trimmed ("Shortened to fit. You can edit it.") | REC-4 to REC-6, REC-19, REC-22 |
+| S14 | Recap content | Per month: include on/off, photos on/off, highlight line (none, pick a note, type; up to 80 characters). A longer picked note fills the line with its start, cut at a whole word, still editable. A photo chooser per month to leave single photos out of this video. Message text if on (up to 80 characters, with a counter). Short video: no highlight lines; up to 3 photos per month picked automatically from those left on, with the same chooser. | default, month hidden, all hidden (cannot continue), note trimmed ("Shortened to fit. You can edit it."), message at limit | REC-4 to REC-6, REC-19, REC-22 |
 | S15 | Preview | Silent playback in the chosen shape and theme. A month with no photos shows the theme's artwork. Back to edit, Save video. | preparing, playing, paused, failed with Retry | REC-10, REC-11, REC-21, REC-24 |
 | S16 | Export | Progress with Cancel; then Save to phone, Share. | exporting, done, saved, cancelled, failed with Retry, not enough storage | REC-12, REC-18 |
 | S17 | Next year's goals | 12 months of the year after the recap's year, goal and category each; all optional. Existing goals are shown and change only if edited. Not offered if that year has ended. | empty, partly filled, saved, not offered | REC-13, REC-14, REC-16, MON-12 |
 | S18 | Settings | Reminders, Backup, Export file, Restore, Hide goal on widget (off), Privacy policy, Licences (font notices), Delete all. No theme or light/dark setting. | default | THM-7, WID-5, PRI-4, PRI-5, GEN-7 |
 | S19 | Reminders | Mid-month on/off, month-end on/off, 1st nudge on/off, time. | on; notifications refused: banner "Turn on in phone settings" with a button, shown here only | REM-3, REM-6, REM-9 |
-| S20 | Backup | Turn on (states where the copy goes), last success, latest attempt, turn off (keep or delete, keep preselected), Disconnect Google Drive (Android). | off, turning on, on, backing up, failed, no network, existing copy found (restore or replace), another phone wrote last (paused), deletion failed with Retry | BAK-2, BAK-14, BAK-17 to BAK-19, BAK-24 to BAK-28 |
+| S20 | Backup | Turn on (states where the copy goes), last success, latest attempt, turn off (keep or delete, keep preselected), Disconnect Google Drive (Android; same choice). "Replace it with this phone's data" asks to confirm. | off, turning on, on, backing up, failed, no network, existing copy found (restore or replace), another phone wrote last (paused), deletion failed with Retry | BAK-2, BAK-14, BAK-17 to BAK-19, BAK-24 to BAK-28 |
 | S21 | Export file and restore | Export with "anyone with the file can read your notes and see your photos"; restore with replace warning. | idle, working, done, cancelled, rejected (damaged, too large, newer version, rule-breaking), failed with data unchanged | BAK-6 to BAK-11, BAK-20, BAK-21, BAK-29 |
-| S22 | Delete all | What is removed and what is not; cloud copy choice ("Keep it" preselected); confirm ("Are you sure?"). | confirm, deleting, done (back to S01), cloud deletion failed with Retry | BAK-12, BAK-13, BAK-16, BAK-22 to BAK-24 |
+| S22 | Delete all | What is removed and what is not; cloud copy choice ("Keep it" first and preselected); confirm ("Are you sure?", naming the cloud copy if it is to be deleted). | confirm, deleting, done (back to S02), cloud deletion failed with Retry | BAK-12, BAK-13, BAK-16, BAK-22 to BAK-24 |
 | W1 | Widget small | Month, goal, one photo. | see section 4 | WID-1 to WID-6 |
 | W2 | Widget medium | Photo beside month and goal. | see section 4 | WID-1 to WID-6 |
 
@@ -64,14 +64,14 @@ A one-time, dismissible backup suggestion appears on S05 after the 3rd photo (BA
 | State | What shows |
 |---|---|
 | Loading | Card and grid outlines, no spinner unless it takes over 1 second (Proposed) |
-| No goal, no photos | Single layout for a new month: neutral art and "+" clear of the card; card: "What is your goal for March?" |
+| No goal, no photos | Single layout for a new month: neutral art and "+" clear of the card; card: "What is your goal for March?". No Result row |
 | Goal, no category | Neutral placeholder art (PHO-10) |
 | Partly filled | Photos plus placeholder art and "+" |
 | Filled | Single, 2x2 or 3x3 |
 | No notes | "No notes yet" with the two prompts as shortcuts |
 | Future month | Goal, category and photos editable; "Notes and result open on 1 March" (MON-6) |
 | Past month | Same as current. No message about being unfilled (MON-5) |
-| Photo unreadable | That slot shows placeholder art and "Couldn't open photo" with Remove |
+| Photo unreadable | That slot shows the greyed landscape and "Couldn't open photo" with Remove; Result and Notes stay |
 | Load failed | "Couldn't load this month" with Retry |
 
 ## 4. Widget states (W1, W2)

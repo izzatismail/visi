@@ -13,7 +13,7 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/month-3x3-filled-light.png` | S05 Month | 3x3, filled | light | MON-3, PHO-3, THM-7 | `5ef3fd63-addc-80c0-8009-2b640711d5f9` | `80b88fadf4e003feaac4bb407cf94cd122f60f3f3149ad6c633a32073a8677c9` |
 | `mobile/month-3x3-partly-light.png` | S05 Month | 3x3, partly filled | light | PHO-3, PHO-6 | `5ef3fd63-addc-80c0-8009-2b6b17c812c6` | `17b5c8b930883bec1662c954355d784c8db5d6bc508e94a33072597f5940d184` |
 | `mobile/month-2x2-partly-light.png` | S05 Month | 2x2, partly filled | light | PHO-3, PHO-6 | `5ef3fd63-addc-80c0-8009-2b641f6b8e6e` | `0bd113b35aa1e3c758e22a89d9e651b70e640e72c71aebd82d3a30d506337ad4` |
-| `mobile/month-empty-light.png` | S05 Month | single, no goal or photos | light | PHO-6, PHO-10, NOTE-3 | `5ef3fd63-addc-80c0-8009-2b641fb14f06` | `abf3f7a9b772ea5c9d5d4fa9d43f641fb8a1b6890ba91b368e03bb2fd3b4e6cb` |
+| `mobile/month-empty-light.png` | S05 Month | single, no goal or photos | light | PHO-6, PHO-10, NOTE-3 | `5ef3fd63-addc-80c0-8009-2b641fb14f06` | `549e562e2bbfdef0b840ff8fe9aa653ef6cf970f76e46dd773b34ed4ffb65a16` |
 | `mobile/month-unfolded-light.png` | S05 Month, unfolded | 3x3 and notes | light | LAY-3, LAY-4 | `5ef3fd63-addc-80c0-8009-2b641fe375fa` | `d253826f56e9b6d55d226473b77ae45d62ac79cfa2bf810ec9864521247ed726` |
 | `mobile/widgets-states-light.png` | W1, W2 Widgets | photo, no photo, no goal, hidden | light | WID-1, WID-2, WID-5 | `5ef3fd63-addc-80c0-8009-2b645b84d0f3` | `65009e7219d25b8efc7d772f6429a27e607c1009830f94fb7e6480e93dd53d2d` |
 | `mobile/month-3x3-filled-dark.png` | S05 Month | 3x3, filled | dark | THM-7 | `5ef3fd63-addc-80c0-8009-2b64349c070e` | `4146ca314101642356d2a95d4984b07d922e9cdfef81d2bc217d8be7505508ed` |
@@ -25,34 +25,41 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/setup-goal-empty-light.png` | S02 | empty | light | SET-2, SET-3, SET-6, MON-2 | `5ef3fd63-addc-80c0-8009-2b6ca461b4eb` | `0b41d1f71176222444dd7683056271265aa9122028ddfbcf4b143df3efc4e9ee` |
 | `mobile/setup-goal-limit-light.png` | S02 | 80 characters | light | MON-12 | `5ef3fd63-addc-80c0-8009-2b6ca4b13bb2` | `d4915d56938b982f43ab7f93c8cf14a1b3accd6c922aa54119a530bb27430ffd` |
 | `mobile/setup-photos-partly-light.png` | S03 | partly filled | light | SET-4, PHO-1, PHO-2 | `5ef3fd63-addc-80c0-8009-2b6ca4f79e01` | `5742175c852695e57f2db4c9330f3d4de7b4d74a8cbfacb65ff787a8342a6b96` |
-| `mobile/setup-photos-camera-refused-light.png` | S03 | camera refused | light | PHO-9 | `5ef3fd63-addc-80c0-8009-2b6ca541140d` | `6235c69a43358e17559fec0ce932dda83ddf0c9527ade664e6c9d0572d2b2bb7` |
+| `mobile/setup-photos-camera-refused-light.png` | S03 | camera refused | light | PHO-9 | `5ef3fd63-addc-80c0-8009-2b6ca541140d` | `c15dc11d151eb6ce52533b8db52a6a33553061944720f15ed14b582f0f78a6f7` |
 | `mobile/setup-reminders-default-light.png` | S04 | default | light | SET-5, REM-1 to REM-4 | `5ef3fd63-addc-80c0-8009-2b6ca5978c88` | `4e7f43dafdb6bf4f57765b86e38387748d1960dfc5a0496da9a4aed83aa9d4d9` |
-| `mobile/month-future-light.png` | S05 | future month | light | MON-6 | `5ef3fd63-addc-80c0-8009-2b6ce54dcf27` | `6bdee243ed19c74627dfb3728cdf25c989143973fa5b6a71efaa8857d3bdcd53` |
+| `mobile/month-future-light.png` | S05 | future month | light | MON-6 | `5ef3fd63-addc-80c0-8009-2b6ce54dcf27` | `ebd852a466c48744966c352b64016c06dd811b16feeacf72d7ad2246cdce3e5b` |
 | `mobile/month-load-failed-light.png` | S05 | load failed | light | Proposed state | `5ef3fd63-addc-80c0-8009-2b6ce58cd340` | `dbe3a527caa3d02173215d5ad2f07c1bdfd1e52642bf233a36daabd34c9d0b95` |
-| `mobile/month-photo-unreadable-light.png` | S05 | photo unreadable | light | Proposed state, PHO-8 | `5ef3fd63-addc-80c0-8009-2b6ce5b5028a` | `5c4e9c91d5de8468780965629fa929a26e4ab9f0e93f36539980f1c6fc81c0dd` |
-| `mobile/month-backup-suggestion-light.png` | S05 | backup suggestion | light | BAK-4, BAK-5 | `5ef3fd63-addc-80c0-8009-2b6ce5f07149` | `e6cdb2247532537a42eb5ea8ba62c0ab8bb4c42fa455c6989ae32c2bfff1fbff` |
+| `mobile/month-photo-unreadable-light.png` | S05 | photo unreadable | light | Proposed state, PHO-8 | `5ef3fd63-addc-80c0-8009-2b6ce5b5028a` | `7c5fc33c7bf8233a8ceebb2f35665ccd8f3579fd1b478d1da4b242dbb3d4b1b0` |
+| `mobile/month-backup-suggestion-light.png` | S05 | backup suggestion | light | BAK-4, BAK-5 | `5ef3fd63-addc-80c0-8009-2b6ce5f07149` | `bb3a282fe1eba84e2b44a03aff90bf58443828b592771cef89ac3aec29bfae72` |
 | `mobile/month-add-sheet-light.png` | S06 | current month | light | MON-4 | `5ef3fd63-addc-80c0-8009-2b6ce65d8cbf` | `a851847fc02a574daf7758d976f1fffb4eed743d67e45aa849ec0f723cfeb336` |
 | `mobile/month-add-sheet-future-light.png` | S06 | future month | light | MON-6 | `5ef3fd63-addc-80c0-8009-2b6ce6e1fed9` | `db29c9f1769fa028e176190591b758c859828c9d7dcb72bd3593631a2ee76871` |
 | `mobile/goal-edit-light.png` | S07 | edit | light | MON-2, MON-8, MON-12 | `5ef3fd63-addc-80c0-8009-2b6d1dcad946` | `162f8fe086c5b0c14908ccc0fdbfef34a694548fdaa5b15248ddd34164c319ca` |
+| `mobile/goal-edit-empty-light.png` | S07 | empty goal, Save disabled | light | MON-13 (D49, Proposed) | `47afb6b8-84e5-8036-8009-2b9a9bbb0512` | `66071005ad0c1136cbd04c25c7553c6cf5939de281c7c825c1c5974030b8e5e6` |
 | `mobile/goal-delete-confirm-light.png` | S07 | delete confirm | light | MON-9 (D46, Proposed) | `5ef3fd63-addc-80c0-8009-2b806dba2f10` | `e7bbca91c701e77c5b86773cfbd369e2cd2bd74b795723fe934ee6a4c26b8602` |
 | `mobile/result-sheet-light.png` | S08 | Partly selected | light | MON-7, REC-9 | `5ef3fd63-addc-80c0-8009-2b6d1e3a8792` | `7931589f9d2dbab085b4f3fa935d3dac5ecb1ef52e9b5c22a19de8154a84fcca` |
 | `mobile/note-new-light.png` | S09 | new | light | NOTE-1 to NOTE-4 | `5ef3fd63-addc-80c0-8009-2b6d1ec4dffc` | `4b9f8c625356e811eb7272fbd811b2974f374f0ae21db02cbc0ecd4a7602069c` |
 | `mobile/note-delete-confirm-light.png` | S09 | delete confirm | light | MON-9 | `5ef3fd63-addc-80c0-8009-2b6d1efd98d9` | `43ba06c73cb8579217171883f967aadc826c2d1a45b5a0ee2d037f3e5eb7cca7` |
-| `mobile/photos-full-light.png` | S10 | 9 of 9 | light | PHO-1, PHO-4, PHO-12 | `5ef3fd63-addc-80c0-8009-2b6d1f4ca31b` | `2250c2d0cd68a409b03e1e6742d3eb352a8b78e34f86c9e809751633c9cca735` |
+| `mobile/photos-full-light.png` | S10 | 9 of 9 | light | PHO-1, PHO-4, PHO-12 | `5ef3fd63-addc-80c0-8009-2b6d1f4ca31b` | `4eccd82ba45321bad27e2f34c3e4351dcce62c70f5281774b0b681a338761af1` |
+| `mobile/photos-pick-single-light.png` | S10 | choose single-view photo | light | PHO-4 | `47afb6b8-84e5-8036-8009-2b9aac87eb03` | `ce6235b85e272602f0abc9e9d81a2740dfd12e76f66aec1401f9d44fc0654c25` |
+| `mobile/photos-pick-2x2-light.png` | S10 | choose 4 for 2x2 | light | PHO-4 | `47afb6b8-84e5-8036-8009-2b9aacd987b4` | `6026d1a4a3cc47d89d35e38cdc31a298cff6e7d53a755532053215cef9ef9a87` |
+| `mobile/photos-pick-3x3-light.png` | S10 | choose 8 for 3x3 | light | PHO-12 | `47afb6b8-84e5-8036-8009-2b9aad3195eb` | `f0aba5db6907808325626d2dc9f3389fa78949c859efa25dc0f67cb05b0255b3` |
 | `mobile/photos-import-failed-light.png` | S10 | import failed | light | PHO-2, Proposed state | `5ef3fd63-addc-80c0-8009-2b6d1fbc2c72` | `ee2c0b0ca7dbe976b73f4347c993d014884e5317c16f34f367289f30c756bff6` |
 | `mobile/photos-arrange-light.png` | S10 | arrange | light | PHO-2, PHO-5 | `5ef3fd63-addc-80c0-8009-2b6d206946f9` | `eaafe4e222fd255406e1cf6796dce58714fd7063ce6a1b65f21472431bab4cd6` |
 | `mobile/crop-default-light.png` | S11 | default | light | PHO-5 | `5ef3fd63-addc-80c0-8009-2b6d20ebc774` | `0e745b018df23449be5d52a5d42f21070a352a35d911fb09f5d154f54f1d6bd0` |
-| `mobile/year-filled-light.png` | S12 | current year | light | MON-5, MON-10, REC-23 | `5ef3fd63-addc-80c0-8009-2b6d21249570` | `a13f827b266e3eff330607731720d3930496f142a1f09c5a9ef93ccf3049a2fb` |
-| `mobile/year-next-light.png` | S12 | next year | light | MON-6, REC-13 | `5ef3fd63-addc-80c0-8009-2b6d2292970c` | `253e90cf2e36e2359072610c3000ac34eb94df20fe747093c6947b665b7f66ee` |
+| `mobile/year-filled-light.png` | S12 | current year | light | MON-5, MON-10, REC-23 | `5ef3fd63-addc-80c0-8009-2b6d21249570` | `d141803b5b5121910d421c859e92553e470bae2b6da3abb1b80ddac9f00095cf` |
+| `mobile/year-next-light.png` | S12 | next year | light | MON-6, REC-13 | `5ef3fd63-addc-80c0-8009-2b6d2292970c` | `4b0df9bbff0d2fedc9d12e2429e956b64d787f21f633e91a72755ffec0f0706c` |
 | `mobile/recap-options-default-light.png` | S13 | default | light | REC-5, REC-7, THM-1 | `5ef3fd63-addc-80c0-8009-2b6d54dd3586` | `1c452b4f5d8906d5cc241e5b9a08a21822d93f760b7a0bc512855c39cd53e131` |
 | `mobile/recap-options-empty-light.png` | S13 | no months | light | REC-17 | `5ef3fd63-addc-80c0-8009-2b6d553c39f4` | `5c8258b5fc51802c92893dc60a96009e18716fa5b711e70b914afdc88f65d83a` |
-| `mobile/recap-content-default-light.png` | S14 | default | light | REC-5, REC-6 | `5ef3fd63-addc-80c0-8009-2b6d55583246` | `f6543a7bdb57aac829090d9219db39bba19e26c730063dcc929c0736718dbb11` |
-| `mobile/recap-content-trimmed-light.png` | S14 | note trimmed | light | REC-6 | `5ef3fd63-addc-80c0-8009-2b6d55b106c7` | `941af0a4d162174aee4f7fd62b74233eb2297f5e9414d8011b4abaa9a7e822ed` |
+| `mobile/recap-content-default-light.png` | S14 | default | light | REC-5, REC-6 | `5ef3fd63-addc-80c0-8009-2b6d55583246` | `7d550bda630e1ae1c71a7af30c99a23a28e74bba4a9ce4ff135a20915c5843dc` |
+| `mobile/recap-photos-choose-light.png` | S14 | choose photos, full video | light | REC-5 | `47afb6b8-84e5-8036-8009-2b9b25178f93` | `187be6ca53933dcfd4daa0e75e4fc18c874f5a9c224a0d5d7e069b9df9b4564c` |
+| `mobile/recap-photos-choose-short-light.png` | S14 | choose photos, short video | light | REC-4, REC-5 | `47afb6b8-84e5-8036-8009-2b9b252f386e` | `d1b665e6c8cad87d7fda1a8156e7b209494f3d204f6c6f12a410a790d1c4234f` |
+| `mobile/recap-content-trimmed-light.png` | S14 | note trimmed | light | REC-6 | `5ef3fd63-addc-80c0-8009-2b6d55b106c7` | `d66d8c47a4da72cc9932e87a22549a5973ec2d610b8d55919298a21000fa8786` |
 | `mobile/recap-content-all-hidden-light.png` | S14 | all hidden | light | REC-5, REC-17 | `5ef3fd63-addc-80c0-8009-2b6d55eab0a7` | `831b33d392d6af3013dd346371da2a5b3902b4c09ab2002ff83af5b820dc24c6` |
-| `mobile/recap-content-short-light.png` | S14 | short video | light | REC-4, REC-22 | `5ef3fd63-addc-80c0-8009-2b6d98328e9b` | `2b0d4dbf84dd645589d4a09446c10b86e0c00752b67aba36201cffefc51ab12f` |
-| `mobile/recap-content-message-light.png` | S14 | message on | light | REC-7 | `5ef3fd63-addc-80c0-8009-2b6d986c2adc` | `34f097e3215a332d3dd2d75372f00dca9146528098e86a736e797b07effbd1a3` |
-| `mobile/recap-pick-note-light.png` | S14 | pick a note | light | REC-6 | `5ef3fd63-addc-80c0-8009-2b6d98a3e2f3` | `9f6eddd8dcb01a044c437c632406780a50ba8c90d341fff0b68774d5768c7cd2` |
-| `mobile/recap-preview-playing-light.png` | S15 | playing | light | REC-10, REC-11 | `5ef3fd63-addc-80c0-8009-2b6d56246a9c` | `f97723e8e051a70a4f0307419f9c0c9ad4206d4ea949ed3d52d3abf456531d82` |
+| `mobile/recap-content-short-light.png` | S14 | short video | light | REC-4, REC-22 | `5ef3fd63-addc-80c0-8009-2b6d98328e9b` | `dd2fa0c9070e8c5fd6c39af214ea4738315639d72df7e3ab0919e9dcef04306c` |
+| `mobile/recap-content-message-light.png` | S14 | message on | light | REC-7 | `5ef3fd63-addc-80c0-8009-2b6d986c2adc` | `5111f1a82bd47dbae83447c2367af22a320865c409700253971b106a5a6a4fb2` |
+| `mobile/recap-content-message-limit-light.png` | S14 | message at 80 | light | REC-7 (D48, Proposed) | `47afb6b8-84e5-8036-8009-2b9b3faaa85f` | `a5a41fd63a57e998bdf3a5e27d0421084eab0d766fc588f822684249ec6f823c` |
+| `mobile/recap-pick-note-light.png` | S14 | pick a note | light | REC-6 | `5ef3fd63-addc-80c0-8009-2b6d98a3e2f3` | `cb97cb4b91d8eb1471a30363bf6ea992d7fc71d62bcd1426aeda3f06176807b3` |
+| `mobile/recap-preview-playing-light.png` | S15 | playing | light | REC-10, REC-11 | `5ef3fd63-addc-80c0-8009-2b6d56246a9c` | `dcaa7762a599a06dc9bb6f405a568da07e1f0f5628a821646b1dd5199a752a71` |
 | `mobile/recap-preview-failed-light.png` | S15 | failed | light | Proposed state, REC-10 | `5ef3fd63-addc-80c0-8009-2b6d5656c9ed` | `325bbece4ec858d0cc72c43700746cf26410e839aeadfe7b5a82393eab694468` |
 | `mobile/export-progress-light.png` | S16 | exporting | light | REC-12, REC-18 | `5ef3fd63-addc-80c0-8009-2b6d56755dac` | `238c318821a29072e279dcd8f1a144967186ee560c12577dfb90200641226e3d` |
 | `mobile/export-done-light.png` | S16 | done | light | REC-13, REC-18 | `5ef3fd63-addc-80c0-8009-2b6d56921152` | `8446c96464c97dcc3cd531e507e005e9e623a90bafd664bd70c00fc52c113fe4` |
@@ -75,22 +82,25 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens `-minim
 | `mobile/backup-off-light.png` | S20 | off | light | BAK-2, BAK-27 | `5ef3fd63-addc-80c0-8009-2b6dd9934c63` | `a2b2e53da621f608477239155355a8f103cb05fcff7c3097bb9316f9bceff6b9` |
 | `mobile/backup-on-light.png` | S20 | on (Android) | light | BAK-26, BAK-28 | `5ef3fd63-addc-80c0-8009-2b6dd9a5e592` | `5f1a69df13f03bfa015c70bf438bd1280a98f8583088fa1c099f1daea74197eb` |
 | `mobile/backup-failed-light.png` | S20 | failed | light | BAK-26 | `5ef3fd63-addc-80c0-8009-2b6dd9cadd70` | `d6ca3250982a377ec9c006bc07499b578f4b100a976ddf469e54fe74c7dead9f` |
-| `mobile/backup-existing-found-light.png` | S20 | existing copy found | light | BAK-17 | `5ef3fd63-addc-80c0-8009-2b6dd9fb3e18` | `1123cfb805e7d3aadd528efac8e46da24f3a3ac32c075c061958ca46416e1c8a` |
-| `mobile/backup-other-phone-light.png` | S20 | another phone wrote last | light | BAK-19 | `5ef3fd63-addc-80c0-8009-2b6dda30f1be` | `8067ec446d4926da2c35a582eb9952eecbdee1421031988983ac65232235cbf7` |
+| `mobile/backup-existing-found-light.png` | S20 | existing copy found | light | BAK-17 | `5ef3fd63-addc-80c0-8009-2b6dd9fb3e18` | `5624d5ad015ad75f041ec2831bf695676031d2129b745de8a50961909c0247f3` |
+| `mobile/backup-replace-confirm-light.png` | S20 | confirm replace | light | BAK-17, BAK-19 | `47afb6b8-84e5-8036-8009-2b9b6dbaba5a` | `5f272a15bf87a9b92e4195a650dc49bc84d498ded4b3c80fe16bd49d2e00d7af` |
+| `mobile/backup-other-phone-light.png` | S20 | another phone wrote last | light | BAK-19 | `5ef3fd63-addc-80c0-8009-2b6dda30f1be` | `16a130c89ed0e6e7dcc78ac1f46205caa4bf4bd330f23b1ba039a0bd67fb734e` |
 | `mobile/backup-turn-off-dialog-light.png` | S20 | turn off | light | BAK-14 | `5ef3fd63-addc-80c0-8009-2b6dda680e58` | `12f99d5b96d3a12619386e62ca108e3753a27fc865b813db6db0529b239da7d2` |
+| `mobile/backup-disconnect-dialog-light.png` | S20 | disconnect (Android) | light | BAK-14, BAK-28 | `47afb6b8-84e5-8036-8009-2b9b6dc4d128` | `3e260dd61ac3a6aacbba21529ef2f5fc4e47425978a2ec6cb68e5c238d461767` |
 | `mobile/backup-delete-failed-light.png` | S20 | cloud deletion failed | light | BAK-24 | `5ef3fd63-addc-80c0-8009-2b6ddaba1616` | `5df2054ce89c23e455c0ae69f4c4d323b0ca1e477b15f1cf45d35f85218eaabe` |
 | `mobile/export-file-warning-light.png` | S21 | before export | light | BAK-7, BAK-8, BAK-9 | `5ef3fd63-addc-80c0-8009-2b6ddaf115e5` | `16970bb98f6d6dbf6fcb300519c6f92fcc8383cd491339606ee9a154eaa70a95` |
 | `mobile/export-file-done-light.png` | S21 | done | light | BAK-6 | `5ef3fd63-addc-80c0-8009-2b6ddb0d636e` | `32fab3c00035aaa2001f83627c7714fea0fed68c83a2c94ccce97576fb8fbdb2` |
 | `mobile/restore-warning-light.png` | S21 | restore warning | light | BAK-10, BAK-29 | `5ef3fd63-addc-80c0-8009-2b6ddb2b59a2` | `5958f4e5d7bda9f5921e289cd879c3e47f94ad19b76cb7803e40b20d6cfeefa6` |
 | `mobile/restore-rejected-light.png` | S21 | rejected | light | BAK-20 | `5ef3fd63-addc-80c0-8009-2b6ddb5ef798` | `52ca6a2b8306aa167051a9a5d4feb08953b35362a05abab584edd6074f990370` |
-| `mobile/delete-all-choose-light.png` | S22 | cloud choice (Android) | light | BAK-12, BAK-16, BAK-23 | `5ef3fd63-addc-80c0-8009-2b6ddb79229b` | `cae59b668d7b84ac38163c854dcee2d36887f45744f9e131f51709e794577f52` |
-| `mobile/delete-all-iphone-light.png` | S22 | cloud choice (iPhone) | light | BAK-12, BAK-23 | `5ef3fd63-addc-80c0-8009-2b6ddbb19301` | `3e2dac219650b3123f34935ba42e547ce3f4a875016a33ad2a9909d56e9f2772` |
-| `mobile/delete-all-confirm-light.png` | S22 | confirm | light | BAK-13 | `5ef3fd63-addc-80c0-8009-2b6ddbee5f47` | `8cb0f043f6732e68c8f32b4bd55ee591898e03e0ad526a9f5e7bea89c718171e` |
+| `mobile/delete-all-choose-light.png` | S22 | cloud choice (Android) | light | BAK-12, BAK-16, BAK-23 | `5ef3fd63-addc-80c0-8009-2b6ddb79229b` | `d14698ef5b11e1fbc5f70fcdbd17ef68c007c3ad5e04745af26bc760cfa19958` |
+| `mobile/delete-all-iphone-light.png` | S22 | cloud choice (iPhone) | light | BAK-12, BAK-23 | `5ef3fd63-addc-80c0-8009-2b6ddbb19301` | `1f7778d5fef7e84a986cc58ba71cfc937f296fa253e7a19d9f17be66808f863e` |
+| `mobile/delete-all-confirm-light.png` | S22 | confirm | light | BAK-13 | `5ef3fd63-addc-80c0-8009-2b6ddbee5f47` | `2e39ad060f646d9de83113ddee622f7669c4276d375b18a9052730022fc93e3f` |
+| `mobile/delete-all-confirm-cloud-light.png` | S22 | confirm, cloud copy too | light | BAK-12, BAK-13 | `47afb6b8-84e5-8036-8009-2b9b6dadf13e` | `e36535da7ecad08470e0d3f1565f3b231db1ea481accbdbeb3b1558cc6fc001e` |
 | `mobile/delete-all-cloud-failed-light.png` | S22 | cloud deletion failed | light | BAK-24 | `5ef3fd63-addc-80c0-8009-2b6ddc3f5b67` | `24096e72b0e8a0c967946922c810078e5d49ed1d371348bb65855d8b7893ca34` |
 | `mobile/month-unfolded-dark.png` | S05 unfolded | 3x3 and notes | dark | LAY-3, THM-7 | `5ef3fd63-addc-80c0-8009-2b6e46477fc4` | `d3ad99cd6666715956eb0fcfd118e27529915d98f7f221af7000e2998fed6297` |
 | `mobile/month-goal-80-light.png` | S05 | 80-character goal | light | MON-12 | `5ef3fd63-addc-80c0-8009-2b6e46aef58e` | `4f89dce4ad9d37ad12e0a02eb87aaf92506e6c3910b0fb861e6809c84456301f` |
 | `mobile/widgets-goal-80-light.png` | W1, W2 | 80-character goal | light | WID-2, MON-12 | `5ef3fd63-addc-80c0-8009-2b6e46fbe396` | `faadeee23ef6a027a79319e3c13fe2f4ec26c4b357dc78496a38b5842d7713c2` |
-| `mobile/month-large-text-light.png` | S05 | large text, 80-character goal | light | GEN-4 | `5ef3fd63-addc-80c0-8009-2b6e472351bf` | `1c56af4db916341ba1e1f3d7e8f580957fec4d1dfae8979ab816cbe2cbd7007c` |
+| `mobile/month-large-text-light.png` | S05 | large text, 80-character goal | light | GEN-4 | `5ef3fd63-addc-80c0-8009-2b6e472351bf` | `1dac21e90684cf8874b37bb37b8b8a692be926000eed00ab8cc2679c557e6cee` |
 | `mobile/settings-large-text-light.png` | S18 | large text | light | GEN-4 | `5ef3fd63-addc-80c0-8009-2b6e477797ec` | `01c7a5cfd4653b2dc4013e581033aaba464b0fde326aaf4af2fb40f26b9f8b9c` |
 | `mobile/month-3x3-filled-bm-light.png` | S05 | Bahasa Malaysia | light | GEN-1 | `5ef3fd63-addc-80c0-8009-2b6e47ace72a` | `1cefb7c4d3e56ed2f0ab659ab05b1d950eaaa9b08876ee8a37c6551d9c6673e5` |
 | `mobile/settings-default-bm-light.png` | S18 | Bahasa Malaysia | light | GEN-1 | `5ef3fd63-addc-80c0-8009-2b6e48046b36` | `b42c9e6caf3f4af957dcad4db9541c254fd18d21997a39303e4c2ed19319d453` |
