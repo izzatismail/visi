@@ -1,0 +1,59 @@
+# Architecture: Android
+
+Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-architecture/decisions/). Requirements: [PRD](../01-product/PRD.md).
+
+## Today (Verified from the repo, 2026-12-29)
+An empty Android Studio project: one `:app` module, AGP 9.5.3, Gradle 9.6.0, minimum API 29, target 37, no activity, no Compose. It has `allowBackup="true"` with unedited sample rules. The Gradle wrapper jar is the official one for 9.0/9.1, not 9.6.0; B01 updates it. The project has not been built here.
+
+## Stack
+Kotlin 2.5.0, Compose BOM 2026.12.00, Navigation 3, DataStore, Media3 Transformer, WorkManager, Google Identity authorization, Lottie. Versions, licences and sizes: [plan](../04-development/IMPLEMENTATION-PLAN.md), section 3. `appcompat` and `material` from the starter are removed.
+
+## Layers
+```
+ui (Compose, ViewModels) -> domain <- data (storage, photos, cloud, video, alarms)
+```
+
+| Module | Package | Holds |
+|---|---|---|
+| `:domain` (plain Kotlin, no Android) | `model` | `Library`, `MonthEntry`, `Goal`, `Note`, `Photo`, `Crop`, `RecapOptions`, `RecapTimeline` |
+| | `rules` | Text counting and trimming, library checks, layout choice |
+| | `usecase` | One class per action, for example `SaveGoalUseCase`, `ObserveMonthUseCase`, `PlanRemindersUseCase`, `BuildRecapTimelineUseCase` |
+| | `repository` | Interfaces: `LibraryRepository`, `PhotoRepository`, `BackupRepository`, `ExportFileRepository`, `ReminderScheduler`, `WidgetUpdater`, `VideoExporter`, `Clock` |
+| `:app` | `ui/<screen>` | Screen and ViewModel per screen S02 to S22 |
+| | `ui/design` | Tokens, text styles, shared components |
+| | `data/library`, `data/photo`, `data/backup`, `data/exportfile` | Repository implementations |
+| | `video` | Theme loader, renderer, Media3 exporter |
+| | `reminder`, `widget` | Alarm and boot receivers, notifications, widget provider |
+| | `AppContainer.kt`, `VisiApplication.kt`, `MainActivity.kt` | Wiring, one activity |
+
+`:domain` cannot see `:app`, so the direction is enforced by the build. ViewModels call use cases only.
+
+## Files on the phone
+| Place | Content | Phone transfer |
+|---|---|---|
+| `files/library/library.json`, `files/library/photos/` | The user's data | yes |
+| `files/state/state.json` | Setup done, suggestion shown, backup on or off, last backup | yes |
+| `files/thumbs/` | Thumbnails | no, rebuilt |
+| `files/widget/` | Widget snapshot | no, rebuilt |
+| `noBackupFilesDir/install.json` | Install ID | never |
+| `noBackupFilesDir/staging/` | Files being restored; emptied at start and after each restore | never |
+| `cacheDir/work/` | Camera photo before import, export and video files on their way out; emptied at start | never |
+
+None of it goes to Android's cloud backup (BAK-3, ADR-006).
+
+## Permissions
+| Permission | For | Asked |
+|---|---|---|
+| `INTERNET`, `ACCESS_NETWORK_STATE` | Drive backup only | no question |
+| `POST_NOTIFICATIONS` | Reminders | S04 or S19, Android 13 and later |
+| `RECEIVE_BOOT_COMPLETED` | Reminders after restart | no question |
+
+Not requested: camera, photos, storage, location, exact alarms. The photo picker and the phone's own camera app need none. So the "camera refused" state cannot happen on Android; "no camera app" shows the same message. WorkManager adds `WAKE_LOCK` and `FOREGROUND_SERVICE` by itself (from memory, unverified). A check compares the built app's permissions **and its reachable components** with a list in the repo.
+
+## Platform notes
+- **Backup runs use a plain `Application`** up to Android 15, so nothing may cast to `VisiApplication` there.
+- **Language:** `values/` is English and `values-ms/` is Malay; anything else falls back to English (GEN-2). Month names are our own strings, so both apps match.
+- **Dark mode** follows `isSystemInDarkTheme()`; widget colours use `values-night`.
+- **Text size:** all app text is in `sp`; layouts are tested at the largest setting.
+- **State:** ViewModel plus saved state keeps month, draft and scroll through folding and process death.
+- **Release build:** R8 is on; the serialization and Media3 rules are checked by running the release build.

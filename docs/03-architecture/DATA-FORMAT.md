@@ -1,0 +1,86 @@
+# Data format, version 1
+
+Status: **Approved (2026-12-30)**, TASK-017. Used by local storage (ADR-003), the export file and the cloud backup (ADR-006). Both apps must read and write exactly this.
+
+## library.json
+UTF-8 JSON. Sample data:
+
+```json
+{
+  "format": "visi-library",
+  "version": 1,
+  "firstYear": 2026,
+  "settings": {
+    "reminders": { "midMonth": true, "monthEnd": true, "firstNudge": true, "time": "20:00" },
+    "widgetHidden": false
+  },
+  "months": [
+    {
+      "month": "2026-03",
+      "goal": { "text": "Run 5 km without stopping", "category": "health", "result": "achieved" },
+      "layout": "grid3",
+      "photos": [
+        { "id": "0b6c…", "file": "9f2a…", "width": 2048, "height": 1536,
+          "crop": { "x": 0.5, "y": 0.42, "zoom": 1.2 } }
+      ],
+      "picks": { "single": "0b6c…", "grid2": ["0b6c…"], "grid3": ["0b6c…"] },
+      "notes": [
+        { "id": "5d11…", "date": "2026-03-12", "text": "Ran twice this week.", "created": "2026-03-12T12:04:00Z" }
+      ]
+    }
+  ]
+}
+```
+
+| Field | Rule |
+|---|---|
+| `version` | Whole number. Higher than the app knows: "newer version", rejected. Lower: upgraded in memory |
+| `firstYear` | First year the user can open: the year Visi was first used, or that of the restored data (P4) |
+| `months` | At most one entry per month, oldest first. A month with nothing in it is left out |
+| `goal` | Absent when there is no goal. Category and result live inside it, so neither can exist without a goal (MON-14, D50) |
+| `category` | `health`, `career`, `money`, `family`, `learning`, `travel`, `personal`, `other`, or absent |
+| `result` | `achieved`, `partly`, `notYet`, or absent |
+| `layout` | `single` (new months), `grid2`, `grid3` |
+| `photos` | The user's order. `file` is the SHA-256 of the JPEG, 64 hex digits; the file is `photos/<file>.jpg` |
+| `crop` | Centre point from 0 to 1 and zoom from 1 to 8, four decimals. Works for any tile or video shape |
+| `picks` | IDs from this month's photos: up to 1, 4 and 8. A photo added while a layout has free places is added to its picks |
+| `notes` | `date` lies inside the month (NOTE-4). Shown newest first, then by `created`, newest first |
+
+Not included: whether cloud backup is on, setup done, suggestion shown, install ID, recap choices. Recap choices are not kept after the recap is left (the PRD does not ask for it).
+
+## Export file
+`Visi-YYYY-MM-DD.zip` with `library.json` and `photos/<file>.jpg`, stored without compression, no ZIP64.
+
+## Checks before any replacement (BAK-20)
+The document rules in this table also run before every normal save (ADR-003, rule 7). The ZIP and photo-file rules run on import only.
+
+| Check | Limit | Message group |
+|---|---|---|
+| Readable ZIP with only the expected entries, each once, stored, not encrypted | at most 25,000 entries | damaged |
+| `library.json` size | 32 MB | too large |
+| One photo | 15 MB, long edge 4096 pixels, JPEG | too large or damaged |
+| Whole file | 4 GB, and it must fit in free space with room to unpack | too large |
+| `version` | known | newer version |
+| Required fields, types, known values; unknown or repeated keys refused | | damaged |
+| Reminder time | `HH:MM`, 00:00 to 23:59 | damaged |
+| Crop | finite numbers; x and y 0 to 1, zoom 1 to 8 | damaged |
+| Months unique, years `firstYear` to `firstYear` + 200, `firstYear` 2000 to 2200 | | rule-breaking |
+| Goal | 1 to 80 characters, counted as in ADR-004; not blank; no line breaks or control characters | rule-breaking |
+| Photos | at most 9 a month; IDs unique in the whole document | rule-breaking |
+| Picks | only IDs of photos in that month, none repeated within a layout, at most 1, 4 and 8 | rule-breaking |
+| Notes | IDs unique in the whole document; dates in their month; not blank; 1 to 500 characters, counted as in ADR-004 (plan, U3); no control characters except line breaks | rule-breaking |
+| Every photo named exists, matches its SHA-256 and its stated width and height, and no extra files | | damaged |
+| No photo holds GPS in EXIF, or an XMP or IPTC block | | rule-breaking |
+
+Notes or a result in a month that has not started are accepted, because a wrong phone clock must not make a user's own backup unusable. The app still hides editing them until the month starts (MON-6).
+
+Unknown fields are refused so that a changed format always raises `version`. **Neither platform's JSON library rejects everything needed by itself** (from memory: Swift ignores unknown keys, and both keep one of two repeated keys). So both apps first run a small strict check for unknown keys, repeated keys and nesting deeper than 16, against the same bad-file fixtures. Limits are far above real use: a full year is about 110 MB at most (estimate).
+
+## Cloud layout
+| | Google Drive (hidden app folder) | iCloud (private database, zone `VisiBackup`) |
+|---|---|---|
+| Head | File `library.json`, with `appProperties`: `writer`, `revision`, `formatVersion` | Record `Head`: the same fields, saved time, and the document as an asset |
+| Photo | File `<file>.jpg`, with `writer`, the install ID of the phone that uploaded it, in `appProperties` | Record `Photo`, named `<file>`, with an asset, and with `writer`, the install ID of the phone that uploaded it, as a field |
+| Delete all | Delete every file in the folder, then list again to confirm it is empty | Delete the zone |
+
+The two clouds are never read by the other platform. Moving between iPhone and Android uses the export file (BAK-6).

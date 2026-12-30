@@ -1,6 +1,6 @@
 # Visi: Product Requirements (version 1)
 
-**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29); amendment 2 (D45 to D51) Approved (2026-12-29).** Drafted and revised 2026-12-29. One PRD for Android and iOS.
+**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29); amendment 2 (D45 to D51) Approved (2026-12-29); amendment 3 (D52 to D56) Approved (2026-12-30).** Drafted and revised 2026-12-29. One PRD for Android and iOS.
 Source: [product brief](../00-overview/PROJECT-BRIEF.md) and the decisions in section 2.
 
 ## How to read the status column
@@ -29,7 +29,7 @@ Visi ("vision" in Malay) is a native mobile app for vision board journaling: set
 - Launch country: Malaysia only. (Approved, D30)
 - No fixed release date. (Approved, user decision 2026-12-28)
 
-## 2. Decisions (2026-12-29)
+## 2. Decisions (2026-12-29 and 2026-12-30)
 
 | ID | Decision |
 |---|---|
@@ -84,6 +84,11 @@ Visi ("vision" in Malay) is a native mobile app for vision board journaling: set
 | D49 | When a goal's text is erased to empty, Save is disabled; a goal is removed only by Delete, which asks first. |
 | D50 | A month with no goal has no result; "Set result" is offered only when the month has a goal. |
 | D51 | A month cannot have a category without a goal; a category is saved only together with a goal. |
+| D52 | A note is limited to 500 characters. |
+| D53 | If the cloud copy is gone, or the phone uses a different iCloud or Google account, backup pauses and asks. |
+| D54 | When Visi makes an export file or a cloud backup, a damaged or missing photo is never left out silently (BAK-32, BAK-33). |
+| D55 | On Android a reminder may arrive up to about an hour late, or later in battery saver. |
+| D56 | If a photo chosen for a video is damaged or missing, Visi names it and never leaves it out silently. |
 
 ### Where decisions replace earlier statements
 
@@ -108,6 +113,8 @@ Visi ("vision" in Malay) is a native mobile app for vision board journaling: set
 | P5, earlier MON-9: confirm before deleting a note or photo | D46: also before deleting a goal |
 | P27, GEN-1: all text is in English and Bahasa Malaysia | D47: except the theme names, which stay in English |
 | D11, MON-7: the result can be set during or after the month | D50: only when the month has a goal |
+| D4, BAK-2: once turned on, cloud backup is automatic | D53, D54: it can pause and ask, or stop until a damaged or missing photo is removed |
+| D34, BAK-14, BAK-28: turning backup off asks to keep or delete the copy | D53: not when the copy is gone or the account is different |
 
 Where this PRD and the brief differ, this PRD's approved decisions win. Brief items marked [Proposed] that are not carried into this PRD are not requirements. (Approved, P33)
 
@@ -156,6 +163,7 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | NOTE-2 | Optional prompts are offered. A note can be written without using one. | Approved (D2) |
 | NOTE-3 | The starting prompts are "What went well?" and "What got in the way?", in both languages. | Approved (P6) |
 | NOTE-4 | In the current month a note's date defaults to today; in an earlier month the user picks a date within that month. A note's date always falls inside its month. Notes are listed by date. | Approved (P7) |
+| NOTE-5 | A note is limited to 500 characters, with a counter near the limit. Both apps count the same way, so a note accepted on one platform restores on the other. A blank note cannot be saved. | Approved (D52); the counter, counting and blank-note details are Approved (2026-12-30) |
 
 ## 6. Photos
 
@@ -184,7 +192,7 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 |---|---|---|
 | REM-1 | Mid-month reminder on the 15th: "How's your goal going?" | Approved (Brief §4) |
 | REM-2 | Month-end reminder on the last day of the month (28th, 29th, 30th or 31st as applicable): "What did you achieve this month?" | Approved (Brief §4, §11) |
-| REM-3 | Default time is 8pm; the user can change it, and can turn the mid-month or month-end reminder off. | Approved (Brief §4) |
+| REM-3 | Default time is 8pm; the user can change it, and can turn the mid-month or month-end reminder off. On Android a reminder may arrive up to about an hour late, or later in battery saver, so it can arrive after midnight, on the day after the date in REM-1, REM-2 or REM-4. It is still about, and opens, the month it was planned for. | Approved (Brief §4); the Android lateness is Approved (D55) |
 | REM-4 | If no goal is set, one nudge is sent on the 1st. | Approved (Brief §4) |
 | REM-5 | Tapping a reminder opens that month's entry. | Approved (Brief §4) |
 | REM-6 | If notifications are refused, everything else works, reminder settings show how to turn them on, and the app does not nag. | Approved (D26) |
@@ -222,6 +230,7 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | REC-22 | The short video has no highlight lines and no category summary. | Approved (P41) |
 | REC-23 | A recap can be made for any stored year, not only the current one. | Approved (P42) |
 | REC-24 | In a video, a month with no photos shows the chosen theme's placeholder art, never "+". | Approved (D44) |
+| REC-25 | If a photo chosen for a video is damaged or missing, the preview or export stops and names the month and photo. The user can leave that photo out of the video, or remove it from the month, and try again. | Approved (D56) |
 
 ## 9. Backup, restore and deletion
 
@@ -240,7 +249,7 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | BAK-9 | Before exporting, the app says that anyone with the file can read the notes and see the photos in it. | Approved (P23) |
 | BAK-10 | Restore warns first, then replaces current data. | Approved (D19) |
 | BAK-11 | A restore that fails or is given an unreadable file leaves current data unchanged. | Approved (P24) |
-| BAK-12 | "Delete all" also asks whether to delete the cloud backup, with "Keep it" preselected. | Approved (D19); the preselection is Approved (D45) |
+| BAK-12 | "Delete all" also asks whether to delete the cloud backup, with "Keep it" preselected. If this phone knows of no cloud backup, it does not ask, and says that a copy made on another phone or before a reinstall is not deleted. | Approved (D19); the preselection is Approved (D45); the second sentence is Approved (2026-12-30) |
 | BAK-13 | "Delete all" asks for confirmation before anything is removed. | Approved (P25) |
 | BAK-14 | Turning cloud backup off asks whether to keep or delete the cloud copy; keep is the default. | Approved (D34) |
 | BAK-15 | The iPhone's own iCloud device backup may include Visi data, even when Visi's cloud backup is off. | Approved (D31) |
@@ -248,7 +257,7 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | BAK-17 | If turning on backup finds an existing cloud backup, the app asks to restore it or replace it, and uploads nothing until the user chooses. | Approved (P44) |
 | BAK-18 | An app with no user data never overwrites a cloud backup without asking. | Approved (P45) |
 | BAK-19 | Cloud backup is not sync: data from two phones is never merged. If a phone finds that another phone wrote the cloud copy last, it pauses uploading and asks whether to restore that copy or replace it. | Approved (P46) |
-| BAK-20 | Before replacing any data, an import or cloud restore is checked. A damaged, too large, newer-version or rule-breaking backup (for example, two goals in a month, more than 9 photos or a goal over 80 characters) is rejected with a message, and current data is unchanged. | Approved (P47); the goal length example is Approved (D37) |
+| BAK-20 | Before replacing any data, an import or cloud restore is checked. A damaged, too large, newer-version or rule-breaking backup (for example, two goals in a month, more than 9 photos, a goal over 80 characters or a note over 500 characters) is rejected with a message, and current data is unchanged. | Approved (P47); the goal length example is Approved (D37); the note length example is Approved (D52) |
 | BAK-21 | A restore never writes outside the app's own storage. | Approved (P48) |
 | BAK-22 | "Delete all" removes goals, notes, photos, results, settings, scheduled reminders, widget content and the app's temporary files. | Approved (P49) |
 | BAK-23 | "Delete all" does not remove videos or export files already saved or shared outside the app, and says so. On iPhone it also says that an existing iCloud device backup may still hold Visi data, and that this is managed in iPhone settings. | Approved (P50) |
@@ -258,6 +267,11 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | BAK-27 | Before backup is turned on, the app states where the copy will be stored. | Approved (P54) |
 | BAK-28 | On Android the user can disconnect Google Drive in the app: backup turns off and Visi's access is withdrawn, after the keep-or-delete choice in BAK-14. | Approved (P55) |
 | BAK-29 | A restore never turns cloud backup on and never turns the widget hide switch off. If cloud backup is on, the restore warning says the cloud copy will be replaced too. | Approved (P60) |
+| BAK-30 | While cloud backup is on, if the cloud copy this phone knew about is gone, backup pauses, uploads nothing, and asks: "Back up again" or "Turn off". "Turn off" does not ask the keep-or-delete question in BAK-14, because there is no copy. A copy deleted through Visi on this phone does not count as gone. | Approved (D53) |
+| BAK-31 | While cloud backup is on, if the phone's iCloud or Google account differs from the one used for backup, backup pauses, uploads nothing, and asks: "Use this account" or "Turn off". Either choice leaves the copy in the earlier account unchanged, and the app says so. "Turn off" does not ask the keep-or-delete question in BAK-14. If the new account already holds a copy, "Use this account" leads to the question in BAK-17. | Approved (D53) |
+| BAK-32 | If a stored photo is damaged or missing, a manual export stops, makes no file, and names the month and photo. The user can remove the photo and try again. | Approved (D54) |
+| BAK-33 | If a stored photo is damaged or missing, cloud backup continues if the cloud already holds that photo. Otherwise no new backup is made until the photo is removed, and the app names the month and photo. | Approved (D54) |
+| BAK-34 | If another phone saved the cloud copy last, or is uploading one, deleting the cloud copy asks again first: "Keep it" (preselected) or "Delete it anyway". | Approved (2026-12-30) |
 
 Turning on Google Drive backup asks the user for permission to use their Google account. No Visi account exists. (Approved, D17)
 
