@@ -1,6 +1,6 @@
 # Architecture: iOS
 
-Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-architecture/decisions/). Requirements: [PRD](../01-product/PRD.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
+Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-architecture/decisions/). Requirements: [PRD](../01-product/PRD.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**. Section "Save this month": **Approved (2026-12-30), TASK-019**.
 
 ## Minimum version
 iOS 26.0 (decided by the user, 2026-12-30; ADR-002). Built with Xcode 27. The only planned call that needs a newer version is the fold position (iOS 27.1).
@@ -54,6 +54,13 @@ Files keep the default protection: unreadable after a restart until the phone is
 | Background task | Finishing a backup | no question |
 
 The photo picker runs outside the app and needs no library permission.
+
+## Save this month
+**Approved (2026-12-30), TASK-019** ([ADR-008](../03-architecture/decisions/ADR-008-month-picture.md)).
+- **Where:** `VisiDomain` gets the same names as Android. The app gets `UI/MonthPicture` (screens S23 to S26), and uses the drawing parts in `Video`, with nothing from AVFoundation.
+- **Files:** only Share writes one, in `tmp/work/picture/<random>/`; deleted once the share sheet is dismissed, and at the next start. "Emptied at start" in the table above means once per process, when its first scene is shown, not on a background launch; saving, sharing, the camera and exports wait for it. Background work never uses `work/`.
+- **Permission:** the same "Add to Photos only" as videos, asked on the first "Save to phone". Its text covers pictures and videos, in both languages. The key for reading the library is never added.
+- **Metadata:** the encoded JPEG goes through the allowlist step used for stored photos (ADR-003, P5) and is then checked; if the check fails, nothing is saved or shared.
 
 ## Identifiers
 App `com.izzatismail.Visi` (exists), widget `com.izzatismail.Visi.widget`, App Group `group.com.izzatismail.visi`, container `iCloud.com.izzatismail.visi` (these three are not registered yet; they wait for the name check, plan U7). The team ID goes in the ignored `Local.xcconfig`, not in this public repo.

@@ -1,6 +1,6 @@
 # ADR-001: Fonts
 
-Status: **Approved v1** (2026-12-29, APR-050). · Task: TASK-016 · Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
+Status: **Approved v1** (2026-12-29, APR-050). · Task: TASK-016 · Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**. Amendment 1 (month pictures): **Approved (2026-12-30), TASK-019**.
 
 Labels: **Verified** = checked on 2026-12-29 at the source given (S1 to S7, below). **Unverified** = not confirmed; must be tested or checked. "Accepted by the user" means the choice was accepted during design; it is not approval of this ADR.
 
@@ -95,6 +95,18 @@ Verified by reading the character tables of the exact files listed above.
 4. **Video.** All three themes export offline with the right font on both platforms. Include `฿`, `✓`, an emoji, and Chinese, Tamil and Jawi text in the goal, highlight line and message to yourself, and an 80-character message.
 5. **Missing font.** iOS silently shows the system font if a bundled one fails to load (Verified, S6). An automated test must confirm that every bundled font loads.
 6. **Licences.** The Licences screen shows all three notices and the licence text with no connection.
+
+## Amendment 1: month pictures
+**Approved (2026-12-30), TASK-019**. Reason: the PRD now lets a saved month picture use the theme's fonts (GEN-9 as changed by amendment 4, SAV-10, D66, P68), but this ADR limited them to exported videos.
+
+Only this changes:
+1. In Decision item 2, "Theme fonts, in exported videos only" is read as "in **exported videos and saved month pictures**, including the preview of each". The same applies to the "Limit" column under "Departures from the one-font standard" and to the last line of "Consequences".
+2. In a month picture, the theme font is used for the **month and year title** and the **goal** only. The highlight line and result stay in Plus Jakarta Sans.
+3. The same files and weights as item 4: Minimal uses Plus Jakarta Sans Bold and SemiBold, Warm uses Fraunces 9pt SemiBold, Dark uses Space Grotesk Bold and Medium. **No new font, file, weight or licence, and no extra app size.**
+4. The fallback rules under "Characters" apply unchanged. A missing-character box must never appear in a picture.
+5. Test 4 also covers month pictures ([ADR-008](ADR-008-month-picture.md), section 3).
+
+Unchanged: the app's screens, including the text around the preview, and the widget never use theme fonts.
 
 ## Spike results (TASK-018)
 Run 2026-12-30 on **emulators and simulators only** (user decision), no real device. The spike code is throwaway and is not in this branch.
