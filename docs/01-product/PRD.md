@@ -1,6 +1,6 @@
 # Visi: Product Requirements (version 1)
 
-**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29); amendment 2 (D45 to D51) Approved (2026-12-29); amendment 3 (D52 to D56) Approved (2026-12-30); amendment 4 (D57 to D70, section 8.1) is Proposed and awaiting approval.** Drafted and revised 2026-12-29. One PRD for Android and iOS.
+**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29); amendment 2 (D45 to D51) Approved (2026-12-29); amendment 3 (D52 to D56) Approved (2026-12-30); amendment 4 (D57 to D72, section 8.1) is Proposed and awaiting approval.** Drafted and revised 2026-12-29. One PRD for Android and iOS.
 Source: [product brief](../00-overview/PROJECT-BRIEF.md) and the decisions in section 2.
 
 ## How to read the status column
@@ -91,7 +91,7 @@ Visi ("vision" in Malay) is a native mobile app for vision board journaling: set
 | D54 | When Visi makes an export file or a cloud backup, a damaged or missing photo is never left out silently (BAK-32, BAK-33). |
 | D55 | On Android a reminder may arrive up to about an hour late, or later in battery saver. |
 | D56 | If a photo chosen for a video is damaged or missing, Visi names it and never leaves it out silently. |
-| D57 | Proposed wording (amendment 4). Version 1 lets the user save one month, for example only January, as a picture with what the video shows for it: photos, goal, result and highlight line. |
+| D57 | Proposed wording (amendment 4). Version 1 lets the user save one month, for example only January, as a picture with what the full video shows for it: photos, goal, result and highlight line. |
 | D58 | Proposed wording (amendment 4). The picture has one highlight line, as in the video: a picked note, a typed line or none. It does not list all notes. |
 | D59 | Proposed wording (amendment 4). The month is saved as one picture containing all the chosen photos. |
 | D60 | Proposed wording (amendment 4). The user chooses vertical or square when saving. |
@@ -104,7 +104,9 @@ Visi ("vision" in Malay) is a native mobile app for vision board journaling: set
 | D67 | Proposed wording (amendment 4). A month that has not started cannot be saved as a picture, as in the video. |
 | D68 | Proposed wording (amendment 4). The picture is saved to the phone's photos and can be shared. |
 | D69 | Proposed wording (amendment 4). The app does not remember the choices made for a picture. |
-| D70 | Proposed wording (amendment 4). The picture otherwise follows the video: no message to yourself, category summary or other notes; no highlight line unless picked or typed, up to 80 characters; placeholder art and never "+" with no photos; the month name only with no goal; no picture for an empty month; a damaged or missing photo is named, never left out silently; a preview before saving; free, offline, nothing sent and no location data; "Delete all" leaves saved or shared pictures, and says so; both languages, large text and screen readers; the usual foldable and tablet layouts, with no save button on the widget; one month at a time. |
+| D70 | Proposed wording (amendment 4). The picture has no message to yourself, category summary or other notes. A month with no photos shows the theme's placeholder art, and a completely empty month cannot be saved. The user sees a preview before saving. It works offline, is free and carries no location data. One month is saved at a time, and the widget has no save button. |
+| D71 | Proposed wording (amendment 4). The whole goal and highlight line are always shown on the month picture, never cut; the photos get smaller. If the design cannot fit this, it goes back to the user. |
+| D72 | Proposed wording (amendment 4). Month pictures stay free for good. |
 
 ### Where decisions replace earlier statements
 
@@ -131,6 +133,7 @@ Visi ("vision" in Malay) is a native mobile app for vision board journaling: set
 | D11, MON-7: the result can be set during or after the month | D50: only when the month has a goal |
 | D4, BAK-2: once turned on, cloud backup is automatic | D53, D54: it can pause and ask, or stop until a damaged or missing photo is removed |
 | D34, BAK-14, BAK-28: turning backup off asks to keep or delete the copy | D53: not when the copy is gone or the account is different |
+| D36, THM-1: themes apply to exported videos only | D66 (Proposed, amendment 4): also to saved month pictures |
 
 Where this PRD and the brief differ, this PRD's approved decisions win. Brief items marked [Proposed] that are not carried into this PRD are not requirements. (Approved, P33)
 
@@ -256,33 +259,40 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 |---|---|---|
 | SAV-1 | The user can save one month at a time as one still picture. | Proposed (D57) |
 | SAV-2 | The action starts on the Month screen, for the month shown. A month of an earlier year is reached through the Year screen first. | Proposed (D62) |
-| SAV-3 | The picture shows what the video shows for that month: the month, goal, result, photos and highlight line. It has no other notes, category summary or message to yourself. | Proposed (D57, D58, D70) |
+| SAV-3 | The picture shows what the full video shows for that month: the month, goal, result, photos and highlight line. It has no other notes, category summary or message to yourself. | Proposed (D57, D58, D70) |
 | SAV-4 | The picture also shows the year, which a video gives in its intro. | Proposed (D63) |
-| SAV-5 | The highlight line is a picked note, a typed line or none; none is the starting choice. It is at most 80 characters, and a longer picked note is cut as in REC-6. The note is unchanged. | Proposed (D58, D70); the cut is Proposed (P64) |
+| SAV-5 | The highlight line is a picked note, a typed line or none; none is the starting choice. It is at most 80 characters, and a longer picked note is cut as in REC-6. The note is unchanged, and the user can edit the shortened line. | Proposed (D58); the starting choice is Proposed (P80); the cut and editing are Proposed (P64) |
 | SAV-6 | All chosen photos are in the one picture; it is never split into several. | Proposed (D59) |
 | SAV-7 | All of the month's photos, up to 9, are chosen at the start. The user can leave any out of the picture; the month is unchanged. The user's photo order and crops are used. | Proposed (D64); order and crops are Proposed (P65) |
-| SAV-8 | The user chooses vertical or square when saving. Vertical is preselected. | Proposed (D60, D65) |
+| SAV-8 | The user chooses vertical or square when saving. Vertical is preselected. The picture is at least 1080 x 1920 pixels vertical and 1080 x 1080 square; the technical plan sets the exact size and file type. | Proposed (D60, D65); the minimum size is Proposed (P88) |
 | SAV-9 | The result is shown by default and can be hidden. A month with no result shows none. "Not yet" follows REC-9. | Proposed (D61); the no-result and "Not yet" rules are Proposed (P67) |
 | SAV-10 | The user picks Minimal, Warm or Dark, with Minimal always preselected. The picture uses the theme's colours and fonts whether the phone is in light or dark, and passes the check in THM-4. | Proposed (D66); theme fonts and the unlocked check are Proposed (P68) |
-| SAV-11 | With no photos chosen, the picture shows the theme's placeholder art. With no goal, the card shows the month name only, with no result or "no goal" text. "+" never appears. | Proposed (D70) |
-| SAV-12 | If a chosen photo is damaged or missing, the preview or save stops and names the month and photo. The user can leave it out of the picture, or remove it from the month, and try again. | Proposed (D70) |
-| SAV-13 | A month that has not started cannot be saved as a picture, even if it has a goal or photos. | Proposed (D67) |
-| SAV-14 | For an empty month (REC-15), the app says so and makes no picture. | Proposed (D70) |
-| SAV-15 | The user previews the picture before saving it. | Proposed (D70) |
-| SAV-16 | The picture can be saved to the phone's photos and sent through the system share sheet. Cancelling or failing leaves data unchanged and lets the user retry. If the phone needs permission to save and it is refused, the app says so and sharing still works. | Proposed (D68); cancel, failure and refused permission are Proposed (P74) |
-| SAV-17 | Saving a picture is free and works offline. Visi sends nothing, and the picture carries no location metadata. | Proposed (D70) |
-| SAV-18 | The choices made for a picture (line, photos left out, shape, theme, result) are not remembered. Visi keeps no copy of the picture, so backups and export files are unchanged. | Proposed (D69) |
-| SAV-19 | The screens and any text in the picture are available in English and Bahasa Malaysia (theme names as in GEN-1). The action works at the largest text size and with TalkBack and VoiceOver. | Proposed (D70) |
-| SAV-20 | The new screens follow the layout rules LAY-2 to LAY-9. The picture's shape does not depend on the screen. The widget has no save action. | Proposed (D70) |
+| SAV-11 | With no photos chosen, the picture shows the theme's placeholder art. With no goal, the card shows the month name only, with no result or "no goal" text. "+" never appears. | Placeholder art is Proposed (D70); no "+" and the month-name-only card are Proposed (P81) |
+| SAV-12 | If a chosen photo is damaged or missing, the preview, save or share stops and names the month and every such photo at once. The user can leave them out of the picture, or remove them from the month, and try again. | Proposed (P82) |
+| SAV-13 | A month that has not started cannot be saved as a picture, even if it has a goal or photos. The button stays, and tapping it explains why. If the month is also empty, the not-started message is shown. | Proposed (D67); the button and message rules are Proposed (P90) |
+| SAV-14 | For an empty month (REC-15), the app says so and makes no picture. The button stays, and tapping it explains why. | Proposed (D70); the button rule is Proposed (P90) |
+| SAV-15 | The user previews the picture before saving or sharing it. | Preview before saving is Proposed (D70); before sharing is Proposed (P83) |
+| SAV-16 | The picture can be saved to the phone's photos and sent through the system share sheet. Cancelling or failing leaves data unchanged and lets the user retry. If the phone needs permission to save and it is refused, the app says so and sharing still works. If saving fails, the app says so and leaves no partial picture; it never reports success before the picture is saved. On iPhone, Visi asks only for permission to add pictures, and only when the user taps Save. On Android it asks for no storage or photo permission. Visi never asks to read the photo library for this. | Proposed (D68); cancel, failure and refused permission are Proposed (P74); the permission rules are Proposed (P85) |
+| SAV-17 | Saving a picture is free and works offline. Visi sends nothing. The picture file carries no location, device or capture-time metadata and nothing from the original photos. Its file name, and any title or text passed to the share sheet, contain no goal, note or highlight text. Under THM-2, saving month pictures stays free after version 1. | Offline, free and no location data are Proposed (D70); free for good is Proposed (D72); sending nothing is Proposed (P84); the other metadata, file name and share text rules are Proposed (P86) |
+| SAV-18 | The choices made for a picture (line, photos left out, shape, theme, result) are not remembered. Visi keeps no lasting copy. A temporary file made for saving or sharing stays in the app's private storage, is never in a backup or export file, and is deleted when no longer needed, at the latest at the next app start. "Delete all" removes it too (BAK-22). | Proposed (D69); the temporary file rule is Proposed (P87) |
+| SAV-19 | The screens and any text in the picture are available in English and Bahasa Malaysia (theme names as in GEN-1). The action works at the largest text size and with TalkBack and VoiceOver. Text inside the picture does not follow the phone's text size, and the preview has a spoken description. | Proposed (P91) |
+| SAV-20 | The new screens follow the layout rules LAY-2 to LAY-9. The picture's shape does not depend on the screen. The widget has no save action. | No widget save button is Proposed (D70); the layout and shape rules are Proposed (P92) |
+| SAV-21 | In both shapes, with 1 to 9 photos, the whole goal and the whole highlight line (up to 80 characters each) are shown, never cut with "…". Every chosen photo is shown, and no text or photo overlaps another. The text is readable when the picture fills a phone screen; the design sets the smallest text size. The design is checked with 9 photos, an 80-character goal and line, a result and the year, in square, in both languages. If the design cannot meet this, it goes back to the user; the photo limit is not changed quietly. | Showing the whole goal and line with smaller photos, and going back to the user, are Proposed (D71); every chosen photo is Proposed (D59); the overlap, readability, check and photo limit details are Proposed (P89) |
 
 If this amendment is approved, these approved rows change. Until then they stand as written.
 
 | Row | Change | Status |
 |---|---|---|
+| D36 | Themes apply to exported videos and saved month pictures | Proposed (D66) |
 | THM-1, THM-3, THM-7 | Themes apply to saved month pictures as well as exported videos; the app and widget look is unchanged | Proposed (D66) |
-| GEN-5 | Saving a month picture joins the listed actions | Proposed (D70) |
+| THM-4 | The "is this unlocked?" check also covers month pictures | Proposed (P68) |
+| REC-5 | "The only place a note appears" means in the video; a month picture can also show a note as its highlight line | Proposed (P94) |
+| GEN-1 | Text in month pictures is also in both languages | Proposed (P91) |
+| GEN-5 | Saving a month picture joins the listed actions | Proposed (P91) |
 | GEN-9 | Month pictures may use theme fonts, as videos do | Proposed (P68) |
-| BAK-23 | "Delete all" also does not remove month pictures already saved or shared, and says so | Proposed (D70) |
+| LAY-8 | The month picture preview is also checked folded and unfolded | Proposed (P92) |
+| LAY-10 | Month pictures, like videos, are vertical or square whatever the screen | Proposed (D60); "whatever the screen" is Proposed (P92) |
+| BAK-23 | "Delete all" also does not remove month pictures already saved or shared, and says so | Proposed (P93) |
 
 The design and technical plan do not cover this yet; both need an update after approval.
 
@@ -485,6 +495,33 @@ The user accepted all of these on 2026-12-29.
 | P58 | Design as if PDPA applies. |
 | P59 | A new age and privacy check before adding any country. |
 | P60 | A restore never turns cloud backup on or the widget hide switch off; with backup on, the warning says the cloud copy is replaced too. |
+
+### Proposed in amendment 4 (not yet accepted)
+
+Numbers from P61 that are not listed here are unused.
+
+| ID | Proposal |
+|---|---|
+| P64 | A picked note over 80 characters is shortened at a whole word, and the user can edit it (SAV-5). |
+| P65 | The month picture uses the user's photo order and crops (SAV-7). |
+| P67 | A month with no result shows none, and "Not yet" is worded gently (SAV-9). |
+| P68 | The picture may use the theme's fonts and passes the unlocked check (SAV-10). |
+| P74 | Cancelling or failing a save changes nothing and can be retried; a failure is reported, leaves no partial picture and is never shown as success early; with permission refused, sharing still works (SAV-16). |
+| P80 | No highlight line is the starting choice (SAV-5). |
+| P81 | "+" never appears, and with no goal the card shows the month name only (SAV-11). |
+| P82 | Damaged or missing photos stop the preview, save or share and are all named at once (SAV-12). |
+| P83 | The preview also comes before sharing (SAV-15). |
+| P84 | Visi sends nothing when a picture is saved (SAV-17). |
+| P85 | iPhone asks only to add pictures, on Save; Android asks for no storage or photo permission; the library is never read for this (SAV-16). |
+| P86 | No device or capture-time metadata or anything from the originals; no goal, note or highlight text in file names or share text (SAV-17). |
+| P87 | Temporary picture files are private, not backed up, and deleted (SAV-18). |
+| P88 | Minimum size 1080 x 1920 vertical and 1080 x 1080 square (SAV-8). |
+| P89 | No overlap, readable text, a worst-case design check, and no quiet change to the photo limit (SAV-21). |
+| P90 | Blocked months keep the button and explain; "not started" wins over "empty" (SAV-13, SAV-14). |
+| P91 | Both languages, large text and screen readers; picture text keeps its size and the preview has a spoken description (SAV-19). |
+| P92 | Foldable and tablet layout rules apply, and the picture's shape does not depend on the screen (SAV-20). |
+| P93 | "Delete all" leaves saved or shared pictures and says so (BAK-23). |
+| P94 | REC-5's "only place a note appears" refers to the video. |
 
 ## 17. Open questions (Unknown)
 
