@@ -46,7 +46,7 @@ UTF-8 JSON. Sample data:
 | `picks` | IDs from this month's photos: up to 1, 4 and 8. A photo added while a layout has free places is added to its picks |
 | `notes` | `date` lies inside the month (NOTE-4). Shown newest first, then by `created`, newest first |
 
-Not included: whether cloud backup is on, setup done, suggestion shown, install ID, recap choices. Recap choices are not kept after the recap is left (the PRD does not ask for it).
+Not included: whether cloud backup is on, setup done, suggestion shown, install ID, recap choices. Recap choices are not kept after the recap is left (the PRD does not ask for it). The choices for a month picture are also not kept (SAV-18), so "Save this month" does not change this format (**Proposed (TASK-019), awaiting user approval**, [ADR-008](decisions/ADR-008-month-picture.md)).
 
 ## Export file
 `Visi-YYYY-MM-DD.zip` with `library.json` and `photos/<file>.jpg`, stored without compression, no ZIP64.

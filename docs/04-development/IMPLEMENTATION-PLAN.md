@@ -1,7 +1,7 @@
 # Implementation plan, version 1
 
-Status: **Approved (2026-12-30)**, TASK-017. Claims marked unverified are still to be checked. Spikes S1 to S5 were run on 2026-12-30 (section 5); S6 and S7 are not run. Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
-Built on: [PRD](../01-product/PRD.md), [design](../02-design/DESIGN.md), [ADRs 001 to 007](../03-architecture/decisions/), [data format](../03-architecture/DATA-FORMAT.md). Commands: [Android](../android/DEVELOPMENT.md), [iOS](../ios/DEVELOPMENT.md).
+Status: **Approved (2026-12-30)**, TASK-017. Claims marked unverified are still to be checked. Spikes S1 to S5 were run on 2026-12-30 (section 5); S6 and S7 are not run. Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**. Text labelled TASK-019 (B21, B22, P12 to P19 and what refers to them): **Proposed (TASK-019), awaiting user approval**.
+Built on: [PRD](../01-product/PRD.md), [design](../02-design/DESIGN.md), [ADRs 001 to 008](../03-architecture/decisions/) (008 is Proposed), [data format](../03-architecture/DATA-FORMAT.md). Commands: [Android](../android/DEVELOPMENT.md), [iOS](../ios/DEVELOPMENT.md).
 
 ## 1. How the work runs
 - Each build task is one branch and one PR, Android first, then iOS, both verified before review. There is no web version, so web is never affected.
@@ -117,6 +117,8 @@ Hilt, Room, Glance, Coil, FFmpeg, Google's Drive client, GRDB, any crash, analyt
 
 All licences above are listed in the app's Licences screen with the three font notices.
 
+**Save this month** (**Proposed (TASK-019), awaiting user approval**): **no new dependency, font, tool or install.** `FileProvider` is in AndroidX `core`, which `core-ktx` already brings in; Photos and Core Text are part of iOS.
+
 ## 4. Order
 
 | ID | Task | Size | Security | Needs |
@@ -137,6 +139,8 @@ All licences above are listed in the app's Licences screen with the three font n
 | B18 | Delete all, on the phone | M | **yes**: destroys data | B10, B11 |
 | B12 | Foldables, tablets, split screen | M | | DT1, B09 |
 | B13 | Video timeline, renderer, preview | L | | S1, S3, DT1, B07 |
+| B21 | Month picture: layout and drawing (Proposed, TASK-019) | M | | B13, ADR-001 amendment 1, ADR-008 |
+| B22 | Save this month: screens, saving, sharing (Proposed, TASK-019) | L | **yes**: files leave the app, photo permission, temporary files | B05, B06, B07, B12, B21 |
 | B14 | Recap screens and video export | L | **yes**: files leave the app | B13 |
 | B15 | Next year's goals | S | | B08, B14 |
 | B16 | Cloud backup: turn on, back up, restore | L | **yes** | U4, U5, U7, U10, S6, S7, B10, DT1 |
@@ -145,6 +149,8 @@ All licences above are listed in the app's Licences screen with the three font n
 | B19 | Final quality pass | M | **yes**: permissions, privacy, release build | all |
 
 The table is in working order; IDs are only names. DT1 can start now. B06 needs only its note states, so those are drawn and approved first; the rest of DT1 can follow. If the Apple enrolment (U4) or the Google project (U5) is delayed, only B16, B17, B20 and B19 wait. An "L" task that is too big for one developer run is split before it starts.
+
+**Why B21 and B22 sit there** (**Proposed (TASK-019), awaiting user approval**): they need B13's drawing parts, and nothing from the video exporter. Doing them before B14 tries saving and sharing first with a small file. B14 then also needs B22. If Android 10 video fails in B13 (P9), B21 and B22 can go on.
 
 **Small steps** (one or two files a platform, no new library, not security-sensitive), which can be handed out separately:
 - README line "Android comes first, then iOS", which PRD decision D1 replaced (B01).
@@ -197,6 +203,20 @@ P1 to P6 are written out in ADR-003.
 | P9 | B13, and again in B14 (the exporter) | Show a working video export on Android 10, on a real phone or a different image. If that cannot be shown, the minimum version or the feature goes back to the user |
 | P10 | B03 | On API 31 and later the transfer script does not expect a restore into the same rules on one device: it checks what is sent, by restoring into a build of the same app ID without rules. The script refuses any target that is not an emulator and uses sample data only; the no-rules build is for tests only and can never be released. The XML unit test stays. The limit was seen on API 37 only |
 | P11 | B19 | Before release: a transfer between two real Android 12 or later phones, and a check with a test Google account that Google's cloud backup receives nothing. A failed transfer blocks release and reopens the custom backup agent. Also save time on real phones, including a low-end Android 10 phone |
+
+### Additions to build tasks for Save this month
+**Proposed (TASK-019), awaiting user approval**.
+
+| Item | Task | Addition |
+|---|---|---|
+| P12 | B01 | The approved list for the iPhone's add-to-Photos text covers pictures and videos, in both languages (wording in ADR-008). The checks refuse any permission to read photos on either platform |
+| P13 | B04 | The step that removes metadata from an encoded JPEG can be reused. `FileProvider` serves named subfolders of `work/` only. Start-up cleaning runs when the first activity of a new process opens, and keeps the camera's file when that activity is being restored to receive it |
+| P14 | B05 | The Month screen leaves out the "Save this month" button until B22, although the mockups show it |
+| P15 | B13 | The renderer is built as reusable parts, and text lines use the real height of fallback fonts (ADR-005, ADR-008) |
+| P16 | B14 | Reuses B22's highlight line sheet, saving and sharing, with the same rules for pending items, temporary files, file names and share text |
+| P17 | B18 | Uses the approved wording "Videos, month pictures and export files you already saved or shared are not removed." Delete all empties the whole `work/` folder |
+| P18 | B19 | The final pass covers S23 to S26 and the store and privacy wording in ADR-008. On a real Android 10 phone and a Samsung phone, if available: save, share, memory and the required scripts; otherwise marked "emulator only" |
+| P19 | DT1 | Not needed for B21 or B22: their design is Approved |
 
 ## 6. Build tasks
 
@@ -310,6 +330,52 @@ P1 to P6 are written out in ADR-003.
 **Accept:** REC-1 to REC-4, REC-8 to REC-11, REC-15, REC-16, REC-19 to REC-25, THM-1 to THM-4, GEN-9, LAY-10, S15 states.
 **Tests:** timeline fixtures for full, sparse, one-month, hidden and nine-photo years in both shapes; length limits; theme files; reference frames compared with the mockups; ADR-001 character test; the failed-preview animation in light, dark and reduced motion; a damaged and a missing chosen photo each stop the preview or export and name the month and photo; leaving the photo out lets it finish.
 
+### B21 Month picture: layout and drawing
+**Proposed (TASK-019), awaiting user approval**.
+**Files:** `domain/` and `VisiDomain/` (options, layout); `video/` and `Video/` (picture drawing from B13's parts, JPEG encoding); `shared/fixtures/picture`. No screen yet.
+1. Layout rules (ADR-008, section 2) with fixtures: size steps, floor, photo rows.
+2. Draw all three themes in both shapes; encode; remove metadata on iOS.
+3. **Run the required script cases before anything else is built on this.** If one leaves less than 140 for photos, stop and return to the user.
+
+**Accept:** the drawing part of SAV-3, SAV-4, SAV-6, SAV-8, SAV-9, SAV-10 and SAV-11; SAV-17 (metadata, file name); SAV-19 (picture text in both languages, fixed size); SAV-20 (shape does not depend on the screen); SAV-21; GEN-1, GEN-7, GEN-9, REC-9, THM-1, THM-3, THM-4 for pictures.
+**Tests**, on API 29 and 37 and iOS 26.0 and 27.3:
+- fixtures: 1 to 9 photos in both shapes give the rows in DESIGN.md; 4 photos with a short goal and no line give 2 by 2 in square; ties; each size step; the floor;
+- **required by DESIGN.md:** square, 9 photos, 80-character goal and line, in Chinese, Tamil, Jawi, emoji, and text with no spaces, each with result and year, in all three themes; also English, Malay and the widest Latin case. For each: photo area at least 140, all text present, no "…", no missing-character box, no overlap;
+- rare very wide characters follow the user's choice in ADR-008, section 2;
+- a mix of scripts in one line; Jawi order; a word too long for the line never splits an emoji family or a letter from its marks;
+- no goal, no result, hidden result, no line, no photos (category and neutral art), never "+"; "Not yet" as in REC-9;
+- the same picture in light and dark mode and at the largest text size;
+- the user's crops at zoom 1 and 8, and photo order;
+- exact pixel size, sRGB, under 5 MB, neutral name; the final bytes hold no GPS, device, capture time, XMP or IPTC;
+- memory at the peak and time to draw on API 29 with nine 2048-pixel photos, and with one 4096-pixel photo; target under 2 seconds on the test devices (judgement);
+- compared by eye with the approved mockups on both platforms.
+
+**Risks:** tall fallback fonts (emoji estimate 156 against a floor of 140); system fonts differ between phone makers.
+
+### B22 Save this month: screens, saving, sharing
+**Proposed (TASK-019), awaiting user approval**. Too big for one run: do the screens first (S23 to S26, preview), then saving and sharing.
+**Files:** `ui/month` (button), `ui/monthpicture`, a photo library saver and a share helper, `FileProvider` paths, and iOS equivalents; texts in both languages.
+1. Button with the fit rule, and the messages for a month not started or empty.
+2. Options, full preview, highlight line sheet, photo chooser. Choices are kept in memory only.
+3. Save and Share as in ADR-008, sections 5 and 6, with every state in DESIGN.md section 8.
+
+**Accept:** SAV-1, SAV-2, SAV-5, SAV-7 to SAV-10 (choices), SAV-12 to SAV-20, GEN-3, GEN-5 (saving a picture), REC-5 as changed by amendment 4, LAY-2 to LAY-10 for these screens, BAK-23 (saved pictures stay), PRI-3.
+**Tests:**
+- screens: every state in DESIGN.md section 8; a month not started wins over empty; a month with only notes gives a picture; Malay button on its own row at 360 wide; opening the screen again gives the starting choices;
+- line: a 500-character note is shortened to 80 at a whole word, can be edited, and the note is unchanged;
+- photos: two damaged and one missing are all named at once; leave out, remove (month becomes empty), cancel; a cut-off JPEG counts as damaged;
+- fast changes of choice show only the last picture; fold, unfold and rotate keep the choices;
+- save on **API 29**, 30 and 37 with no permission question; the picture opens in the gallery; a double tap makes one copy; no space; failure at insert, write and publish leaves no item; app killed during the write: the pending item is gone after the next start, and no other picture is touched;
+- save on iOS 26.0 and 27.3: first question, allowed, refused, later allowed in Settings, restricted; only add-only access is asked;
+- "Saved" never appears before the save succeeds; Back while saving finishes it; going to the background while saving;
+- share: another app opens the picture and nothing else in the app's folders; no goal, note or line in the file name, title, subject or text; the other app can still read it after Visi's process was stopped; cancel changes nothing;
+- the temporary file is gone after the next share, after one hour (Android), when the sheet closes (iOS), at the next start and after Delete all, and is never in a backup, transfer or export file;
+- Delete all during a save: no crash, nothing left in the app;
+- airplane mode; no log holds user text;
+- TalkBack and VoiceOver through the whole flow, spoken preview, announcements; largest text; phone, unfolded, tablet and a short window.
+
+**Risks:** gallery behaviour differs between phone makers; Android cannot say when a shared file has been read.
+
 ### B14 Recap screens and video export
 **Files:** `ui/recap`, `ui/export`, `video/` exporter and iOS equivalents; the three export animations.
 **Accept:** REC-5 to REC-7, REC-10 to REC-12, REC-17, REC-18, REC-22, REC-23, REC-25, THM-5, THM-6, GEN-5 (exporting), S13, S14, S16 states.
@@ -376,7 +442,21 @@ Also: iCloud container; test accounts, two on each platform.
 | Something works on iOS 27 but not on iOS 26.0 | Compiler check, tests and screen checks on 26.0 in every iOS task |
 | Support address stops working | Test the forwarding before B16 and before launch; keep the domain renewed |
 | The two apps drift apart | Fixtures, text check, side-by-side screenshots |
+| A script does not fit the month picture (Proposed, TASK-019) | Tested in B21 before any screen; back to the user, text never cut |
 | Google's Drive pricing changes | No billing account; re-check R7 before B16 and before launch |
 
 ## 8. Requirement coverage
 Every PRD acceptance criterion is named in a task above, except **SET-7** (withdrawn). LB-1 to LB-8 and Q1 belong to the launch plan.
+
+### Save this month
+**Proposed (TASK-019), awaiting user approval**.
+
+| Requirement | Task |
+|---|---|
+| SAV-1, SAV-2, SAV-5, SAV-7, SAV-12 to SAV-16, SAV-18 | B22 |
+| SAV-3, SAV-4, SAV-6, SAV-11, SAV-21 | B21 |
+| SAV-8, SAV-9, SAV-10 | B21 (drawing), B22 (choices) |
+| SAV-17 | B21 (metadata, name), B22 (offline, share text) |
+| SAV-19, SAV-20 | B21 (picture), B22 (screens) |
+| BAK-22, BAK-23 | B18 (P17), checked again in B22 |
+| All, final check | B19 |

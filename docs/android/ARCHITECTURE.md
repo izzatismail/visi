@@ -1,6 +1,6 @@
 # Architecture: Android
 
-Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-architecture/decisions/). Requirements: [PRD](../01-product/PRD.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
+Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-architecture/decisions/). Requirements: [PRD](../01-product/PRD.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**. Section "Save this month": **Proposed (TASK-019), awaiting user approval**.
 
 ## Today (Verified from the repo, 2026-12-29)
 An empty Android Studio project: one `:app` module, AGP 9.5.3, Gradle 9.6.0, minimum API 29, target 37, no activity, no Compose. It has `allowBackup="true"` with unedited sample rules. The Gradle wrapper jar is the official one for 9.0/9.1, not 9.6.0; B01 updates it. The project has not been built here.
@@ -49,6 +49,13 @@ None of it goes to Android's cloud backup (BAK-3, ADR-006).
 | `RECEIVE_BOOT_COMPLETED` | Reminders after restart | no question |
 
 Not requested: camera, photos, storage, location, exact alarms. The photo picker and the phone's own camera app need none. So the "camera refused" state cannot happen on Android; "no camera app" shows the same message. WorkManager adds `WAKE_LOCK` and `FOREGROUND_SERVICE` by itself (from memory, unverified). A check compares the built app's permissions **and its reachable components** with a list in the repo.
+
+## Save this month
+**Proposed (TASK-019), awaiting user approval** ([ADR-008](../03-architecture/decisions/ADR-008-month-picture.md)).
+- **Where:** `:domain` gets `MonthPictureOptions`, `BuildMonthPictureLayoutUseCase`, and the interfaces `TextMeasurer`, `MonthPictureMaker` and `PhotoLibrarySaver`. `:app` gets `ui/monthpicture` (screens S23 to S26), and uses the drawing parts in `video`, with nothing from Media3.
+- **Files:** only Share writes one, in `cacheDir/work/picture/<random>/`. "Emptied at start" in the table above means when the first activity of a new process opens, not in `Application.onCreate`.
+- **Permissions:** none added. Saving goes through MediaStore into `Pictures/Visi`.
+- **Components:** one `FileProvider`, not exported, limited to named subfolders of `work/`. The camera and the video use it too.
 
 ## Platform notes
 - **Compile SDK 37.1** (decided by the user, 2026-12-30), target 37: needed by Compose BOM 2026.12.00 (ADR-002). Build checked only.
