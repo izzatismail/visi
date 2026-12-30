@@ -1,6 +1,6 @@
 # ADR-005: Recap video and themes
 
-Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md).
+Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
 
 ## Decision
 
@@ -50,6 +50,32 @@ Export runs while the app is open, and the screen stays on. If the phone stops i
 ### Saving and sharing (REC-18)
 - Android: into the phone's gallery through MediaStore. iOS: into Photos with add-only permission, which shows a system question. If refused, Share still works.
 - Sharing uses the system share sheet with the temporary file.
+
+## Spike S1 results (TASK-018)
+Run 2026-12-30 on **emulators and simulators only** (user decision), no real device. The spike code is throwaway and is not in this branch. A 60 s, 1080 x 1920, 30 frames a second, H.264 video without audio, three themes.
+
+| Target | Result | Export time (Minimal / Warm / Dark) |
+|---|---|---|
+| Android API 37 emulator | Passed | 29.2 / 28.6 / 26.7 s |
+| Android API 30 emulator | Passed | 25.6 / 25.9 / 25.4 s |
+| **Android API 29 emulator** | **Failed: no usable video** | none |
+| iOS 26.0 simulator | Passed | 18.2 / 24.3 / 21.5 s |
+| iOS 27.3 simulator | Passed | 41.4 / 25.9 / 22.7 s (the first just after a cold boot) |
+
+The times say little about phones: the iOS Simulator encodes on the Mac and the Android emulator used a software encoder. Gallery playback was seen for all three videos on API 30 and 37, and for the Dark video only on both iOS versions.
+
+**Android 10 video is unverified** (it is the minimum version). On the API 29 emulator Media3 failed with an encoding error, a hand-written `MediaCodec` path with YUV buffers (not the OpenGL path under "Alternatives") gave blank green frames, and the system's own `screenrecord` also failed. A fault in the emulator is inferred, not proven. A pass on API 30 does not verify Android 10. Carried to B13.
+
+**Offline:** on Android, Wi-Fi and mobile data were off. **On iOS, offline was not tested with the network off:** the simulators keep the Mac's network; the spike code makes no network calls.
+
+**Approved (2026-12-30), TASK-018** (P9): if B13 cannot show a working Android 10 export, the minimum version or the feature goes back to the user.
+
+Findings for the build:
+- **Portrait output:** Media3 writes 1920 x 1080 with a rotation flag unless `setPortraitEncodingEnabled(true)` is set. With it the file is 1080 x 1920, as "Output" above requires.
+- **Fallback fonts** (answers "Fonts in video"): Android needs only `Typeface.CustomFallbackBuilder`, iOS only a cascade list of Plus Jakarta Sans and the system's default list. Splitting text into runs by hand was not needed.
+- A typed tick uses the system font: heavy on Android, thin on iOS. On iOS the system Tamil font looks clearly smaller than the other text in the highlight line.
+- At a 6 Mbit/s target, files were about 41 to 44 MB (5.5 to 5.8 Mbit/s measured on Android).
+- The Media3 path was enough on API 30 and 37. Media3 1.11.2, AGP 9.5.3 and Kotlin 2.5.0 build together.
 
 ## Alternatives
 

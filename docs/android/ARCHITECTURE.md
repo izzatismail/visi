@@ -1,6 +1,6 @@
 # Architecture: Android
 
-Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-architecture/decisions/). Requirements: [PRD](../01-product/PRD.md).
+Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-architecture/decisions/). Requirements: [PRD](../01-product/PRD.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
 
 ## Today (Verified from the repo, 2026-12-29)
 An empty Android Studio project: one `:app` module, AGP 9.5.3, Gradle 9.6.0, minimum API 29, target 37, no activity, no Compose. It has `allowBackup="true"` with unedited sample rules. The Gradle wrapper jar is the official one for 9.0/9.1, not 9.6.0; B01 updates it. The project has not been built here.
@@ -51,6 +51,9 @@ None of it goes to Android's cloud backup (BAK-3, ADR-006).
 Not requested: camera, photos, storage, location, exact alarms. The photo picker and the phone's own camera app need none. So the "camera refused" state cannot happen on Android; "no camera app" shows the same message. WorkManager adds `WAKE_LOCK` and `FOREGROUND_SERVICE` by itself (from memory, unverified). A check compares the built app's permissions **and its reachable components** with a list in the repo.
 
 ## Platform notes
+- **Compile SDK 37.1** (decided by the user, 2026-12-30), target 37: needed by Compose BOM 2026.12.00 (ADR-002). Build checked only.
+- **Widget font:** the system font (spike S2 failed, ADR-007).
+- **Saving** (**Approved (2026-12-30), TASK-018**): one app-owned serial writer, off the main thread; the serializer streams through a 64 KiB buffer and stops at 32 MB; photos, then the document, are flushed, renamed and their folders synced (folder sync not tried) (ADR-003, P1 to P3).
 - **Backup runs use a plain `Application`** up to Android 15, so nothing may cast to `VisiApplication` there.
 - **Language:** `values/` is English and `values-ms/` is Malay; anything else falls back to English (GEN-2). Month names are our own strings, so both apps match.
 - **Dark mode** follows `isSystemInDarkTheme()`; widget colours use `values-night`.

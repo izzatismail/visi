@@ -1,6 +1,6 @@
 # Development: iOS
 
-Status: **Approved (2026-12-30)**, TASK-017. Commands become usable in build task B01, which must confirm each one. All run from `ios/`.
+Status: **Approved (2026-12-30)**, TASK-017. Commands become usable in build task B01, which must confirm each one. All run from `ios/`. Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
 
 ## Setup
 - Minimum iOS version: 26.0. Xcode 27.2 or later, never Xcode 26: it cannot open the project. 27.3 with the iOS 27.3 simulator and the iPhone Duo and iPad device types is installed (Verified 2026-12-29).
@@ -9,7 +9,7 @@ Status: **Approved (2026-12-30)**, TASK-017. Commands become usable in build tas
 ```bash
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 ```
-- **iOS 26.0 simulator:** not installed yet. It is a system-wide install, free, about 8 GB to download, and is run by the user. In the same shell as above:
+- **iOS 26.0 simulator:** installed on the development machine (2026-12-30, TASK-018; build 23A343). On another machine it is a system-wide install, free, about 8 GB to download, run by the user. In the same shell as above:
 
 ```bash
 xcodebuild -downloadPlatform iOS -buildVersion 26.0 -architectureVariant arm64
@@ -17,7 +17,7 @@ xcrun simctl create "Visi iOS 26" "iPhone 17" iOS26.0
 xcrun simctl list runtimes
 ```
 
-  The last command should list iOS 26.0 and 27.3. These commands have not been run here. If the download is refused, use Xcode > Settings > Components > Add Platforms. To remove it later, use the same screen.
+  The last command should list iOS 26.0 and 27.3. Whether these exact commands were the ones used for that install is not recorded. If the download is refused, use Xcode > Settings > Components > Add Platforms. To remove it later, use the same screen.
 - Real iPhones: running the app registers its ID with Apple. Spikes use a throwaway ID; the real one waits for the name check (plan, U7).
 - `Local.xcconfig` (ignored by git) holds the user's team ID. It is not needed for simulator builds without iCloud.
 - Swift packages are pinned in `Package.resolved`, which is committed.

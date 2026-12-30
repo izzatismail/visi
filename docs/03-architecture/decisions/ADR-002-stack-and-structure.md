@@ -1,6 +1,6 @@
 # ADR-002: Stack, minimum versions and structure
 
-Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md) (R-numbers).
+Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md) (R-numbers). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
 
 ## Context
 - Two separate native apps in one repo, built Android then iOS for each task (D1). The project standard fixes MVVM with clean architecture, Kotlin and Compose, Swift and SwiftUI.
@@ -11,7 +11,7 @@ Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH
 | Area | Android | iOS |
 |---|---|---|
 | Minimum OS | Android 10 (API 29), as in the starter | iOS 26.0 (the starter says 27.3) |
-| Target / build SDK | 37 / 37 | 27.x SDK, Xcode 27.2 in CI, 27.3 locally |
+| Target / build SDK | 37 / 37.1 (compile SDK changed from 37: decided by the user, 2026-12-30, TASK-018) | 27.x SDK, Xcode 27.2 in CI, 27.3 locally |
 | Language and UI | Kotlin 2.5.0, Jetpack Compose (BOM 2026.12.00), Material 3 used only as a base, restyled with Visi tokens | Swift 6 language mode, SwiftUI |
 | Structure | Gradle modules `:app` and `:domain` | App target, `VisiWidget` extension, local Swift package `VisiKit` (`VisiDomain`, `VisiDesign`) |
 | Dependency injection | By hand: one `AppContainer` created at start | By hand: one `AppContainer` created at start |
@@ -20,6 +20,14 @@ Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH
 | Format and lint | Spotless with ktlint, Android lint | `swift-format` from Xcode |
 | Tests | JUnit 4, coroutines-test, Compose UI tests | Swift Testing, XCUITest for a few flows |
 | CI | `ubuntu-24.04` | `xcode-27` standard runner |
+
+**Android compile SDK (decided by the user, 2026-12-30).** Compose BOM 2026.12.00 does not build with compile SDK 37.0: Compose UI 1.13.1 needs 37.1 or later. The user chose to keep the BOM and compile with SDK 37.1. Target stays 37 and minimum 29.
+
+```kotlin
+compileSdk { version = release(37) { minorApiLevel = 1 } }
+```
+
+Checked by build only (spike S3, AGP 9.5.3, Gradle 9.6.0, Kotlin 2.5.0): `assembleDebug` passes and `lintDebug` has 0 errors. **Nothing was run on an emulator or device with this combination**, and the other planned libraries were not built together. Whether the CI runner has SDK 37.1 is not checked (B01).
 
 ### What the two apps share
 No shared code. They share **data files and test cases**, in `shared/`:
