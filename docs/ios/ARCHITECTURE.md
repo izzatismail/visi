@@ -1,0 +1,66 @@
+# Architecture: iOS
+
+Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-architecture/decisions/). Requirements: [PRD](../01-product/PRD.md).
+
+## Minimum version
+iOS 26.0 (decided by the user, 2026-12-30; ADR-002). Built with Xcode 27. The only planned call that needs a newer version is the fold position (iOS 27.1).
+
+## Today (Verified from the repo, 2026-12-29)
+The Xcode 27.3 starter: one SwiftUI target showing "Hello, world!", minimum iOS 27.3, Swift 5 mode, main-actor isolation by default, iPhone and iPad, all orientations except upside down on iPhone. No tests, widget, entitlements or team ID. The project has not been built here.
+
+## Stack
+Swift 6 mode, SwiftUI, WidgetKit, AVFoundation, Core Graphics and Core Text, PhotosUI, CloudKit, UserNotifications, BackgroundTasks. Third party: Lottie and ZIPFoundation only. Versions, licences and sizes: [plan](../04-development/IMPLEMENTATION-PLAN.md), section 3.
+
+## Layers
+```
+ui (SwiftUI, view models) -> VisiDomain <- data (storage, photos, cloud, video, notifications)
+```
+
+| Target | Folder | Holds |
+|---|---|---|
+| `VisiKit/VisiDomain` (Foundation only) | `Model`, `Rules`, `UseCase`, `Repository` | The same names as Android's `:domain` |
+| `VisiKit/VisiDesign` | | Tokens, text styles, fonts, artwork drawing; used by the app and widget |
+| `Visi` (app) | `UI/<Screen>` | View and view model per screen S02 to S22 |
+| | `Data/Library`, `Data/Photo`, `Data/Backup`, `Data/ExportFile` | Repository implementations, as actors |
+| | `Video` | Theme loader, renderer, `AVAssetWriter` exporter |
+| | `Reminder`, `WidgetBridge` | Notifications, widget snapshot |
+| | `AppContainer.swift`, `VisiApp.swift` | Wiring |
+| `VisiWidget` | | Small and medium widget |
+| `VisiTests`, `VisiUITests` | | Tests |
+
+`VisiDomain` cannot import the app, so the direction is enforced by the build. View models call use cases only.
+
+## Files on the phone
+| Place | Content | In the iPhone's iCloud device backup |
+|---|---|---|
+| `Application Support/library/` | `library.json`, `photos/` | yes (BAK-15) |
+| `Application Support/state/state.json` | Setup done, suggestion shown, backup on or off, last backup | yes |
+| Keychain, "this device only" | Install ID | does not move to another phone (R26) |
+| `Application Support/staging/` | Files being restored; emptied at start and after each restore | excluded; the mark is set each time the folder is made, before anything is written |
+| `Library/Caches/thumbs/` | Thumbnails | never, rebuilt |
+| App Group `widget/` | Widget snapshot (nothing hidden is in it) | marked as excluded after each write; rebuilt |
+| `tmp/work/` | Camera photo before import, export and video files on their way out; emptied at start | never |
+
+Files keep the default protection: unreadable after a restart until the phone is first unlocked.
+
+## Permissions and capabilities
+| Item | For | Asked |
+|---|---|---|
+| Notifications | Reminders | S04 or S19 |
+| Camera | "Take a photo" | on first use; refusal shows the drawn state |
+| Add to Photos only | "Save to phone" | on first save; refusal leaves Share |
+| App Group | Widget snapshot | works without the paid program (R10), but registers the ID with Apple |
+| iCloud with CloudKit | Cloud backup | **needs the paid Apple Developer Program** (R10) |
+| Background task | Finishing a backup | no question |
+
+The photo picker runs outside the app and needs no library permission.
+
+## Identifiers
+App `com.izzatismail.Visi` (exists), widget `com.izzatismail.Visi.widget`, App Group `group.com.izzatismail.visi`, container `iCloud.com.izzatismail.visi` (these three are not registered yet; they wait for the name check, plan U7). The team ID goes in the ignored `Local.xcconfig`, not in this public repo.
+
+## Platform notes
+- **Language:** string catalogs with English and Malay; English is the fallback (GEN-2). Month names are our own strings.
+- **Text size:** bundled fonts use `relativeTo:` so they follow the system setting.
+- **iPhone Duo:** size classes and window width decide the layout; the fold comes from `reservedRegions`, behind a check for iOS 27.1 in one helper. On older versions the helper answers "no fold". Standard toolbars, because the system may move them to the side.
+- **Privacy manifest:** the app ships `PrivacyInfo.xcprivacy` saying it collects nothing, with reasons for the system APIs that need one.
+- **Moving `Visi.xcodeproj`:** stays at `ios/Visi/`; `VisiKit` sits beside it.
