@@ -1,6 +1,6 @@
 # Visi: Design System (draft)
 
-**Status: Approved (2026-12-29, APR-051), except text labelled "Proposed (TASK-019), awaiting user approval".** Tokens have the same names on Android and iOS; screens use tokens, not raw values.
+**Status: Approved (2026-12-29, APR-051). Text labelled "Approved (2026-12-30), TASK-019" was approved on 2026-12-30 (APR-057).** Tokens have the same names on Android and iOS; screens use tokens, not raw values.
 
 ## App colour (app and widget)
 
@@ -41,7 +41,7 @@ Measured contrast (WCAG ratio), computed 2026-12-29:
 
 ## Video theme tokens (exported videos and month pictures)
 
-Theme data shared by both apps (THM-3). The app and widget never use these. Themes apply to month pictures too (D66, Approved); how the picture uses these tokens is Proposed (TASK-019), awaiting user approval. No new colour token is added.
+Theme data shared by both apps (THM-3). The app and widget never use these. Themes apply to month pictures too (D66, Approved); how the picture uses these tokens is Approved (2026-12-30), TASK-019. No new colour token is added.
 
 | Token | Minimal | Warm | Dark |
 |---|---|---|---|
@@ -107,7 +107,7 @@ Sizes are for a 540 x 960 design frame and scale with the export size; they do n
 | `video.line` | 22 / 32 | app font, 500 | Highlight line |
 | `video.meta` | 18 / 24 | app font, 600 | Result |
 
-### Month picture (Proposed (TASK-019), awaiting user approval)
+### Month picture (Approved (2026-12-30), TASK-019)
 Sizes are for the 540-wide design frame and do not follow the system text size. Vertical pictures start with the video styles above (`display`, `goal`, `line`, `meta`). Square pictures add:
 
 | Style | Size / line | Font and weight | Use |
@@ -158,10 +158,10 @@ A disabled button uses a `color.slot` fill with a `color.textMuted` label, and n
 | Status animation | export progress, done, failed; preview failed (`shared/animations/`) | playing, still (reduce motion) |
 | Empty and error block | art, message, action | empty, failed with Retry |
 | Video goal card | per video theme | with result, result hidden |
-| Save month button (Proposed (TASK-019), awaiting user approval) | light, dark | default, large text (full width) |
-| Month picture (Proposed (TASK-019), awaiting user approval) | square, vertical; per theme | 1 to 9 photos, no photos, no goal, result or line left out |
-| Save options (Proposed (TASK-019), awaiting user approval) | shape and theme chips, rows, switch, Share and Save to phone | making, saving, saved, failed, no storage |
-| Photo chooser (Proposed (TASK-019), awaiting user approval) | month picture | chosen, left out |
+| Save month button (Approved (2026-12-30), TASK-019) | light, dark | default, large text (full width) |
+| Month picture (Approved (2026-12-30), TASK-019) | square, vertical; per theme | 1 to 9 photos, no photos, no goal, result or line left out |
+| Save options (Approved (2026-12-30), TASK-019) | shape and theme chips, rows, switch, Share and Save to phone | making, saving, saved, failed, no storage |
+| Photo chooser (Approved (2026-12-30), TASK-019) | month picture | chosen, left out |
 | Widget | small, medium | photo, placeholder, no goal, hidden |
 
 Icons and artwork in the mockups are original simple drawings made for this file; no third-party set is used.

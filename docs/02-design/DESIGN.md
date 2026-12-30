@@ -1,6 +1,6 @@
 # Visi: Design
 
-**Status: Approved (2026-12-29, APR-051), except text labelled "Proposed (TASK-019), awaiting user approval".** Source: [PRD](../01-product/PRD.md), including amendment 1 and amendment 2 (D45 to D51), and section 8.1 "Save this month" (approved 2026-12-30). See also [user flows](USER-FLOWS.md), [design system](DESIGN-SYSTEM.md) and [mockups](mockups/README.md).
+**Status: Approved (2026-12-29, APR-051). Text labelled "Approved (2026-12-30), TASK-019" was approved on 2026-12-30 (APR-057).** Source: [PRD](../01-product/PRD.md), including amendment 1 and amendment 2 (D45 to D51), and section 8.1 "Save this month" (approved 2026-12-30). See also [user flows](USER-FLOWS.md), [design system](DESIGN-SYSTEM.md) and [mockups](mockups/README.md).
 
 ## 1. Direction
 
@@ -8,7 +8,7 @@
 
 **App and widget:** one look, in light and dark, following the phone. There is no in-app setting (THM-7). The look changes when the phone's setting changes, without restarting.
 
-**Video themes:** Minimal, Warm and Dark apply to exported videos and saved month pictures (THM-1, THM-3; D66, Approved). How the month picture uses them is Proposed (TASK-019), awaiting user approval (section 8). Choosing one does not change the app, and Dark is not the app's dark mode. Minimal is always preselected.
+**Video themes:** Minimal, Warm and Dark apply to exported videos and saved month pictures (THM-1, THM-3; D66, Approved). How the month picture uses them is Approved (2026-12-30), TASK-019 (section 8). Choosing one does not change the app, and Dark is not the app's dark mode. Minimal is always preselected.
 
 | Theme (videos and month pictures) | Feel | Surfaces | Goal card | Display font | Transitions |
 |---|---|---|---|---|---|
@@ -29,7 +29,7 @@ Layout follows the window width, never the device model (LAY-2). Two panes from 
 +----------------------------+
 | 2026          [recap] [set]|
 |  <        March        >   |
-|              [1] [2x2][3x3]|
+| [Save month] [1][2x2][3x3] |
 | +--------+--------+------+ |
 | | photo  | photo  | photo| |
 | +--------+--------+------+ |
@@ -124,7 +124,7 @@ Four original animations made for Visi from its own landscape, sun, hill and pat
 | Share and file save | System share sheet and document picker | Share sheet and Files |
 | Cloud backup | Google Drive, account permission, Disconnect (BAK-28) | iCloud, no Disconnect |
 | Delete all wording | Standard | Also mentions iCloud device backup (BAK-23) |
-| Save to phone, month picture (Proposed (TASK-019), awaiting user approval) | No storage or photo permission, no prompt (SAV-16) | System asks for add-only Photos access, only on "Save to phone"; if refused, the app explains, offers Open Settings, and sharing still works |
+| Save to phone, month picture (Approved (2026-12-30), TASK-019) | No storage or photo permission, no prompt (SAV-16) | System asks for add-only Photos access, only on "Save to phone"; if refused, the app explains, offers Open Settings, and sharing still works |
 | Light and dark | Follows the system setting | Follows the system setting |
 | Widget frame | Launcher sets corner shape and size steps; adding follows Android | WidgetKit sizes; iOS tinted or clear home screen modes may recolour it (to verify) |
 | Widget font | May use the system font if it cannot use the app font (GEN-8) | App font |
@@ -163,7 +163,7 @@ Licences were read from each font's upstream repository on 2026-12-29 (SIL Open 
 ### Theme fonts (exported videos only, GEN-9; need a user-approved ADR before design approval)
 Used for the month and goal on the video goal card, for video titles and for the "message to yourself" (user, 2026-12-29). Highlight lines, result chips and other video text stay in Plus Jakarta Sans. The app and widget never use theme fonts.
 
-**Month pictures (Proposed (TASK-019), awaiting user approval):** the same theme fonts are used for the month and goal in a saved month picture (SAV-10, P68). No new font. ADR-001 limits theme fonts to exported videos and says any other use needs a change to that ADR, so it needs an amendment approved by the user before this is built.
+**Month pictures (Approved (2026-12-30), TASK-019):** the same theme fonts are used for the month and goal in a saved month picture (SAV-10, P68). No new font. ADR-001 limits theme fonts to exported videos and says any other use needs a change to that ADR, so it needs an amendment approved by the user before this is built. That amendment is not approved yet.
 
 | Video theme | Font | Licence | Coverage of the list above |
 |---|---|---|---|
@@ -182,7 +182,7 @@ The widget uses the app font where the platform allows, and never a theme font (
 
 ## 7. Mockups
 
-Saved images and their checksums: [mockups/README.md](mockups/README.md), 165 images, local only: 101 approved and 64 for Save this month (Proposed (TASK-019), awaiting user approval). Penpot pages: `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Save this month`, `7 Large text and dark`, after `Components`. The last one was `6 Large text and dark` before TASK-019.
+Saved images and their checksums: [mockups/README.md](mockups/README.md), 160 images, local only: 101 first approved under APR-051 (18 of them re-exported with the "Save this month" button) and 59 for Save this month (Approved (2026-12-30), TASK-019). Penpot pages: `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Save this month`, `7 Large text and dark`, after `Components`. The last one was `6 Large text and dark` before TASK-019.
 
 The user accepted the look, the 2x2 card, the video themes, the placeholder grey strength and cutting long goals with "…" (2026-12-29). This is not approval of these documents or images.
 
@@ -216,11 +216,12 @@ The user accepted the look, the 2x2 card, the video themes, the placeholder grey
 
 ## 8. Save this month
 
-**Proposed (TASK-019), awaiting user approval.** PRD section 8.1 (SAV-1 to SAV-21). Flows and screens are in [user flows](USER-FLOWS.md), tokens and text styles in the [design system](DESIGN-SYSTEM.md).
+**Approved (2026-12-30), TASK-019.** PRD section 8.1 (SAV-1 to SAV-21). Flows and screens are in [user flows](USER-FLOWS.md), tokens and text styles in the [design system](DESIGN-SYSTEM.md).
 
 ### Entry and screens
 - A secondary "Save this month" button (download icon) sits left of the layout switch on the Month screen, in the same row, so it adds no scrolling. Unfolded, it is in the left pane.
 - **Fit rule:** the button and switch share the row only if they fit side by side with an 8 gap. First the button's side padding is tightened (16 down to 8); if they still do not fit, the button takes its own full-width row above the switch. At 360 wide, English fits (156 + 8 + 164 = 328) and Bahasa Malaysia takes its own row. Large text also gives it its own row.
+- It is on every Month screen mockup, including under sheets and dialogs. The load-failed screen has no layout switch and no button. At large text the choices and content below scroll under the pinned Add button; in the large-text mockup the result chip is below the fold and is not drawn.
 - The button stays for a month that has not started or is empty; tapping it explains why (SAV-13, SAV-14). "Not started" wins over "empty".
 - The options choices scroll and Share and "Save to phone" stay pinned on any short window, not only at large text.
 - One options screen holds the live preview and every choice: shape, theme, highlight line, photos, show result, then Share and "Save to phone". Tapping the preview opens it full size, with the same two actions (SAV-15).

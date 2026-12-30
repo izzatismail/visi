@@ -2,24 +2,24 @@
 
 **Status: Approved (2026-12-29, APR-051).** Images are in `mobile/`, shared by Android and iOS, stored on the design machine only and never committed. All content is sample data; photos and art are original drawings.
 
-**Save this month (TASK-019): Proposed, awaiting user approval.** It adds the last 64 rows of the table. APR-051 does not cover them.
+**Save this month: Approved (2026-12-30), TASK-019** (design approval APR-057). It adds the last 59 rows of the table. On the same date the user asked for the "Save this month" button on every Month screen: 18 images first approved under APR-051 were re-exported with it (marked SAV-2 in the table; same board IDs). Five TASK-019 button boards that then duplicated them were removed: `month-save-button-light`, `-unfolded-light`, `-future-light`, `-dark` and `-large-text-light`. The Penpot version "Before TASK-019 button alignment (APR-057)" holds the earlier boards.
 
 Penpot file ID: `f58314f6-2d68-802a-8009-2a7b200a7d84`
 
-Pages, in flow order: `Components`, `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Save this month` (Proposed, TASK-019), `7 Large text and dark` (renamed from `6 Large text and dark` by TASK-019). (Penpot lists `1 Setup` and `5 Backup and settings` at the end until the pages are dragged into order by hand; the plugin API cannot reorder pages.)
+Pages, in flow order: `Components`, `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Save this month`, `7 Large text and dark` (renamed from `6 Large text and dark` by TASK-019). (Penpot lists `1 Setup` and `5 Backup and settings` at the end until the pages are dragged into order by hand; the plugin API cannot reorder pages.)
 
 Suffixes: app and widget screens `-light` / `-dark`; video theme screens and month pictures `-minimal` / `-warm` / `-dark`. Month pictures start with `save-month-picture-`.
 
 | File | Screen | State | Theme or mode | Requirement | Board ID | SHA-256 |
 |---|---|---|---|---|---|---|
-| `mobile/month-3x3-filled-light.png` | S05 Month | 3x3, filled | light | MON-3, PHO-3, THM-7 | `5ef3fd63-addc-80c0-8009-2b640711d5f9` | `80b88fadf4e003feaac4bb407cf94cd122f60f3f3149ad6c633a32073a8677c9` |
-| `mobile/month-3x3-partly-light.png` | S05 Month | 3x3, partly filled | light | PHO-3, PHO-6 | `5ef3fd63-addc-80c0-8009-2b6b17c812c6` | `17b5c8b930883bec1662c954355d784c8db5d6bc508e94a33072597f5940d184` |
-| `mobile/month-2x2-partly-light.png` | S05 Month | 2x2, partly filled | light | PHO-3, PHO-6 | `5ef3fd63-addc-80c0-8009-2b641f6b8e6e` | `0bd113b35aa1e3c758e22a89d9e651b70e640e72c71aebd82d3a30d506337ad4` |
-| `mobile/month-empty-light.png` | S05 Month | single, no goal or photos | light | PHO-6, PHO-10, NOTE-3 | `5ef3fd63-addc-80c0-8009-2b641fb14f06` | `549e562e2bbfdef0b840ff8fe9aa653ef6cf970f76e46dd773b34ed4ffb65a16` |
-| `mobile/month-unfolded-light.png` | S05 Month, unfolded | 3x3 and notes | light | LAY-3, LAY-4 | `5ef3fd63-addc-80c0-8009-2b641fe375fa` | `d253826f56e9b6d55d226473b77ae45d62ac79cfa2bf810ec9864521247ed726` |
+| `mobile/month-3x3-filled-light.png` | S05 Month | 3x3, filled | light | MON-3, PHO-3, THM-7, SAV-2 | `5ef3fd63-addc-80c0-8009-2b640711d5f9` | `7ef602ce24f190e4b3b6915826a237aca9bf20c980e46e2c11892aed418869f2` |
+| `mobile/month-3x3-partly-light.png` | S05 Month | 3x3, partly filled | light | PHO-3, PHO-6, SAV-2 | `5ef3fd63-addc-80c0-8009-2b6b17c812c6` | `899f6a77e0e581ce030f4b5c1949e3ca8c659c222d5f402d7fe40c6b891660ef` |
+| `mobile/month-2x2-partly-light.png` | S05 Month | 2x2, partly filled | light | PHO-3, PHO-6, SAV-2 | `5ef3fd63-addc-80c0-8009-2b641f6b8e6e` | `040626c2d0ed3d469caeb26b0c7465c02651549cbfad1b68e9c1fdce2ea0c88f` |
+| `mobile/month-empty-light.png` | S05 Month | single, no goal or photos | light | PHO-6, PHO-10, NOTE-3, SAV-2 | `5ef3fd63-addc-80c0-8009-2b641fb14f06` | `765a84b2ed16b0874aaee53ed62aa740de15595615ff4e4318c0611553a396cb` |
+| `mobile/month-unfolded-light.png` | S05 Month, unfolded | 3x3 and notes | light | LAY-3, LAY-4, SAV-2 | `5ef3fd63-addc-80c0-8009-2b641fe375fa` | `0659d4877c33dff8491eae5611582ac22c0d395d916d69da5f60c9b4cb65119e` |
 | `mobile/widgets-states-light.png` | W1, W2 Widgets | photo, no photo, no goal, hidden | light | WID-1, WID-2, WID-5 | `5ef3fd63-addc-80c0-8009-2b645b84d0f3` | `65009e7219d25b8efc7d772f6429a27e607c1009830f94fb7e6480e93dd53d2d` |
-| `mobile/month-3x3-filled-dark.png` | S05 Month | 3x3, filled | dark | THM-7 | `5ef3fd63-addc-80c0-8009-2b64349c070e` | `4146ca314101642356d2a95d4984b07d922e9cdfef81d2bc217d8be7505508ed` |
-| `mobile/month-2x2-partly-dark.png` | S05 Month | 2x2, partly filled | dark | PHO-6, THM-7 | `5ef3fd63-addc-80c0-8009-2b6b1de8ceee` | `a10251b103c998381730877a3099d4908959955b99d26295a54d9bf466048e36` |
+| `mobile/month-3x3-filled-dark.png` | S05 Month | 3x3, filled | dark | THM-7, SAV-2 | `5ef3fd63-addc-80c0-8009-2b64349c070e` | `a2ef2cea67ec8afc140b65097cc819c311b80e146a19c7f5ef04f58764bc34db` |
+| `mobile/month-2x2-partly-dark.png` | S05 Month | 2x2, partly filled | dark | PHO-6, THM-7, SAV-2 | `5ef3fd63-addc-80c0-8009-2b6b1de8ceee` | `def8070ed5c88658a10b98f71cf6205c253d3c76cd5ea7755d0159dc0c56f230` |
 | `mobile/widgets-states-dark.png` | W1, W2 Widgets | photo, no photo, no goal, hidden | dark | WID-1, WID-2, WID-5, THM-7 | `5ef3fd63-addc-80c0-8009-2b64612caa27` | `9dda44fbc49b0d444942ba6cd6f882a7f4c8fb7233b47f2cf8056cd4b7599108` |
 | `mobile/video-month-minimal.png` | Video month frame | achieved, with highlight line | Minimal (video) | REC-2, THM-1 | `5ef3fd63-addc-80c0-8009-2b6466cd0724` | `e1cf6333ee542099b02b6b956ff38ab9057d52e1fca85dcde4cbdbe2e4a59e32` |
 | `mobile/video-month-warm.png` | Video month frame | achieved, with highlight line | Warm (video) | REC-2, THM-1, GEN-9 | `5ef3fd63-addc-80c0-8009-2b6466fc42ff` | `8e6ae9529ff46e49229edbdc0cbc006612335527743c643a86b29f77ea7515dd` |
@@ -29,16 +29,16 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens and mon
 | `mobile/setup-photos-partly-light.png` | S03 | partly filled | light | SET-4, PHO-1, PHO-2 | `5ef3fd63-addc-80c0-8009-2b6ca4f79e01` | `5742175c852695e57f2db4c9330f3d4de7b4d74a8cbfacb65ff787a8342a6b96` |
 | `mobile/setup-photos-camera-refused-light.png` | S03 | camera refused | light | PHO-9 | `5ef3fd63-addc-80c0-8009-2b6ca541140d` | `c15dc11d151eb6ce52533b8db52a6a33553061944720f15ed14b582f0f78a6f7` |
 | `mobile/setup-reminders-default-light.png` | S04 | default | light | SET-5, REM-1 to REM-4 | `5ef3fd63-addc-80c0-8009-2b6ca5978c88` | `4e7f43dafdb6bf4f57765b86e38387748d1960dfc5a0496da9a4aed83aa9d4d9` |
-| `mobile/month-future-light.png` | S05 | future month | light | MON-6 | `5ef3fd63-addc-80c0-8009-2b6ce54dcf27` | `ebd852a466c48744966c352b64016c06dd811b16feeacf72d7ad2246cdce3e5b` |
+| `mobile/month-future-light.png` | S05 | future month | light | MON-6, SAV-2 | `5ef3fd63-addc-80c0-8009-2b6ce54dcf27` | `f620fb34cc3cfc5fe933b3fabce5ee566acdc6965f0ba1cdd8bb64438ca1fe8d` |
 | `mobile/month-load-failed-light.png` | S05 | load failed | light | Approved state | `5ef3fd63-addc-80c0-8009-2b6ce58cd340` | `dbe3a527caa3d02173215d5ad2f07c1bdfd1e52642bf233a36daabd34c9d0b95` |
-| `mobile/month-photo-unreadable-light.png` | S05 | photo unreadable | light | Approved state, PHO-8 | `5ef3fd63-addc-80c0-8009-2b6ce5b5028a` | `7c5fc33c7bf8233a8ceebb2f35665ccd8f3579fd1b478d1da4b242dbb3d4b1b0` |
-| `mobile/month-backup-suggestion-light.png` | S05 | backup suggestion | light | BAK-4, BAK-5 | `5ef3fd63-addc-80c0-8009-2b6ce5f07149` | `bb3a282fe1eba84e2b44a03aff90bf58443828b592771cef89ac3aec29bfae72` |
-| `mobile/month-add-sheet-light.png` | S06 | current month | light | MON-4 | `5ef3fd63-addc-80c0-8009-2b6ce65d8cbf` | `a851847fc02a574daf7758d976f1fffb4eed743d67e45aa849ec0f723cfeb336` |
-| `mobile/month-add-sheet-future-light.png` | S06 | future month | light | MON-6 | `5ef3fd63-addc-80c0-8009-2b6ce6e1fed9` | `db29c9f1769fa028e176190591b758c859828c9d7dcb72bd3593631a2ee76871` |
+| `mobile/month-photo-unreadable-light.png` | S05 | photo unreadable | light | Approved state, PHO-8, SAV-2 | `5ef3fd63-addc-80c0-8009-2b6ce5b5028a` | `b411b8e09b26df51aefbd8cf8c5288997cebdd81e07b9dfd85b739de5f30c50d` |
+| `mobile/month-backup-suggestion-light.png` | S05 | backup suggestion | light | BAK-4, BAK-5, SAV-2 | `5ef3fd63-addc-80c0-8009-2b6ce5f07149` | `41c9c6574b5b29eb4f1466578258387dfb39a65b5783da011060922d0b2ef577` |
+| `mobile/month-add-sheet-light.png` | S06 | current month | light | MON-4, SAV-2 | `5ef3fd63-addc-80c0-8009-2b6ce65d8cbf` | `84563821c0d78b5a86c5dda86b9db81cc42ec6ba40876e30e4faf1a189732c28` |
+| `mobile/month-add-sheet-future-light.png` | S06 | future month | light | MON-6, SAV-2 | `5ef3fd63-addc-80c0-8009-2b6ce6e1fed9` | `c01ce59ed3fd3b8e9fa2abb8630cf2a7dc3324bbaaa175e7a850c52d5fafef5f` |
 | `mobile/goal-edit-light.png` | S07 | edit | light | MON-2, MON-8, MON-12 | `5ef3fd63-addc-80c0-8009-2b6d1dcad946` | `162f8fe086c5b0c14908ccc0fdbfef34a694548fdaa5b15248ddd34164c319ca` |
 | `mobile/goal-edit-empty-light.png` | S07 | empty goal, Save disabled | light | MON-13 (D49, Approved) | `47afb6b8-84e5-8036-8009-2b9a9bbb0512` | `e45dbee6b89250f5b33d1fbd953145af46c65220afd6bfaff0d6ef29f5003566` |
 | `mobile/goal-delete-confirm-light.png` | S07 | delete confirm | light | MON-9 (D46, Approved) | `5ef3fd63-addc-80c0-8009-2b806dba2f10` | `e7bbca91c701e77c5b86773cfbd369e2cd2bd74b795723fe934ee6a4c26b8602` |
-| `mobile/result-sheet-light.png` | S08 | Partly selected | light | MON-7, REC-9 | `5ef3fd63-addc-80c0-8009-2b6d1e3a8792` | `7931589f9d2dbab085b4f3fa935d3dac5ecb1ef52e9b5c22a19de8154a84fcca` |
+| `mobile/result-sheet-light.png` | S08 | Partly selected | light | MON-7, REC-9, SAV-2 | `5ef3fd63-addc-80c0-8009-2b6d1e3a8792` | `cf5d8cce914f6f8b1c83069930137ffca6b0e76ebc7b2858658750c891c93c40` |
 | `mobile/note-new-light.png` | S09 | new | light | NOTE-1 to NOTE-4 | `5ef3fd63-addc-80c0-8009-2b6d1ec4dffc` | `4b9f8c625356e811eb7272fbd811b2974f374f0ae21db02cbc0ecd4a7602069c` |
 | `mobile/note-delete-confirm-light.png` | S09 | delete confirm | light | MON-9 | `5ef3fd63-addc-80c0-8009-2b6d1efd98d9` | `43ba06c73cb8579217171883f967aadc826c2d1a45b5a0ee2d037f3e5eb7cca7` |
 | `mobile/photos-full-light.png` | S10 | 9 of 9 | light | PHO-1, PHO-4, PHO-12 | `5ef3fd63-addc-80c0-8009-2b6d1f4ca31b` | `4eccd82ba45321bad27e2f34c3e4351dcce62c70f5281774b0b681a338761af1` |
@@ -99,24 +99,21 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens and mon
 | `mobile/delete-all-confirm-light.png` | S22 | confirm | light | BAK-13 | `5ef3fd63-addc-80c0-8009-2b6ddbee5f47` | `2e39ad060f646d9de83113ddee622f7669c4276d375b18a9052730022fc93e3f` |
 | `mobile/delete-all-confirm-cloud-light.png` | S22 | confirm, cloud copy too | light | BAK-12, BAK-13 | `47afb6b8-84e5-8036-8009-2b9b6dadf13e` | `e36535da7ecad08470e0d3f1565f3b231db1ea481accbdbeb3b1558cc6fc001e` |
 | `mobile/delete-all-cloud-failed-light.png` | S22 | cloud deletion failed | light | BAK-24 | `5ef3fd63-addc-80c0-8009-2b6ddc3f5b67` | `24096e72b0e8a0c967946922c810078e5d49ed1d371348bb65855d8b7893ca34` |
-| `mobile/month-unfolded-dark.png` | S05 unfolded | 3x3 and notes | dark | LAY-3, THM-7 | `5ef3fd63-addc-80c0-8009-2b6e46477fc4` | `d3ad99cd6666715956eb0fcfd118e27529915d98f7f221af7000e2998fed6297` |
-| `mobile/month-goal-80-light.png` | S05 | 80-character goal | light | MON-12 | `5ef3fd63-addc-80c0-8009-2b6e46aef58e` | `4f89dce4ad9d37ad12e0a02eb87aaf92506e6c3910b0fb861e6809c84456301f` |
+| `mobile/month-unfolded-dark.png` | S05 unfolded | 3x3 and notes | dark | LAY-3, THM-7, SAV-2 | `5ef3fd63-addc-80c0-8009-2b6e46477fc4` | `41384ecc80dc7428f1c41a648c0f4bc0f502b6b0916722d0aa65d017d81925ee` |
+| `mobile/month-goal-80-light.png` | S05 | 80-character goal | light | MON-12, SAV-2 | `5ef3fd63-addc-80c0-8009-2b6e46aef58e` | `73fd7ab138bdaf21e99bb743eaaa839ec080e89e686f18e9fcfba1315efb2b5c` |
 | `mobile/widgets-goal-80-light.png` | W1, W2 | 80-character goal | light | WID-2, MON-12 | `5ef3fd63-addc-80c0-8009-2b6e46fbe396` | `faadeee23ef6a027a79319e3c13fe2f4ec26c4b357dc78496a38b5842d7713c2` |
-| `mobile/month-large-text-light.png` | S05 | large text, 80-character goal | light | GEN-4 | `5ef3fd63-addc-80c0-8009-2b6e472351bf` | `1dac21e90684cf8874b37bb37b8b8a692be926000eed00ab8cc2679c557e6cee` |
+| `mobile/month-large-text-light.png` | S05 | large text, 80-character goal | light | GEN-4, SAV-2 | `5ef3fd63-addc-80c0-8009-2b6e472351bf` | `4f32cf5dd614fc8148962e0393f8200ac081c4e1c98d39149050e9ae03224c54` |
 | `mobile/settings-large-text-light.png` | S18 | large text | light | GEN-4 | `5ef3fd63-addc-80c0-8009-2b6e477797ec` | `01c7a5cfd4653b2dc4013e581033aaba464b0fde326aaf4af2fb40f26b9f8b9c` |
-| `mobile/month-3x3-filled-bm-light.png` | S05 | Bahasa Malaysia | light | GEN-1 | `5ef3fd63-addc-80c0-8009-2b6e47ace72a` | `1cefb7c4d3e56ed2f0ab659ab05b1d950eaaa9b08876ee8a37c6551d9c6673e5` |
+| `mobile/month-3x3-filled-bm-light.png` | S05 | Bahasa Malaysia | light | GEN-1, SAV-2 | `5ef3fd63-addc-80c0-8009-2b6e47ace72a` | `538a9971b9945c72bc34d2ed20f7166bc039c0e1c00332298864dba30edceed3` |
 | `mobile/settings-default-bm-light.png` | S18 | Bahasa Malaysia | light | GEN-1 | `5ef3fd63-addc-80c0-8009-2b6e48046b36` | `b42c9e6caf3f4af957dcad4db9541c254fd18d21997a39303e4c2ed19319d453` |
 | `mobile/recap-options-bm-light.png` | S13 | Bahasa Malaysia | light | GEN-1 | `5ef3fd63-addc-80c0-8009-2b6e485ab831` | `6ca5caa67fc5c1c12d04a8901b3763eb43c099860fd2cc62abab3947542f3415` |
 | `mobile/video-month-goal-80-minimal.png` | Video month | 80-character goal and line | Minimal (video) | MON-12, REC-6 | `5ef3fd63-addc-80c0-8009-2b6e48c23044` | `d958c769cc268a41bbf3d55b10ffc0da77ba19dbc4d93b061844330a9abefbb1` |
 | `mobile/settings-default-dark.png` | S18 | default | dark | THM-7 | `5ef3fd63-addc-80c0-8009-2b6e48f2915c` | `fe7ca170b02643f7c8edcb394cccb08d27e27d7a8bdeaf06c52c06c70e3aad8b` |
-| `mobile/month-add-sheet-dark.png` | S06 | current month | dark | THM-7 | `5ef3fd63-addc-80c0-8009-2b6e494ca4fb` | `970e9bc403d4470e7cedb5179d5898df83b8f4be84225275e7575dd210dd23ee` |
+| `mobile/month-add-sheet-dark.png` | S06 | current month | dark | THM-7, SAV-2 | `5ef3fd63-addc-80c0-8009-2b6e494ca4fb` | `9c3009849a817ad5776b1a86fcd3fe9866a8c8ad0e23273aa1f37e857294d1f3` |
 | `mobile/recap-options-default-dark.png` | S13 | default | dark | THM-7 | `5ef3fd63-addc-80c0-8009-2b6e49dcbc8d` | `3293bf735cb151593c1c38cd6d3acee66a3b0fbfe5b8675fa9b3ed263751da69` |
 | `mobile/backup-failed-dark.png` | S20 | failed | dark | BAK-26, THM-7 | `5ef3fd63-addc-80c0-8009-2b6e4a4bb3fc` | `239e930cd1d18ae660ff85d59e733b62f2d7655f9b23a8222336fa8f9148d95a` |
 | `mobile/delete-all-confirm-dark.png` | S22 | confirm | dark | BAK-13, THM-7 | `5ef3fd63-addc-80c0-8009-2b6e4a848406` | `a2bc6dc9475225719c7def73c7b130a6a7c08b9f1cee3b9b498b398ead1f8438` |
-| `mobile/month-save-button-light.png` | S05 Month | Save this month button | light | SAV-2, SAV-20 | `47afb6b8-84e5-8036-8009-2cded5a0847a` | `da55b732cdc43c8a2eef4be44a5ae9a621187e0bfc4c65f78ed8825d990c5ad0` |
 | `mobile/month-save-empty-light.png` | S05 Month | empty month, save blocked | light | SAV-14 | `47afb6b8-84e5-8036-8009-2cdfd3df59cb` | `159fdcffde03f418989b448f200ea3cefe85b5293654d3e738c6188c573dd9ab` |
-| `mobile/month-save-button-unfolded-light.png` | S05 Month, unfolded | button in the left pane | light | SAV-2, SAV-20 | `47afb6b8-84e5-8036-8009-2cded617d2fe` | `13ee369c2d8de39677f212f3504fd7ede78024205ab32a047414d712346b7121` |
-| `mobile/month-save-button-future-light.png` | S05 Month | future month, button stays | light | SAV-13 | `47afb6b8-84e5-8036-8009-2cded6a4cf55` | `33516c9d1ff7679e30570741a2763fb626fdec6aa43bdaa5f0eb3fd8f8f3efe9` |
 | `mobile/month-save-not-started-light.png` | S05 Month | future month, save blocked | light | SAV-13 | `47afb6b8-84e5-8036-8009-2cdfd368b7a1` | `a8b5a06de4bca77da7e1144a8fed7481f3765f78d1ec8014703d00a591944837` |
 | `mobile/delete-all-choose-pictures-light.png` | S22 Delete all | choices, month pictures named | light | BAK-22, SAV-18 | `47afb6b8-84e5-8036-8009-2cdfeee56e46` | `dca3fd6ccc45685ae6b094cd542331661151da0431c9af1c091baa13ef950e4f` |
 | `mobile/delete-all-iphone-pictures-light.png` | S22 Delete all (iPhone) | choices, month pictures named | light | BAK-22, BAK-23, SAV-18 | `47afb6b8-84e5-8036-8009-2cdff06fa415` | `085326646748860e0835ae321be25f36d64a45102cb301dea41ed50681708e5f` |
@@ -170,8 +167,6 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens and mon
 | `mobile/save-month-photo-damaged-light.png` | Save this month options | damaged or missing photos | light | SAV-12 | `47afb6b8-84e5-8036-8009-2cdfb284ee46` | `79c5b98684a1dbef7ca46c8180aaa01b8fdb4e4a7ae99c34d610d0c24e389d33` |
 | `mobile/save-month-options-unfolded-light.png` | Save this month options, unfolded | default | light | SAV-20 | `47afb6b8-84e5-8036-8009-2ce04d576634` | `270c8b7859b79909c9564abd39a91b9a3215ea0e111b24b80a8a59567fd91047` |
 | `mobile/save-month-preview-unfolded-light.png` | Full preview, unfolded | vertical | light | SAV-20 | `47afb6b8-84e5-8036-8009-2ce04dacbde5` | `d4f05249858ab3507ecb73e8518a310ddbeda26a00eafc5c23ad2247e60d1098` |
-| `mobile/month-save-button-dark.png` | S05 Month | Save this month button | dark | SAV-2, THM-7 | `47afb6b8-84e5-8036-8009-2ce000fe5894` | `4c47cf40062f69d4f1c4e2446acb00d3d7beab3a0b8390a0d3cff80e6c376afd` |
-| `mobile/month-save-button-large-text-light.png` | S05 Month | large text | light | SAV-19 | `47afb6b8-84e5-8036-8009-2ce002c97a94` | `725e29b122b7d5da2e74d961a66e19f3c1a53af0ae50a21a737999d402f53aa1` |
 | `mobile/save-month-options-dark.png` | Save this month options | default | dark | SAV-10, THM-7 | `47afb6b8-84e5-8036-8009-2ce03555efc0` | `af55cf790d107f3dab6b73537969dda3c339e2091f6c672ac695cf4f5ccbbf18` |
 | `mobile/save-month-options-large-text-light.png` | Save this month options | large text | light | SAV-19 | `47afb6b8-84e5-8036-8009-2ce035c67009` | `4756870ae3787b529fd5892657070c41f819326172093bd10d19064bf98b7474` |
 | `mobile/save-month-picture-square-4-short-goal-no-line-minimal.png` | Month picture | square, 4 photos, short goal, no line (2 by 2) | Minimal (picture) | SAV-6, SAV-21 | `47afb6b8-84e5-8036-8009-2ce2d284dfb2` | `422f87941b25d6bf85960e9c6427970e511b7ca271670cde15daf0a291fe821a` |
