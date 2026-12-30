@@ -2,7 +2,7 @@
 
 **Status: Approved (2026-12-29, APR-051).** Images are in `mobile/`, shared by Android and iOS, stored on the design machine only and never committed. All content is sample data; photos and art are original drawings.
 
-**Save this month (TASK-019): Proposed, awaiting user approval.** It adds the last 61 rows of the table. APR-051 does not cover them.
+**Save this month (TASK-019): Proposed, awaiting user approval.** It adds the last 64 rows of the table. APR-051 does not cover them.
 
 Penpot file ID: `f58314f6-2d68-802a-8009-2a7b200a7d84`
 
@@ -117,7 +117,7 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens and mon
 | `mobile/month-save-empty-light.png` | S05 Month | empty month, save blocked | light | SAV-14 | `47afb6b8-84e5-8036-8009-2cdfd3df59cb` | `159fdcffde03f418989b448f200ea3cefe85b5293654d3e738c6188c573dd9ab` |
 | `mobile/month-save-button-unfolded-light.png` | S05 Month, unfolded | button in the left pane | light | SAV-2, SAV-20 | `47afb6b8-84e5-8036-8009-2cded617d2fe` | `13ee369c2d8de39677f212f3504fd7ede78024205ab32a047414d712346b7121` |
 | `mobile/month-save-button-future-light.png` | S05 Month | future month, button stays | light | SAV-13 | `47afb6b8-84e5-8036-8009-2cded6a4cf55` | `33516c9d1ff7679e30570741a2763fb626fdec6aa43bdaa5f0eb3fd8f8f3efe9` |
-| `mobile/month-save-not-started-light.png` | S05 Month | future month, save blocked | light | SAV-13 | `47afb6b8-84e5-8036-8009-2cdfd368b7a1` | `4b9e46f81d12a71ceb1190b58612b54637ef77f955d762e0fe697c9b940264c3` |
+| `mobile/month-save-not-started-light.png` | S05 Month | future month, save blocked | light | SAV-13 | `47afb6b8-84e5-8036-8009-2cdfd368b7a1` | `a8b5a06de4bca77da7e1144a8fed7481f3765f78d1ec8014703d00a591944837` |
 | `mobile/delete-all-choose-pictures-light.png` | S22 Delete all | choices, month pictures named | light | BAK-22, SAV-18 | `47afb6b8-84e5-8036-8009-2cdfeee56e46` | `dca3fd6ccc45685ae6b094cd542331661151da0431c9af1c091baa13ef950e4f` |
 | `mobile/delete-all-iphone-pictures-light.png` | S22 Delete all (iPhone) | choices, month pictures named | light | BAK-22, BAK-23, SAV-18 | `47afb6b8-84e5-8036-8009-2cdff06fa415` | `085326646748860e0835ae321be25f36d64a45102cb301dea41ed50681708e5f` |
 | `mobile/save-month-picture-square-9-minimal.png` | Month picture | square, worst case, English | Minimal (picture) | SAV-3, SAV-4, SAV-6, SAV-21 | `47afb6b8-84e5-8036-8009-2cde5041dc55` | `fbd319b6cfc2d6effd2b21641bd0c5ac421684f0aceb692f4d0609ac80a7b8ed` |
@@ -125,7 +125,7 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens and mon
 | `mobile/save-month-picture-square-9-warm.png` | Month picture | square, worst case, Partly | Warm (picture) | SAV-9, SAV-10, SAV-21 | `47afb6b8-84e5-8036-8009-2cde50e72ae8` | `3281e4f7a6f384a298d13138acef998a38184559cd57d90cebdd54768030b31a` |
 | `mobile/save-month-picture-square-9-dark.png` | Month picture | square, worst case, Not yet | Dark (picture) | SAV-9, SAV-10, SAV-21 | `47afb6b8-84e5-8036-8009-2cde5137c90c` | `bb9fd4ec55358dc5e8363410c5eda68cf9800b3b871c06d0a7de369f37cbb4db` |
 | `mobile/save-month-picture-square-9-bm-warm.png` | Month picture | square, worst case, Bahasa Malaysia | Warm (picture) | SAV-19, SAV-21 | `47afb6b8-84e5-8036-8009-2cde518acb02` | `0262005d6bce5a60c8793ca28953f75edb54810cccc112a0e6c41fcbc7eb6e89` |
-| `mobile/save-month-picture-square-9-longest-text-minimal.png` | Month picture | square, widest 80 characters, step-down | Minimal (picture) | SAV-21 | `47afb6b8-84e5-8036-8009-2cde51dec3c9` | `524d38b6f922424e543bf3886bff21eebe48a3d7abf7e0d55e43547e0c361757` |
+| `mobile/save-month-picture-square-9-longest-text-minimal.png` | Month picture | square, widest Latin sample, step-down | Minimal (picture) | SAV-21 | `47afb6b8-84e5-8036-8009-2cde51dec3c9` | `524d38b6f922424e543bf3886bff21eebe48a3d7abf7e0d55e43547e0c361757` |
 | `mobile/save-month-picture-square-1-minimal.png` | Month picture | square, 1 photo | Minimal (picture) | SAV-6, SAV-7, SAV-21 | `47afb6b8-84e5-8036-8009-2cde5e85479a` | `0c20a096c91d3003a6f7ed11f2384e7aea1191b07c77ef737a2b69775ad37544` |
 | `mobile/save-month-picture-square-2-minimal.png` | Month picture | square, 2 photos | Minimal (picture) | SAV-6, SAV-7, SAV-21 | `47afb6b8-84e5-8036-8009-2cde5ec8b0c2` | `4fc68cb4923c6fc5f80dc31e70e4540691a8cb91dd96ab2f11f2814f779d16de` |
 | `mobile/save-month-picture-square-3-minimal.png` | Month picture | square, 3 photos | Minimal (picture) | SAV-6, SAV-7, SAV-21 | `47afb6b8-84e5-8036-8009-2cde5f06c5d2` | `4727fc57c1392b2353a07603798c1972dcfdd4aaf9ab18c43cac51a0594e7819` |
@@ -146,7 +146,7 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens and mon
 | `mobile/save-month-picture-vertical-9-warm.png` | Month picture | vertical, 9 photos, Partly | Warm (picture) | SAV-9, SAV-10 | `47afb6b8-84e5-8036-8009-2cde6c70051e` | `15bf2cde024785d24ca11cffbcec24057843d4158e0ac43d331760569f5d027c` |
 | `mobile/save-month-picture-vertical-9-dark.png` | Month picture | vertical, 9 photos, Not yet | Dark (picture) | SAV-9, SAV-10 | `47afb6b8-84e5-8036-8009-2cde6cec8f19` | `341643e5c54dffb4b9d30f7939b95d1898bd7b8af9fdfd6f72650926c0f71d5b` |
 | `mobile/save-month-picture-vertical-9-bm-minimal.png` | Month picture | vertical, Bahasa Malaysia | Minimal (picture) | SAV-19 | `47afb6b8-84e5-8036-8009-2cde6d6c0603` | `123a949fcd0c95c05d59cc2c4984f552d4ffa703cbf5669b7daa450cc0ab4dcc` |
-| `mobile/save-month-picture-vertical-9-longest-text-minimal.png` | Month picture | vertical, widest 80 characters, step-down | Minimal (picture) | SAV-21 | `47afb6b8-84e5-8036-8009-2cde6df76aff` | `595f9f7aeb8721c19a5c03e9365683f11354c398978e05ce9651fd45e8b222c8` |
+| `mobile/save-month-picture-vertical-9-longest-text-minimal.png` | Month picture | vertical, widest Latin sample, step-down | Minimal (picture) | SAV-21 | `47afb6b8-84e5-8036-8009-2cde6df76aff` | `595f9f7aeb8721c19a5c03e9365683f11354c398978e05ce9651fd45e8b222c8` |
 | `mobile/save-month-picture-vertical-9-no-line-minimal.png` | Month picture | vertical, no highlight line (default) | Minimal (picture) | SAV-5 | `47afb6b8-84e5-8036-8009-2cdf6618ca9a` | `9b2da22a9e2e7c6b0efcb3df0e95f9593bed53c203a17375f9f7765f6aa79f28` |
 | `mobile/save-month-picture-vertical-no-photos-minimal.png` | Month picture | vertical, no photos | Minimal (picture) | SAV-11 | `47afb6b8-84e5-8036-8009-2cde6e84a4e6` | `eff198dfcbfd06f1d98a5a312b6c4be915201ee4fed77bc951efd8c9b45005ea` |
 | `mobile/save-month-picture-square-no-photos-warm.png` | Month picture | square, no photos | Warm (picture) | SAV-11 | `47afb6b8-84e5-8036-8009-2cde6edcde50` | `7a97a7439a5cfe956c653a2dc15f6f2b91c4bb1d41d5c2729c26487a3e8c5b7f` |
@@ -155,11 +155,11 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens and mon
 | `mobile/save-month-picture-square-result-hidden-no-line-minimal.png` | Month picture | square, result hidden, no line | Minimal (picture) | SAV-5, SAV-9 | `47afb6b8-84e5-8036-8009-2cde6fe96eed` | `a9b390ae07e1af6d928b44088d6c9bf6c4df6b686b99d0632738092ca9749148` |
 | `mobile/save-month-options-light.png` | Save this month options | default, vertical | light | SAV-5 to SAV-10, SAV-15 | `47afb6b8-84e5-8036-8009-2cdf4c1b0327` | `468c67d4b2c66220e55ac3613ac38b3665066ec096876cbd4f7037540381ec84` |
 | `mobile/save-month-options-square-light.png` | Save this month options | square, line from a note | light | SAV-5, SAV-8 | `47afb6b8-84e5-8036-8009-2cdf4c85676f` | `75fb27de517036a6f9a945cd7c6f68c43bf81dd12c09056d99bb27063c6683b7` |
-| `mobile/save-month-options-bm-light.png` | Save this month options | Bahasa Malaysia | light | SAV-19 | `47afb6b8-84e5-8036-8009-2cdf6f2042c9` | `205cdddb6a68d17df13096e6f3334e0b224b7a92f1c751379435f1c21326cbd7` |
-| `mobile/save-month-loading-light.png` | Save this month options | making the picture | light | SAV-15 | `47afb6b8-84e5-8036-8009-2cdf6f83b72c` | `9a5da909eeb08e78f5c821e88f927f1575b4f76e0d388ee72ad6dbc266f3094b` |
+| `mobile/save-month-options-bm-light.png` | Save this month options | Bahasa Malaysia | light | SAV-19 | `47afb6b8-84e5-8036-8009-2cdf6f2042c9` | `bf9ee8729469a3aaa2b46bd5b16205d21efaa1dfa6ff3d64c6f6b8cd4a193d5a` |
+| `mobile/save-month-loading-light.png` | Save this month options | making the picture | light | SAV-15 | `47afb6b8-84e5-8036-8009-2cdf6f83b72c` | `9cbc8fe1f9b8a409dafb12880efd13859e369cd6ddd932df0089a4388676bf41` |
 | `mobile/save-month-saving-light.png` | Save this month options | saving | light | SAV-16 | `47afb6b8-84e5-8036-8009-2cdf6fe86a09` | `42406118d50c2b4476615f2a58f7e1ebde13c31a49f3676f839c2b14a3d14d8c` |
 | `mobile/save-month-saved-light.png` | Save this month options | saved | light | SAV-16 | `47afb6b8-84e5-8036-8009-2cdf704f8ae4` | `5aa82d3b113ce13170206df8361feaa0c88c86c93b7bc501774df2543c0370d7` |
-| `mobile/save-month-save-failed-light.png` | Save this month options | save failed | light | SAV-16 | `47afb6b8-84e5-8036-8009-2cdf70bf6a3e` | `f0fe8979af6fa97d1c79a605c70ea5da62368f8f9d2861baf8b867b006871026` |
+| `mobile/save-month-save-failed-light.png` | Save this month options | save failed | light | SAV-16 | `47afb6b8-84e5-8036-8009-2cdf70bf6a3e` | `e2b1efe32bbb3872c2c9dd6ea2464c0b5400d6e3736f57219909586ccc3f58da` |
 | `mobile/save-month-no-storage-light.png` | Save this month options | not enough storage | light | SAV-16 | `47afb6b8-84e5-8036-8009-2cdf712da3ed` | `62500dac0b9618c578728eac502568fd817c723d01fff84a566a1a169ce2b90e` |
 | `mobile/save-month-preview-light.png` | Full preview | vertical | light | SAV-15, SAV-19 | `47afb6b8-84e5-8036-8009-2cdf719bfbb7` | `32d7d8c239f83be9ac76d6dd5e3d385a962194be24d67feac96bc471542a6f68` |
 | `mobile/save-month-preview-square-light.png` | Full preview | square | light | SAV-8, SAV-15 | `47afb6b8-84e5-8036-8009-2cdf71d48fec` | `5c83e61a0e675af58165103b67bfdecd345f2f00e805f328e5f3d1019d126795` |
@@ -174,3 +174,6 @@ Suffixes: app and widget screens `-light` / `-dark`; video theme screens and mon
 | `mobile/month-save-button-large-text-light.png` | S05 Month | large text | light | SAV-19 | `47afb6b8-84e5-8036-8009-2ce002c97a94` | `725e29b122b7d5da2e74d961a66e19f3c1a53af0ae50a21a737999d402f53aa1` |
 | `mobile/save-month-options-dark.png` | Save this month options | default | dark | SAV-10, THM-7 | `47afb6b8-84e5-8036-8009-2ce03555efc0` | `af55cf790d107f3dab6b73537969dda3c339e2091f6c672ac695cf4f5ccbbf18` |
 | `mobile/save-month-options-large-text-light.png` | Save this month options | large text | light | SAV-19 | `47afb6b8-84e5-8036-8009-2ce035c67009` | `4756870ae3787b529fd5892657070c41f819326172093bd10d19064bf98b7474` |
+| `mobile/save-month-picture-square-4-short-goal-no-line-minimal.png` | Month picture | square, 4 photos, short goal, no line (2 by 2) | Minimal (picture) | SAV-6, SAV-21 | `47afb6b8-84e5-8036-8009-2ce2d284dfb2` | `422f87941b25d6bf85960e9c6427970e511b7ca271670cde15daf0a291fe821a` |
+| `mobile/month-save-button-360-light.png` | S05 Month, 360 wide | button and layout switch in one row | light | SAV-2, SAV-20 | `47afb6b8-84e5-8036-8009-2ce2f1fc0329` | `7b9bb8da2db740ff748eafb4541a80f31911080ef060895d53671fdfd7a8b864` |
+| `mobile/month-save-button-360-bm-light.png` | S05 Month, 360 wide | Bahasa Malaysia, button on its own row | light | SAV-19, SAV-20 | `47afb6b8-84e5-8036-8009-2ce2f39e9d9d` | `4dee5a5de135fb0ca03922a8182c7f1588e8a9cb7835c6aa0fdbaef5ad66cc5e` |

@@ -41,7 +41,7 @@ Measured contrast (WCAG ratio), computed 2026-12-29:
 
 ## Video theme tokens (exported videos and month pictures)
 
-Theme data shared by both apps (THM-3). The app and widget never use these. Use in month pictures (D66) is Proposed (TASK-019), awaiting user approval; no new colour token is added.
+Theme data shared by both apps (THM-3). The app and widget never use these. Themes apply to month pictures too (D66, Approved); how the picture uses these tokens is Proposed (TASK-019), awaiting user approval. No new colour token is added.
 
 | Token | Minimal | Warm | Dark |
 |---|---|---|---|

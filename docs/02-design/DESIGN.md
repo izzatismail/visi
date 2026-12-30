@@ -8,7 +8,7 @@
 
 **App and widget:** one look, in light and dark, following the phone. There is no in-app setting (THM-7). The look changes when the phone's setting changes, without restarting.
 
-**Video themes:** Minimal, Warm and Dark apply to exported videos and saved month pictures (THM-1, THM-3, D66; month pictures: Proposed (TASK-019), awaiting user approval). Choosing one does not change the app, and Dark is not the app's dark mode. Minimal is always preselected.
+**Video themes:** Minimal, Warm and Dark apply to exported videos and saved month pictures (THM-1, THM-3; D66, Approved). How the month picture uses them is Proposed (TASK-019), awaiting user approval (section 8). Choosing one does not change the app, and Dark is not the app's dark mode. Minimal is always preselected.
 
 | Theme (videos and month pictures) | Feel | Surfaces | Goal card | Display font | Transitions |
 |---|---|---|---|---|---|
@@ -160,7 +160,7 @@ Licences were read from each font's upstream repository on 2026-12-29 (SIL Open 
 - Why: friendly but plain, good at small sizes, suits a journal.
 - Alternative: Inter (<https://github.com/rsms/inter/blob/master/LICENSE.txt>, 4.1): wider coverage including `✓`, more neutral.
 
-### Theme fonts (exported videos, GEN-9; need a user-approved ADR before design approval)
+### Theme fonts (exported videos only, GEN-9; need a user-approved ADR before design approval)
 Used for the month and goal on the video goal card, for video titles and for the "message to yourself" (user, 2026-12-29). Highlight lines, result chips and other video text stay in Plus Jakarta Sans. The app and widget never use theme fonts.
 
 **Month pictures (Proposed (TASK-019), awaiting user approval):** the same theme fonts are used for the month and goal in a saved month picture (SAV-10, P68). No new font. ADR-001 limits theme fonts to exported videos and says any other use needs a change to that ADR, so it needs an amendment approved by the user before this is built.
@@ -182,7 +182,7 @@ The widget uses the app font where the platform allows, and never a theme font (
 
 ## 7. Mockups
 
-Saved images and their checksums: [mockups/README.md](mockups/README.md), 162 images, local only: 101 approved and 61 for Save this month (Proposed (TASK-019), awaiting user approval). Penpot pages: `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Save this month`, `7 Large text and dark`, after `Components`. The last one was `6 Large text and dark` before TASK-019.
+Saved images and their checksums: [mockups/README.md](mockups/README.md), 165 images, local only: 101 approved and 64 for Save this month (Proposed (TASK-019), awaiting user approval). Penpot pages: `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Save this month`, `7 Large text and dark`, after `Components`. The last one was `6 Large text and dark` before TASK-019.
 
 The user accepted the look, the 2x2 card, the video themes, the placeholder grey strength and cutting long goals with "…" (2026-12-29). This is not approval of these documents or images.
 
@@ -219,8 +219,10 @@ The user accepted the look, the 2x2 card, the video themes, the placeholder grey
 **Proposed (TASK-019), awaiting user approval.** PRD section 8.1 (SAV-1 to SAV-21). Flows and screens are in [user flows](USER-FLOWS.md), tokens and text styles in the [design system](DESIGN-SYSTEM.md).
 
 ### Entry and screens
-- A secondary "Save this month" button (download icon) sits left of the layout switch on the Month screen, in the same row, so it adds no scrolling. Unfolded, it is in the left pane. At large text sizes it takes its own full-width row above the switch.
+- A secondary "Save this month" button (download icon) sits left of the layout switch on the Month screen, in the same row, so it adds no scrolling. Unfolded, it is in the left pane.
+- **Fit rule:** the button and switch share the row only if they fit side by side with an 8 gap. First the button's side padding is tightened (16 down to 8); if they still do not fit, the button takes its own full-width row above the switch. At 360 wide, English fits (156 + 8 + 164 = 328) and Bahasa Malaysia takes its own row. Large text also gives it its own row.
 - The button stays for a month that has not started or is empty; tapping it explains why (SAV-13, SAV-14). "Not started" wins over "empty".
+- The options choices scroll and Share and "Save to phone" stay pinned on any short window, not only at large text.
 - One options screen holds the live preview and every choice: shape, theme, highlight line, photos, show result, then Share and "Save to phone". Tapping the preview opens it full size, with the same two actions (SAV-15).
 - Nothing chosen here is remembered (SAV-18). The widget has no save action (SAV-20).
 
@@ -254,15 +256,19 @@ square 540 x 540          vertical 540 x 960
 - **Order:** photos (they take all the height the text leaves), goal card, highlight line.
 - **Fitting text (SAV-21):** start at the first size step. If the photo area would be under the minimum, step down. At the last step, photos take what is left. Text is never cut and nothing overlaps.
 - **Smallest text size: 18 on the 540 frame** (36 px at 1080 wide; about 12 pt when the picture fills a 360-wide screen).
-- A line break typed in a goal or line is drawn as a space.
-- **Photo rows:** one to three rows, photo counts as even as possible with the extra ones lower down. Choose the number of rows whose tiles are closest to square. Tiles are cropped to fill, using the user's order and crops (SAV-7).
+- The goal and line are single-line fields, so a typed line break is already a space ([ADR-004](../03-architecture/decisions/ADR-004-text-rules.md), rule 1).
+- **Photo rows:** try one, two and three rows (never more rows than photos), with counts as even as possible and the extra photos in lower rows. For each, work out the tiles from the photo area actually left after the text. **Closest to square** means the lowest average, over all photos, of the absolute value of ln(tile width / tile height). On a tie, use fewer rows. Tiles are cropped to fill, using the user's order and crops (SAV-7). So the same count can lay out differently: 4 photos are one row with the longest sample text, and 2 by 2 with a short goal and no line.
+
+Result for the longest sample text (not a fixed table):
 
 | Photos | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 |---|---|---|---|---|---|---|---|---|---|
 | Square rows | 1 | 2 | 3 | 4 | 2+3 | 3+3 | 3+4 | 4+4 | 4+5 |
 | Vertical rows | 1 | 2 | 1+2 | 2+2 | 2+3 | 3+3 | 2+2+3 | 2+3+3 | 3+3+3 |
 
-- **Left out:** no goal leaves the month and year only on the card, with no result (SAV-11). A hidden or missing result leaves out the chip; no line leaves out the line. No photos chosen shows the theme's placeholder landscape, never a "+".
+- **Text that is too wide:** a word wider than the line breaks at a whole visible character. Fallback fonts use their real line height. Jawi runs right to left.
+- **Photo-area floor:** 140 high in both shapes. If a required test case below leaves less, the build work stops and the case goes back to the user. Text is never cut and nothing overlaps.
+- **Left out:** no goal leaves the month and year only on the card, with no result (SAV-11). A hidden or missing result leaves out the chip; no line leaves out the line. No photos chosen shows the theme's placeholder landscape with the month's category icon (the neutral one with no category or goal), never a "+".
 - **Theme, not phone:** the picture uses the theme's colours and fonts in light and dark mode, and does not follow the phone's text size (SAV-10, SAV-19). The preview has a spoken description, for example "Picture preview: March 2026, goal, result, 9 photos, highlight line".
 
 ### SAV-21 check
@@ -273,30 +279,53 @@ Square, 9 photos, 80-character goal and line, result and year: passes.
 | English, Minimal | 24/20 | 230 |
 | Bahasa Malaysia, Minimal | 24/20 | 260 |
 | Warm and Dark | 24/20 | 230 |
-| Widest 80 characters (words of W and M, "September 2026") | 20/18 | 226 |
+| Widest Latin sample (words of W and M, "September 2026") | 20/18 | 226 |
 
-Checked in Penpot with sample text. Chinese and other wide scripts, which use the system fallback font, were not tested; by estimate 80 such characters in square reach the last step and leave about 178 for photos. The app build needs to test this with real text measurement.
+Checked in Penpot with Latin sample text only.
+
+**Required build tests, on both platforms:** square, 9 photos, 80-character goal and line in Chinese, Tamil, Jawi, emoji, and text with no spaces. The design review's rough estimates of the photo area at the smallest size, measured with macOS fonts and not the app's: Chinese 205, Tamil 266, Jawi 278, emoji 156, W with no spaces 229. None is verified on a phone.
 
 ### States and wording
 | Case | What shows |
 |---|---|
-| Making the preview | "Making your picture…", both buttons disabled |
+| Making the preview | "Making your picture…", both buttons disabled, no "Tap the picture" hint |
 | Saving | "Saving…" with a spinner, Share disabled |
 | Saved | "Saved to your photos." (only after the save succeeds) |
-| Save failed | "Couldn't save the picture. Nothing was saved. Try again." |
+| Save failed | "Couldn't save the picture. Try again." Nothing partial is left |
 | No storage | "Not enough storage. Free some space, then try again." |
 | Picture not made | "Couldn't make the picture", "Your month has not been changed.", Try again |
 | iPhone permission refused | "Visi can't add to Photos", "Allow Visi to add pictures in iPhone Settings. You can still share this picture.", Open Settings, Share, Cancel |
 | Damaged or missing photos | All named at once with the month; Leave them out, Remove from March (then the usual delete-photo confirm), Cancel |
-| Not started | "June hasn't started", "You can save it from 1 June." |
+| Cancel on that dialog | No preview; Share and "Save to phone" disabled; a "Choose photos" button opens the photo chooser |
+| Removing photos leaves the month empty | Back to Month, with the "Nothing to save yet" message (SAV-14) |
+| Month has no result, or no goal | "Show result" is hidden |
+| Month has no notes | "Pick a note" is disabled, with "No notes in March" |
+| Month has no photos | The Photos row reads "No photos" and cannot be opened |
+| Share cancelled | Back to the same screen, no message, nothing changed |
+| Share failed | "Couldn't share the picture. Try again." |
+| Back while saving | Allowed; the save finishes and its result is shown on the screen returned to |
+| Opened from the full preview | Banners and dialogs show over the full preview; after Leave them out, it shows the new picture there |
+| A choice changes | "Saved to your photos." and earlier error banners are cleared |
+| Not started | "June hasn't started", "You can save a picture once June 2026 starts." (the month and year shown) |
 | Empty | "Nothing to save yet", "Add a goal, photo, note or result to March first." |
 
 A month with only notes or a result is not empty: it gives a picture with placeholder art.
 
+### Files and privacy (SAV-17, SAV-18)
+- The file has a neutral name such as `Visi-2026-03`. No goal or note text is in the file name or the share title or text.
+- No location, device or capture-time metadata, and nothing from the original photos.
+- The temporary file stays in the app's private storage, is never in a backup or export file, and is deleted when no longer needed, at the latest at the next app start. "Delete all" removes it too.
+
+### Screen readers
+- The preview is a button. It speaks the real content and the choices, for example "Picture preview: March 2026, goal Run 5 km without stopping, result Achieved, highlight line: First run, 9 photos, vertical, Minimal. Opens full size". Parts that are not in the picture are left out.
+- "Making your picture", "Saved to your photos." and failure messages are announced when they appear.
+- Photo chooser items read, for example, "Photo 4 of 9, left out" or "Photo 4 of 9, in picture".
+- Shape and theme chips say whether they are selected.
+
 **Delete all (changes approved wording):** "Videos, month pictures and export files you already saved or shared are not removed."
 
-**Bahasa Malaysia sample wording** (for the product owner to check): Simpan bulan ini; Ketik gambar untuk melihat saiz penuh; Bentuk; Menegak; Segi empat; Tema; Baris sorotan; Dari nota; Foto; 9 daripada 9; Tunjuk keputusan; Kongsi; Simpan ke telefon; Mac 2026; Tercapai; Belum lagi. Theme names stay in English (GEN-1). Other new strings are drawn in English only.
+**Bahasa Malaysia sample wording** (for the product owner to check): Simpan bulan ini; Ketik gambar untuk melihat saiz penuh; Bentuk; Menegak; Segi empat sama (fits at 360 wide, by 3 to spare, from the chip widths); Tema; Baris sorotan; Dari nota; Foto; 9 daripada 9; Tunjuk keputusan; Kongsi; Simpan ke telefon; Mac 2026; Tercapai; Belum lagi. Theme names stay in English (GEN-1). Other new strings are drawn in English only.
 
-**Layouts and modes:** unfolded, the picture is in the left pane and the choices and buttons in the right, with nothing on the fold (SAV-20). Dark mode and large text are drawn for the month button and the options screen; at large text the choices scroll and the two buttons stack and stay pinned.
+**Layouts and modes:** unfolded, the picture is in the left pane and the choices and buttons in the right, with nothing on the fold (SAV-20). Dark mode and large text are drawn for the month button and the options screen; at large text the two buttons also stack.
 
-**Not drawn:** system share sheet and permission prompt; the note picker (the same sheet as the video's); specific foldable device shapes; a Delete all screen with no cloud copy.
+**Not drawn:** the states above that have no mockup (cancelled damaged dialog, no notes, no photos, share failure, messages over the full preview); system share sheet and permission prompt; the note picker (the same sheet as the video's); specific foldable device shapes; a Delete all screen with no cloud copy.
