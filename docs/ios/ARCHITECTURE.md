@@ -58,9 +58,9 @@ The photo picker runs outside the app and needs no library permission.
 ## Save this month
 **Proposed (TASK-019), awaiting user approval** ([ADR-008](../03-architecture/decisions/ADR-008-month-picture.md)).
 - **Where:** `VisiDomain` gets the same names as Android. The app gets `UI/MonthPicture` (screens S23 to S26), and uses the drawing parts in `Video`, with nothing from AVFoundation.
-- **Files:** only Share writes one, in `tmp/work/picture/<random>/`; deleted when the share sheet finishes, and at the next start.
+- **Files:** only Share writes one, in `tmp/work/picture/<random>/`; deleted once the share sheet is dismissed, and at the next start. "Emptied at start" in the table above means once per process, when its first scene is shown, not on a background launch; saving, sharing, the camera and exports wait for it. Background work never uses `work/`.
 - **Permission:** the same "Add to Photos only" as videos, asked on the first "Save to phone". Its text covers pictures and videos, in both languages. The key for reading the library is never added.
-- **Metadata:** the encoded JPEG goes through the allowlist step used for stored photos (ADR-003, P5).
+- **Metadata:** the encoded JPEG goes through the allowlist step used for stored photos (ADR-003, P5) and is then checked; if the check fails, nothing is saved or shared.
 
 ## Identifiers
 App `com.izzatismail.Visi` (exists), widget `com.izzatismail.Visi.widget`, App Group `group.com.izzatismail.visi`, container `iCloud.com.izzatismail.visi` (these three are not registered yet; they wait for the name check, plan U7). The team ID goes in the ignored `Local.xcconfig`, not in this public repo.

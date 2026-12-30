@@ -53,9 +53,10 @@ Not requested: camera, photos, storage, location, exact alarms. The photo picker
 ## Save this month
 **Proposed (TASK-019), awaiting user approval** ([ADR-008](../03-architecture/decisions/ADR-008-month-picture.md)).
 - **Where:** `:domain` gets `MonthPictureOptions`, `BuildMonthPictureLayoutUseCase`, and the interfaces `TextMeasurer`, `MonthPictureMaker` and `PhotoLibrarySaver`. `:app` gets `ui/monthpicture` (screens S23 to S26), and uses the drawing parts in `video`, with nothing from Media3.
-- **Files:** only Share writes one, in `cacheDir/work/picture/<random>/`. "Emptied at start" in the table above means when the first activity of a new process opens, not in `Application.onCreate`.
+- **Files:** only Share writes one, in `cacheDir/work/picture/<random>/`. "Emptied at start" in the table above means once per process, when its first activity opens, not in `Application.onCreate`; saving, sharing, the camera and exports wait for it. It removes only what an earlier process left. Background work never uses `work/`.
 - **Permissions:** none added. Saving goes through MediaStore into `Pictures/Visi`.
-- **Components:** one `FileProvider`, not exported, limited to named subfolders of `work/`. The camera and the video use it too.
+- **Components:** one `FileProvider`, not exported, with one named root per use: `camera`, `picture`, `video`, `export`. Other apps get read access to one address; only the camera gets write access, to its own file.
+- **Metadata:** the encoded JPEG goes through the same allowlist step and check as on iOS (ADR-003, P5).
 
 ## Platform notes
 - **Compile SDK 37.1** (decided by the user, 2026-12-30), target 37: needed by Compose BOM 2026.12.00 (ADR-002). Build checked only.

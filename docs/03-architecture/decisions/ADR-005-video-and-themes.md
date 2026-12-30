@@ -55,7 +55,7 @@ Export runs while the app is open, and the screen stays on. If the phone stops i
 **Proposed (TASK-019), awaiting user approval**. Details: [ADR-008](ADR-008-month-picture.md).
 - The renderer is built as parts (cropped photo, goal card, result chip, highlight line, placeholder) that take a rectangle, a text size and a theme, so the month picture uses the same drawing with its own layout.
 - Text lines use the real height of fallback fonts, in videos too. Spike S1 did not do this.
-- Saving, sharing and temporary files for videos follow the rules in ADR-008, sections 5 and 6, with `Movies/Visi` and `work/video/`. A video is too large for memory, so it is always written to a temporary file first.
+- Saving, sharing and temporary files for videos follow the rules in ADR-008, sections 5 to 7, with `Movies/Visi` and `work/video/`. A video is too large for memory, so it is always written to a temporary file first.
 
 ## Spike S1 results (TASK-018)
 Run 2026-12-30 on **emulators and simulators only** (user decision), no real device. The spike code is throwaway and is not in this branch. A 60 s, 1080 x 1920, 30 frames a second, H.264 video without audio, three themes.

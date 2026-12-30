@@ -1,6 +1,6 @@
 # Visi: Design
 
-**Status: Approved (2026-12-29, APR-051). Text labelled "Approved (2026-12-30), TASK-019" was approved on 2026-12-30 (APR-057).** Source: [PRD](../01-product/PRD.md), including amendment 1 and amendment 2 (D45 to D51), and section 8.1 "Save this month" (approved 2026-12-30). See also [user flows](USER-FLOWS.md), [design system](DESIGN-SYSTEM.md) and [mockups](mockups/README.md).
+**Status: Approved (2026-12-29, APR-051). Text labelled "Approved (2026-12-30), TASK-019" was approved on 2026-12-30 (APR-057). Text labelled "Proposed (TASK-019)" is not approved yet.** Source: [PRD](../01-product/PRD.md), including amendment 1 and amendment 2 (D45 to D51), and section 8.1 "Save this month" (approved 2026-12-30). See also [user flows](USER-FLOWS.md), [design system](DESIGN-SYSTEM.md) and [mockups](mockups/README.md).
 
 ## 1. Direction
 
@@ -257,6 +257,7 @@ square 540 x 540          vertical 540 x 960
 - **Order:** photos (they take all the height the text leaves), goal card, highlight line.
 - **Fitting text (SAV-21):** start at the first size step. If the photo area would be under the minimum, step down. At the last step, photos take what is left. Text is never cut and nothing overlaps.
 - **Smallest text size: 18 on the 540 frame** (36 px at 1080 wide; about 12 pt when the picture fills a 360-wide screen).
+- **Rare wide characters** (**Proposed (TASK-019), awaiting user approval**; the limit of 12 was decided by the user, 2026-12-30): only when 18/18 leaves less than 140 for photos, goal and line shrink together, one step of 1 at a time, down to 12, until 140 is left. The photo rules stay the same. If 12 does not fit, no picture is made and the "too wide to fit" message below is shown. A required test case below may not use this: it must fit at 18 or more. Details: [ADR-008](../03-architecture/decisions/ADR-008-month-picture.md), section 2.
 - The goal and line are single-line fields, so a typed line break is already a space ([ADR-004](../03-architecture/decisions/ADR-004-text-rules.md), rule 1).
 - **Photo rows:** try one, two and three rows (never more rows than photos), with counts as even as possible and the extra photos in lower rows. For each, work out the tiles from the photo area actually left after the text. **Closest to square** means the lowest average, over all photos, of the absolute value of ln(tile width / tile height). On a tie, use fewer rows. Tiles are cropped to fill, using the user's order and crops (SAV-7). So the same count can lay out differently: 4 photos are one row with the longest sample text, and 2 by 2 with a short goal and no line.
 
@@ -296,6 +297,9 @@ Checked in Penpot with Latin sample text only.
 | No storage | "Not enough storage. Free some space, then try again." |
 | Picture not made | "Couldn't make the picture", "Your month has not been changed.", Try again |
 | iPhone permission refused | "Visi can't add to Photos", "Allow Visi to add pictures in iPhone Settings. You can still share this picture.", Open Settings, Share, Cancel |
+| iPhone Photos access restricted, cannot be changed by the user (**Proposed (TASK-019), awaiting user approval**) | "Visi can't add to Photos", "Adding to Photos is turned off on this iPhone. You can still share this picture.", Share, Cancel. No Open Settings |
+| Text too wide to fit, even at size 12 (**Proposed (TASK-019), awaiting user approval**) | In place of the preview: "This text is too wide to fit", "Shorten the goal or highlight line, or leave out the line. Your month has not been changed." No Try again. Share and "Save to phone" are disabled; every choice still works, and changing one draws the picture again |
+| No space while preparing to share (**Proposed (TASK-019), awaiting user approval**) | "Not enough storage. Free some space, then try again." |
 | Damaged or missing photos | All named at once with the month; Leave them out, Remove from March (then the usual delete-photo confirm), Cancel |
 | Cancel on that dialog | No preview; Share and "Save to phone" disabled; a "Choose photos" button opens the photo chooser |
 | Removing photos leaves the month empty | Back to Month, with the "Nothing to save yet" message (SAV-14) |
@@ -326,6 +330,8 @@ A month with only notes or a result is not empty: it gives a picture with placeh
 **Delete all (changes approved wording):** "Videos, month pictures and export files you already saved or shared are not removed."
 
 **Bahasa Malaysia sample wording** (for the product owner to check): Simpan bulan ini; Ketik gambar untuk melihat saiz penuh; Bentuk; Menegak; Segi empat sama (fits at 360 wide, by 3 to spare, from the chip widths); Tema; Baris sorotan; Dari nota; Foto; 9 daripada 9; Tunjuk keputusan; Kongsi; Simpan ke telefon; Mac 2026; Tercapai; Belum lagi. Theme names stay in English (GEN-1). Other new strings are drawn in English only.
+
+**More Bahasa Malaysia wording** (**Proposed (TASK-019), awaiting user approval**, for the product owner to check): "Teks ini terlalu lebar untuk dimuatkan", "Pendekkan matlamat atau baris sorotan, atau tinggalkan baris sorotan. Bulan anda tidak diubah."; "Visi tidak boleh menambah ke Foto", "Penambahan ke Foto dimatikan pada iPhone ini. Anda masih boleh berkongsi gambar ini."
 
 **Layouts and modes:** unfolded, the picture is in the left pane and the choices and buttons in the right, with nothing on the fold (SAV-20). Dark mode and large text are drawn for the month button and the options screen; at large text the two buttons also stack.
 
