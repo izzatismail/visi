@@ -1,6 +1,6 @@
 # Visi: User Flows and Screens
 
-**Status: Approved (2026-12-29, APR-051).** Source: [PRD](../01-product/PRD.md), including amendment 1 and amendment 2 (D45 to D51). Android and iOS share these flows. IDs in brackets are PRD requirements. Wording shown is draft English; Bahasa Malaysia wording is checked by the product owner.
+**Status: Approved (2026-12-29, APR-051), except text labelled "Proposed (TASK-019), awaiting user approval".** Source: [PRD](../01-product/PRD.md), including amendment 1 and amendment 2 (D45 to D51), and section 8.1 (approved 2026-12-30). Android and iOS share these flows. IDs in brackets are PRD requirements. Wording shown is draft English; Bahasa Malaysia wording is checked by the product owner.
 
 ## 1. Flows
 
@@ -12,6 +12,7 @@ Daily use
   S05 Month <-swipe-> other months
    |- Add ------------> S06 Add sheet -> S09 Note | S10 Photos | S07 Goal | S08 Result
    |- tap goal card --> S07 Goal
+   |- Save this month -> S23 Options   (Proposed, TASK-019)
    |- year title -----> S12 Year -> tap month -> S05
    |- recap ----------> S13 Recap options
    '- settings -------> S18 Settings
@@ -19,6 +20,14 @@ Daily use
 Recap
   S13 Options -> S14 Choose content -> S15 Preview -> S16 Export -> Save / Share
       '-> S17 Next year's goals (optional)
+
+Save this month (Proposed (TASK-019), awaiting user approval)
+  S05 -> not started or empty: dialog, stay on S05
+  S05 -> S23 Options -tap picture-> S24 Full preview
+          |- highlight line -> S25 -> (pick a note) -> S23
+          |- photos --------> S26 -> S23
+          '- Share / Save to phone (from S23 or S24)
+               '- damaged photo, no permission, failure: message, then retry
 
 Entry from outside
   Reminder tap -> S05 for that month (REM-5)
@@ -54,6 +63,10 @@ Setup has no theme step (SET-2), so there is no S01; other IDs are unchanged.
 | S20 | Backup | Turn on (states where the copy goes), last success, latest attempt, turn off (keep or delete, keep preselected), Disconnect Google Drive (Android; same choice). "Replace it with this phone's data" asks to confirm. | off, turning on, on, backing up, failed, no network, existing copy found (restore or replace), another phone wrote last (paused), deletion failed with Retry | BAK-2, BAK-14, BAK-17 to BAK-19, BAK-24 to BAK-28 |
 | S21 | Export file and restore | Export with "anyone with the file can read your notes and see your photos"; restore with replace warning. | idle, working, done, cancelled, rejected (damaged, too large, newer version, rule-breaking), failed with data unchanged | BAK-6 to BAK-11, BAK-20, BAK-21, BAK-29 |
 | S22 | Delete all | What is removed and what is not; cloud copy choice ("Keep it" first and preselected); confirm ("Are you sure?", naming the cloud copy if it is to be deleted). | confirm, deleting, done (back to S02), cloud deletion failed with Retry | BAK-12, BAK-13, BAK-16, BAK-22 to BAK-24 |
+| S23 | Save this month (Proposed, TASK-019) | Preview; shape (Vertical preselected, Square); theme (Minimal preselected); highlight line; photos; show result (on); Share, Save to phone. | making, ready, saving, saved, save failed, not enough storage, picture not made with Try again, permission refused (iPhone), damaged or missing photos | SAV-1, SAV-3 to SAV-12, SAV-15 to SAV-19 |
+| S24 | Full preview (Proposed, TASK-019) | The picture as large as fits; Share, Save to phone. | vertical, square | SAV-15, SAV-19 |
+| S25 | Highlight line (Proposed, TASK-019) | Sheet: None (preselected), pick a note from the month, type a line; up to 80 characters; Done. | none, typed, picked, shortened | SAV-5 |
+| S26 | Picture photos (Proposed, TASK-019) | All the month's photos, on at the start; turn any off; count; Done. The month is unchanged. | all on, some off, all off (placeholder art) | SAV-7, SAV-11 |
 | W1 | Widget small | Month, goal, one photo. | see section 4 | WID-1 to WID-6 |
 | W2 | Widget medium | Photo beside month and goal. | see section 4 | WID-1 to WID-6 |
 
@@ -73,6 +86,7 @@ A one-time, dismissible backup suggestion appears on S05 after the 3rd photo (BA
 | Past month | Same as current. No message about being unfilled (MON-5) |
 | Photo unreadable | That slot shows the greyed landscape and "Couldn't open photo" with Remove; Result and Notes stay |
 | Load failed | "Couldn't load this month" with Retry |
+| Save this month (Proposed, TASK-019) | Button beside the layout switch. A month not started, or empty, shows a dialog explaining why (SAV-13, SAV-14) |
 
 ## 4. Widget states (W1, W2)
 

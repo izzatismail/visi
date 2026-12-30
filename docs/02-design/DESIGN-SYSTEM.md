@@ -1,6 +1,6 @@
 # Visi: Design System (draft)
 
-**Status: Approved (2026-12-29, APR-051).** Tokens have the same names on Android and iOS; screens use tokens, not raw values.
+**Status: Approved (2026-12-29, APR-051), except text labelled "Proposed (TASK-019), awaiting user approval".** Tokens have the same names on Android and iOS; screens use tokens, not raw values.
 
 ## App colour (app and widget)
 
@@ -39,9 +39,9 @@ Measured contrast (WCAG ratio), computed 2026-12-29:
 | onSlot on slotLight | 8.3 | 5.5 |
 | "+" (text on surface badge) | 17.2 | 14.6 |
 
-## Video theme tokens (exported videos only)
+## Video theme tokens (exported videos and month pictures)
 
-Theme data shared by both apps (THM-3). The app and widget never use these.
+Theme data shared by both apps (THM-3). The app and widget never use these. Use in month pictures (D66) is Proposed (TASK-019), awaiting user approval; no new colour token is added.
 
 | Token | Minimal | Warm | Dark |
 |---|---|---|---|
@@ -107,6 +107,17 @@ Sizes are for a 540 x 960 design frame and scale with the export size; they do n
 | `video.line` | 22 / 32 | app font, 500 | Highlight line |
 | `video.meta` | 18 / 24 | app font, 600 | Result |
 
+### Month picture (Proposed (TASK-019), awaiting user approval)
+Sizes are for the 540-wide design frame and do not follow the system text size. Vertical pictures start with the video styles above (`display`, `goal`, `line`, `meta`). Square pictures add:
+
+| Style | Size / line | Font and weight | Use |
+|---|---|---|---|
+| `picture.square.<theme>.title` | 32 / 40 | theme font, 700 (Warm 600) | Month and year |
+| `picture.square.<theme>.goal` | 24 / 30 | theme font, 600 (Dark 500) | Goal |
+| `picture.square.line` | 20 / 28 | app font, 500 | Highlight line |
+
+When long text needs it, goal and line step down to a smallest size of 18 (steps in [DESIGN.md](DESIGN.md), section 8). Result chip: `video.meta`, icon and word, 2 border in `video.color.accent`, radius 20. Card edge, radii and photo gap follow the theme tokens: Minimal a 1 inner border in `video.color.textMuted` at 30%, Warm a shadow (0, 6, 20 of #33241C at 14%), Dark a 1 border in `video.color.textMuted` at 30%.
+
 ## Spacing, shape, size
 
 | Token | Value |
@@ -147,6 +158,10 @@ A disabled button uses a `color.slot` fill with a `color.textMuted` label, and n
 | Status animation | export progress, done, failed; preview failed (`shared/animations/`) | playing, still (reduce motion) |
 | Empty and error block | art, message, action | empty, failed with Retry |
 | Video goal card | per video theme | with result, result hidden |
+| Save month button (Proposed (TASK-019), awaiting user approval) | light, dark | default, large text (full width) |
+| Month picture (Proposed (TASK-019), awaiting user approval) | square, vertical; per theme | 1 to 9 photos, no photos, no goal, result or line left out |
+| Save options (Proposed (TASK-019), awaiting user approval) | shape and theme chips, rows, switch, Share and Save to phone | making, saving, saved, failed, no storage |
+| Photo chooser (Proposed (TASK-019), awaiting user approval) | month picture | chosen, left out |
 | Widget | small, medium | photo, placeholder, no goal, hidden |
 
 Icons and artwork in the mockups are original simple drawings made for this file; no third-party set is used.

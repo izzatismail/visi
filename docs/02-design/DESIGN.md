@@ -1,6 +1,6 @@
 # Visi: Design
 
-**Status: Approved (2026-12-29, APR-051).** Source: [PRD](../01-product/PRD.md), including amendment 1 and amendment 2 (D45 to D51). See also [user flows](USER-FLOWS.md), [design system](DESIGN-SYSTEM.md) and [mockups](mockups/README.md).
+**Status: Approved (2026-12-29, APR-051), except text labelled "Proposed (TASK-019), awaiting user approval".** Source: [PRD](../01-product/PRD.md), including amendment 1 and amendment 2 (D45 to D51), and section 8.1 "Save this month" (approved 2026-12-30). See also [user flows](USER-FLOWS.md), [design system](DESIGN-SYSTEM.md) and [mockups](mockups/README.md).
 
 ## 1. Direction
 
@@ -8,9 +8,9 @@
 
 **App and widget:** one look, in light and dark, following the phone. There is no in-app setting (THM-7). The look changes when the phone's setting changes, without restarting.
 
-**Video themes:** Minimal, Warm and Dark apply to exported videos only (THM-1, THM-3). Choosing one does not change the app, and Dark is not the app's dark mode. Minimal is always preselected.
+**Video themes:** Minimal, Warm and Dark apply to exported videos and saved month pictures (THM-1, THM-3, D66; month pictures: Proposed (TASK-019), awaiting user approval). Choosing one does not change the app, and Dark is not the app's dark mode. Minimal is always preselected.
 
-| Video theme | Feel | Surfaces | Goal card | Display font | Transitions |
+| Theme (videos and month pictures) | Feel | Surfaces | Goal card | Display font | Transitions |
 |---|---|---|---|---|---|
 | Minimal | Clean, quiet | White, pale grey card, indigo accent | Square corners, thin border | Plus Jakarta Sans | Short cross-fades |
 | Warm | Like a paper journal | Cream, terracotta accent | 20 radius, soft shadow | Fraunces 9pt | Soft cross-fades |
@@ -124,6 +124,7 @@ Four original animations made for Visi from its own landscape, sun, hill and pat
 | Share and file save | System share sheet and document picker | Share sheet and Files |
 | Cloud backup | Google Drive, account permission, Disconnect (BAK-28) | iCloud, no Disconnect |
 | Delete all wording | Standard | Also mentions iCloud device backup (BAK-23) |
+| Save to phone, month picture (Proposed (TASK-019), awaiting user approval) | No storage or photo permission, no prompt (SAV-16) | System asks for add-only Photos access, only on "Save to phone"; if refused, the app explains, offers Open Settings, and sharing still works |
 | Light and dark | Follows the system setting | Follows the system setting |
 | Widget frame | Launcher sets corner shape and size steps; adding follows Android | WidgetKit sizes; iOS tinted or clear home screen modes may recolour it (to verify) |
 | Widget font | May use the system font if it cannot use the app font (GEN-8) | App font |
@@ -159,8 +160,10 @@ Licences were read from each font's upstream repository on 2026-12-29 (SIL Open 
 - Why: friendly but plain, good at small sizes, suits a journal.
 - Alternative: Inter (<https://github.com/rsms/inter/blob/master/LICENSE.txt>, 4.1): wider coverage including `✓`, more neutral.
 
-### Theme fonts (exported videos only, GEN-9; need a user-approved ADR before design approval)
+### Theme fonts (exported videos, GEN-9; need a user-approved ADR before design approval)
 Used for the month and goal on the video goal card, for video titles and for the "message to yourself" (user, 2026-12-29). Highlight lines, result chips and other video text stay in Plus Jakarta Sans. The app and widget never use theme fonts.
+
+**Month pictures (Proposed (TASK-019), awaiting user approval):** the same theme fonts are used for the month and goal in a saved month picture (SAV-10, P68). No new font. ADR-001 limits theme fonts to exported videos and says any other use needs a change to that ADR, so it needs an amendment approved by the user before this is built.
 
 | Video theme | Font | Licence | Coverage of the list above |
 |---|---|---|---|
@@ -179,7 +182,7 @@ The widget uses the app font where the platform allows, and never a theme font (
 
 ## 7. Mockups
 
-Saved images and their checksums: [mockups/README.md](mockups/README.md), 101 images, local only. Penpot pages: `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Large text and dark`, after `Components`.
+Saved images and their checksums: [mockups/README.md](mockups/README.md), 162 images, local only: 101 approved and 61 for Save this month (Proposed (TASK-019), awaiting user approval). Penpot pages: `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Save this month`, `7 Large text and dark`, after `Components`. The last one was `6 Large text and dark` before TASK-019.
 
 The user accepted the look, the 2x2 card, the video themes, the placeholder grey strength and cutting long goals with "…" (2026-12-29). This is not approval of these documents or images.
 
@@ -210,3 +213,90 @@ The user accepted the look, the 2x2 card, the video themes, the placeholder grey
 **Fraunces cut.** Warm uses Fraunces 9pt SemiBold, release 1.000 (ADR-001; user chose it "as mocked", 2026-12-29).
 
 **Not drawn:** system screens (pickers, permission prompts, share sheets, date and time pickers); the iCloud Backup screen on iPhone; loading states; the licences list; the privacy policy page; the widgets' data-unavailable state; iPhone Duo, Fold8 and Fold8 Ultra device shapes, folded and unfolded; square versions of the intro, summary and message frames; video motion and timing.
+
+## 8. Save this month
+
+**Proposed (TASK-019), awaiting user approval.** PRD section 8.1 (SAV-1 to SAV-21). Flows and screens are in [user flows](USER-FLOWS.md), tokens and text styles in the [design system](DESIGN-SYSTEM.md).
+
+### Entry and screens
+- A secondary "Save this month" button (download icon) sits left of the layout switch on the Month screen, in the same row, so it adds no scrolling. Unfolded, it is in the left pane. At large text sizes it takes its own full-width row above the switch.
+- The button stays for a month that has not started or is empty; tapping it explains why (SAV-13, SAV-14). "Not started" wins over "empty".
+- One options screen holds the live preview and every choice: shape, theme, highlight line, photos, show result, then Share and "Save to phone". Tapping the preview opens it full size, with the same two actions (SAV-15).
+- Nothing chosen here is remembered (SAV-18). The widget has no save action (SAV-20).
+
+### Picture layout
+Design frame 540 x 540 (square) or 540 x 960 (vertical), exported at 2x or more (at least 1080 wide, SAV-8).
+
+```
+square 540 x 540          vertical 540 x 960
++--------------------+    +------------------+
+| [ ][ ][ ][ ]       |    | [    ][    ][   ]|
+| [ ][ ][ ][ ][ ]    |    | [    ][    ][   ]|
+| +----------------+ |    | [    ][    ][   ]|
+| |  March 2026    | |    | +--------------+ |
+| |  goal          | |    | |  March 2026  | |
+| |  [Achieved]    | |    | |  goal        | |
+| +----------------+ |    | |  [Achieved]  | |
+|  highlight line    |    | +--------------+ |
++--------------------+    |  highlight line  |
+                          +------------------+
+```
+
+| Rule | Square | Vertical |
+|---|---|---|
+| Margins | 20 all sides | 30 sides, 48 top and bottom |
+| Gap between blocks | 10 | 24 |
+| Card padding (vertical, horizontal) | 12, 14 | 24, 24 |
+| Month and year title | 32 | 48 |
+| Goal and line size steps (goal/line) | 24/20, 22/18, 20/18, 18/18 | 30/22, 26/20, 22/18, 18/18 |
+| Minimum height of the photo area before stepping down | 200 | 360 |
+
+- **Order:** photos (they take all the height the text leaves), goal card, highlight line.
+- **Fitting text (SAV-21):** start at the first size step. If the photo area would be under the minimum, step down. At the last step, photos take what is left. Text is never cut and nothing overlaps.
+- **Smallest text size: 18 on the 540 frame** (36 px at 1080 wide; about 12 pt when the picture fills a 360-wide screen).
+- A line break typed in a goal or line is drawn as a space.
+- **Photo rows:** one to three rows, photo counts as even as possible with the extra ones lower down. Choose the number of rows whose tiles are closest to square. Tiles are cropped to fill, using the user's order and crops (SAV-7).
+
+| Photos | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Square rows | 1 | 2 | 3 | 4 | 2+3 | 3+3 | 3+4 | 4+4 | 4+5 |
+| Vertical rows | 1 | 2 | 1+2 | 2+2 | 2+3 | 3+3 | 2+2+3 | 2+3+3 | 3+3+3 |
+
+- **Left out:** no goal leaves the month and year only on the card, with no result (SAV-11). A hidden or missing result leaves out the chip; no line leaves out the line. No photos chosen shows the theme's placeholder landscape, never a "+".
+- **Theme, not phone:** the picture uses the theme's colours and fonts in light and dark mode, and does not follow the phone's text size (SAV-10, SAV-19). The preview has a spoken description, for example "Picture preview: March 2026, goal, result, 9 photos, highlight line".
+
+### SAV-21 check
+Square, 9 photos, 80-character goal and line, result and year: passes.
+
+| Case | Size step used | Photo area height |
+|---|---|---|
+| English, Minimal | 24/20 | 230 |
+| Bahasa Malaysia, Minimal | 24/20 | 260 |
+| Warm and Dark | 24/20 | 230 |
+| Widest 80 characters (words of W and M, "September 2026") | 20/18 | 226 |
+
+Checked in Penpot with sample text. Chinese and other wide scripts, which use the system fallback font, were not tested; by estimate 80 such characters in square reach the last step and leave about 178 for photos. The app build needs to test this with real text measurement.
+
+### States and wording
+| Case | What shows |
+|---|---|
+| Making the preview | "Making your picture…", both buttons disabled |
+| Saving | "Saving…" with a spinner, Share disabled |
+| Saved | "Saved to your photos." (only after the save succeeds) |
+| Save failed | "Couldn't save the picture. Nothing was saved. Try again." |
+| No storage | "Not enough storage. Free some space, then try again." |
+| Picture not made | "Couldn't make the picture", "Your month has not been changed.", Try again |
+| iPhone permission refused | "Visi can't add to Photos", "Allow Visi to add pictures in iPhone Settings. You can still share this picture.", Open Settings, Share, Cancel |
+| Damaged or missing photos | All named at once with the month; Leave them out, Remove from March (then the usual delete-photo confirm), Cancel |
+| Not started | "June hasn't started", "You can save it from 1 June." |
+| Empty | "Nothing to save yet", "Add a goal, photo, note or result to March first." |
+
+A month with only notes or a result is not empty: it gives a picture with placeholder art.
+
+**Delete all (changes approved wording):** "Videos, month pictures and export files you already saved or shared are not removed."
+
+**Bahasa Malaysia sample wording** (for the product owner to check): Simpan bulan ini; Ketik gambar untuk melihat saiz penuh; Bentuk; Menegak; Segi empat; Tema; Baris sorotan; Dari nota; Foto; 9 daripada 9; Tunjuk keputusan; Kongsi; Simpan ke telefon; Mac 2026; Tercapai; Belum lagi. Theme names stay in English (GEN-1). Other new strings are drawn in English only.
+
+**Layouts and modes:** unfolded, the picture is in the left pane and the choices and buttons in the right, with nothing on the fold (SAV-20). Dark mode and large text are drawn for the month button and the options screen; at large text the choices scroll and the two buttons stack and stay pinned.
+
+**Not drawn:** system share sheet and permission prompt; the note picker (the same sheet as the video's); specific foldable device shapes; a Delete all screen with no cloud copy.
