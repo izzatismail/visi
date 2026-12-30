@@ -1,6 +1,6 @@
 # ADR-008: Month picture ("Save this month")
 
-Status: **Proposed (TASK-019), awaiting user approval.** Every decision here is Proposed, except shrinking rare wide text to 12 at most (section 2), which the user decided on 2026-12-30; its details and wording are Proposed. The requirements ([PRD](../../01-product/PRD.md) section 8.1) and the design ([DESIGN.md](../../02-design/DESIGN.md) section 8) are already Approved. Sources: [research log](../RESEARCH-LOG.md), R41 to R49.
+Status: **Approved (2026-12-30), TASK-019** (APR-059). The requirements ([PRD](../../01-product/PRD.md) section 8.1) and the design ([DESIGN.md](../../02-design/DESIGN.md) section 8) are also Approved. Sources: [research log](../RESEARCH-LOG.md), R41 to R49.
 
 ## Context
 - One month becomes one still picture, saved to the phone's photos or shared (SAV-1 to SAV-21).
@@ -27,7 +27,7 @@ Checked by calculation on 2026-12-30: with a photo area of 500 x 230 (square) th
 
 **Below the floor.**
 - In a **required test case** (section 3): the build stops and goes back to the user, as approved.
-- **In the user's hands**, a few rare characters are so wide or tall that 80 of them cannot fit even at 18. The user decided on 2026-12-30: shrink further **only in that case, never below 12**, then say the text is too wide. In detail (Proposed):
+- **In the user's hands**, a few rare characters are so wide or tall that 80 of them cannot fit even at 18. The user decided on 2026-12-30: shrink further **only in that case, never below 12**, then say the text is too wide. In detail:
   1. When 18/18 leaves less than 140 for photos, goal and line go down together, one unit at a time, to 12. The first size that leaves 140 is used. The photo rules do not change.
   2. If 12 still leaves less than 140, no picture is made, and the "too wide to fit" message in DESIGN.md section 8 is shown. It has no Try again, because the same text would fail again. Changing the text, the shape or any other choice draws again.
   3. Text is never cut and nothing overlaps.
@@ -41,7 +41,7 @@ Checked by calculation on 2026-12-30: with a photo area of 500 x 230 (square) th
 - **Required tests:** square **and vertical**, 9 photos, 80-character goal and line, result and year, in Chinese, Tamil, Jawi, emoji, and text with no spaces; also the English, Malay and widest-Latin cases of DESIGN.md; all three themes; on API 29 and 37 and iOS 26.0 and 27.3. The design review's lowest estimate is 156 (emoji), only 16 above the floor, and it was made with macOS fonts. **This is the main risk, so it is tested before any screen is built (B21).** A throwaway check at the very start of B13 measures only the heights of these texts with the app's fonts, on the four test versions. If one leaves less than 140, work stops there and goes back to the user.
 
 ### 4. File
-| | Proposed |
+| | Decision |
 |---|---|
 | Size | 1080 x 1920 or 1080 x 1080 pixels, the same as the video and the approved minimum (SAV-8) |
 | Type | JPEG, sRGB, opaque. First quality to try: Android 95, iOS 0.85. B21 sets the final values by looking at text edges on both; the two scales are not comparable (ADR-003). Target under 5 MB; expected about 1 MB (inferred) |
@@ -117,5 +117,5 @@ No new data collection, network use, account or library, so no new privacy answe
 ## Consequences
 - B13 must build drawing parts, not one fixed video scene.
 - Saving, sharing and the highlight line sheet are built here first (B22) and reused by the video (B14).
-- ADR-001 needs its amendment 1 before B21.
+- The theme fonts rely on ADR-001, amendment 1 (Approved).
 - If a required script fails the floor, B21 stops and the design comes back to the user.

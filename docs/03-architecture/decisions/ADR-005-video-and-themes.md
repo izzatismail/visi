@@ -1,6 +1,6 @@
 # ADR-005: Recap video and themes
 
-Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**. Section "Month pictures": **Proposed (TASK-019), awaiting user approval**.
+Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**. Section "Month pictures": **Approved (2026-12-30), TASK-019**.
 
 ## Decision
 
@@ -52,7 +52,7 @@ Export runs while the app is open, and the screen stays on. If the phone stops i
 - Sharing uses the system share sheet with the temporary file.
 
 ### Month pictures
-**Proposed (TASK-019), awaiting user approval**. Details: [ADR-008](ADR-008-month-picture.md).
+**Approved (2026-12-30), TASK-019**. Details: [ADR-008](ADR-008-month-picture.md).
 - The renderer is built as parts (cropped photo, goal card, result chip, highlight line, placeholder) that take a rectangle, a text size and a theme, so the month picture uses the same drawing with its own layout.
 - Text lines use the real height of fallback fonts, in videos too. Spike S1 did not do this.
 - Saving, sharing and temporary files for videos follow the rules in ADR-008, sections 5 to 7, with `Movies/Visi` and `work/video/`. A video is too large for memory, so it is always written to a temporary file first.

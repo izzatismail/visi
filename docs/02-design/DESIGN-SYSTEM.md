@@ -116,7 +116,7 @@ Sizes are for the 540-wide design frame and do not follow the system text size. 
 | `picture.square.<theme>.goal` | 24 / 30 | theme font, 600 (Dark 500) | Goal |
 | `picture.square.line` | 20 / 28 | app font, 500 | Highlight line |
 
-When long text needs it, goal and line step down to a smallest size of 18 (steps in [DESIGN.md](DESIGN.md), section 8). For rare wide characters only, down to 12 (**Proposed (TASK-019), awaiting user approval**, same section). Result chip: `video.meta`, icon and word, 2 border in `video.color.accent`, radius 20. Card edge, radii and photo gap follow the theme tokens: Minimal a 1 inner border in `video.color.textMuted` at 30%, Warm a shadow (0, 6, 20 of #33241C at 14%), Dark a 1 border in `video.color.textMuted` at 30%.
+When long text needs it, goal and line step down to a smallest size of 18 (steps in [DESIGN.md](DESIGN.md), section 8). For rare wide characters only, down to 12 (**Approved (2026-12-30), TASK-019**, same section). Result chip: `video.meta`, icon and word, 2 border in `video.color.accent`, radius 20. Card edge, radii and photo gap follow the theme tokens: Minimal a 1 inner border in `video.color.textMuted` at 30%, Warm a shadow (0, 6, 20 of #33241C at 14%), Dark a 1 border in `video.color.textMuted` at 30%.
 
 ## Spacing, shape, size
 

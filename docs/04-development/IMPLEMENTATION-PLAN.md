@@ -1,7 +1,7 @@
 # Implementation plan, version 1
 
-Status: **Approved (2026-12-30)**, TASK-017. Claims marked unverified are still to be checked. Spikes S1 to S5 were run on 2026-12-30 (section 5); S6 and S7 are not run. Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**. Text labelled TASK-019 (B21, B22, P12 to P21 and what refers to them): **Proposed (TASK-019), awaiting user approval**.
-Built on: [PRD](../01-product/PRD.md), [design](../02-design/DESIGN.md), [ADRs 001 to 008](../03-architecture/decisions/) (008 is Proposed), [data format](../03-architecture/DATA-FORMAT.md). Commands: [Android](../android/DEVELOPMENT.md), [iOS](../ios/DEVELOPMENT.md).
+Status: **Approved (2026-12-30)**, TASK-017. Claims marked unverified are still to be checked. Spikes S1 to S5 were run on 2026-12-30 (section 5); S6 and S7 are not run. Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**. Text labelled TASK-019 (B21, B22, P12 to P21 and what refers to them): **Approved (2026-12-30), TASK-019**.
+Built on: [PRD](../01-product/PRD.md), [design](../02-design/DESIGN.md), [ADRs 001 to 008](../03-architecture/decisions/), [data format](../03-architecture/DATA-FORMAT.md). Commands: [Android](../android/DEVELOPMENT.md), [iOS](../ios/DEVELOPMENT.md).
 
 ## 1. How the work runs
 - Each build task is one branch and one PR, Android first, then iOS, both verified before review. There is no web version, so web is never affected.
@@ -117,7 +117,7 @@ Hilt, Room, Glance, Coil, FFmpeg, Google's Drive client, GRDB, any crash, analyt
 
 All licences above are listed in the app's Licences screen with the three font notices.
 
-**Save this month** (**Proposed (TASK-019), awaiting user approval**): **no new dependency, font, tool or install.** `FileProvider` is in AndroidX `core`, which `core-ktx` already brings in; Photos and Core Text are part of iOS.
+**Save this month** (**Approved (2026-12-30), TASK-019**): **no new dependency, font, tool or install.** `FileProvider` is in AndroidX `core`, which `core-ktx` already brings in; Photos and Core Text are part of iOS.
 
 ## 4. Order
 
@@ -139,9 +139,9 @@ All licences above are listed in the app's Licences screen with the three font n
 | B18 | Delete all, on the phone | M | **yes**: destroys data | B10, B11 |
 | B12 | Foldables, tablets, split screen | M | | DT1, B09 |
 | B13 | Video timeline, renderer, preview | L | | S1, S3, DT1, B07 |
-| B21 | Month picture: layout and drawing (Proposed, TASK-019) | M | **yes**: metadata in a file that leaves the app | B13, ADR-001 amendment 1, ADR-008 |
-| B22 | Save this month: screens, saving, sharing (Proposed, TASK-019) | L | **yes**: files leave the app, photo permission, temporary files | B05, B06, B07, B12, B21 |
-| B14 | Recap screens and video export | L | **yes**: files leave the app | B13; B22 (Proposed, TASK-019) |
+| B21 | Month picture: layout and drawing (Approved (2026-12-30), TASK-019) | M | **yes**: metadata in a file that leaves the app | B13, ADR-001 amendment 1, ADR-008 |
+| B22 | Save this month: screens, saving, sharing (Approved (2026-12-30), TASK-019) | L | **yes**: files leave the app, photo permission, temporary files | B05, B06, B07, B12, B21 |
+| B14 | Recap screens and video export | L | **yes**: files leave the app | B13; B22 (Approved (2026-12-30), TASK-019) |
 | B15 | Next year's goals | S | | B08, B14 |
 | B16 | Cloud backup: turn on, back up, restore | L | **yes** | U4, U5, U7, U10, S6, S7, B10, DT1 |
 | B17 | Cloud backup: conflicts, account changes, off, disconnect | L | **yes** | B16 |
@@ -150,7 +150,7 @@ All licences above are listed in the app's Licences screen with the three font n
 
 The table is in working order; IDs are only names. DT1 can start now. B06 needs only its note states, so those are drawn and approved first; the rest of DT1 can follow. If the Apple enrolment (U4) or the Google project (U5) is delayed, only B16, B17, B20 and B19 wait. An "L" task that is too big for one developer run is split before it starts.
 
-**Why B21 and B22 sit there** (**Proposed (TASK-019), awaiting user approval**): they need B13's drawing parts, and nothing from the video exporter. Doing them before B14 tries saving and sharing first with a small file. If Android 10 video fails in B13 (P9), B21 and B22 can go on.
+**Why B21 and B22 sit there** (**Approved (2026-12-30), TASK-019**): they need B13's drawing parts, and nothing from the video exporter. Doing them before B14 tries saving and sharing first with a small file. If Android 10 video fails in B13 (P9), B21 and B22 can go on.
 
 **Small steps** (one or two files a platform, no new library, not security-sensitive), which can be handed out separately:
 - README line "Android comes first, then iOS", which PRD decision D1 replaced (B01).
@@ -205,7 +205,7 @@ P1 to P6 are written out in ADR-003.
 | P11 | B19 | Before release: a transfer between two real Android 12 or later phones, and a check with a test Google account that Google's cloud backup receives nothing. A failed transfer blocks release and reopens the custom backup agent. Also save time on real phones, including a low-end Android 10 phone |
 
 ### Additions to build tasks for Save this month
-**Proposed (TASK-019), awaiting user approval**.
+**Approved (2026-12-30), TASK-019**.
 
 | Item | Task | Addition |
 |---|---|---|
@@ -333,7 +333,7 @@ P1 to P6 are written out in ADR-003.
 **Tests:** timeline fixtures for full, sparse, one-month, hidden and nine-photo years in both shapes; length limits; theme files; reference frames compared with the mockups; ADR-001 character test; the failed-preview animation in light, dark and reduced motion; a damaged and a missing chosen photo each stop the preview or export and name the month and photo; leaving the photo out lets it finish.
 
 ### B21 Month picture: layout and drawing
-**Proposed (TASK-019), awaiting user approval**.
+**Approved (2026-12-30), TASK-019**.
 **Files:** `domain/` and `VisiDomain/` (options, layout); `video/` and `Video/` (picture drawing from B13's parts, JPEG encoding); `shared/fixtures/picture`. No screen yet.
 1. Layout rules (ADR-008, section 2) with fixtures: size steps, floor, photo rows.
 2. Draw all three themes in both shapes; encode; run the metadata allowlist step and check on **both** platforms.
@@ -355,7 +355,7 @@ P1 to P6 are written out in ADR-003.
 **Risks:** tall fallback fonts (emoji estimate 156 against a floor of 140); system fonts differ between phone makers.
 
 ### B22 Save this month: screens, saving, sharing
-**Proposed (TASK-019), awaiting user approval**. Too big for one run: do the screens first (S23 to S26, preview), then saving and sharing.
+**Approved (2026-12-30), TASK-019**. Too big for one run: do the screens first (S23 to S26, preview), then saving and sharing.
 **Files:** `ui/month` (button), `ui/monthpicture`, a photo library saver and a share helper, `FileProvider` paths, and iOS equivalents; texts in both languages.
 1. Button with the fit rule, and the messages for a month not started or empty.
 2. Options, full preview, highlight line sheet, photo chooser. Choices are kept in memory only.
@@ -450,14 +450,14 @@ Also: iCloud container; test accounts, two on each platform.
 | Something works on iOS 27 but not on iOS 26.0 | Compiler check, tests and screen checks on 26.0 in every iOS task |
 | Support address stops working | Test the forwarding before B16 and before launch; keep the domain renewed |
 | The two apps drift apart | Fixtures, text check, side-by-side screenshots |
-| A script does not fit the month picture (Proposed, TASK-019) | Tested in B21 before any screen; back to the user, text never cut |
+| A script does not fit the month picture (Approved (2026-12-30), TASK-019) | Tested in B21 before any screen; back to the user, text never cut |
 | Google's Drive pricing changes | No billing account; re-check R7 before B16 and before launch |
 
 ## 8. Requirement coverage
 Every PRD acceptance criterion is named in a task above, except **SET-7** (withdrawn). LB-1 to LB-8 and Q1 belong to the launch plan.
 
 ### Save this month
-**Proposed (TASK-019), awaiting user approval**.
+**Approved (2026-12-30), TASK-019**.
 
 | Requirement | Task |
 |---|---|
