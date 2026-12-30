@@ -1,6 +1,6 @@
 # ADR-001: Fonts
 
-Status: **Approved v1** (2026-12-29, APR-050). · Task: TASK-016
+Status: **Approved v1** (2026-12-29, APR-050). · Task: TASK-016 · Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
 
 Labels: **Verified** = checked on 2026-12-29 at the source given (S1 to S7, below). **Unverified** = not confirmed; must be tested or checked. "Accepted by the user" means the choice was accepted during design; it is not approval of this ADR.
 
@@ -95,6 +95,17 @@ Verified by reading the character tables of the exact files listed above.
 4. **Video.** All three themes export offline with the right font on both platforms. Include `฿`, `✓`, an emoji, and Chinese, Tamil and Jawi text in the goal, highlight line and message to yourself, and an 80-character message.
 5. **Missing font.** iOS silently shows the system font if a bundled one fails to load (Verified, S6). An automated test must confirm that every bundled font loads.
 6. **Licences.** The Licences screen shows all three notices and the licence text with no connection.
+
+## Spike results (TASK-018)
+Run 2026-12-30 on **emulators and simulators only** (user decision), no real device. The spike code is throwaway and is not in this branch.
+
+| Test above | Result |
+|---|---|
+| 1, Android widget font (spike S2) | **Failed.** The bundled font showed on the Pixel launcher on API 29 but not on API 37, where the system font was drawn. So the Android widget uses the system font, the fallback already allowed (item 3, GEN-8). No font is bundled for it. API 30 to 36 and Samsung: not tested. Cause: not established |
+| 2, iOS widget font (spike S5) | **Passed** on iOS 26.0 and 27.3 simulators, large widget, before and after a simulator shutdown and boot. Listing the fonts in the widget's own `UIAppFonts` works; registering in code also works. A wrong font name fails silently. Not shown: the system rebuilding the widget by itself after a restart without the app being opened |
+| 4, video (spike S1) | **Passed** on the API 30 and API 37 emulators and the iOS 26.0 and 27.3 simulators: no missing-character box in the frames looked at, and baht in Warm is drawn by Plus Jakarta Sans. **No video on the API 29 emulator** (still frames drew correctly), so Android 10 video is unverified. See ADR-005 |
+
+Tests 3, 5 and 6 were not part of the spikes.
 
 ## Alternatives
 | Option | Why not proposed |

@@ -1,6 +1,6 @@
 # ADR-007: Reminders, widgets, foldable layout and animations
 
-Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md).
+Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md). Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
 
 ## Reminders (REM-1 to REM-9)
 One pure rule, `PlanRemindersUseCase`, gives the dates from the goals, settings and clock. Shared fixtures cover 28 to 31 days, leap years, a goal added or deleted mid-month, time zone changes and each switch.
@@ -22,11 +22,12 @@ The app writes a small **snapshot** after each change: for this month and next, 
 | | Android | iOS |
 |---|---|---|
 | Toolkit | `RemoteViews` layouts, no library | WidgetKit |
-| Font | Bundled font if spike S2 passes on every test launcher, otherwise the system font (GEN-8) | App font, bundled with the extension |
+| Font | System font: spike S2 failed (GEN-8) | App font, bundled with the extension |
 | Month change | Alarm at midnight on the 1st, which may be late like the reminders, plus a daily refresh as a safety net | Timeline entry dated the 1st |
 | Shared data | App's private storage | App Group container, outside device backup |
 
-- Spike S2 is likely to end in the system font: several developer reports say bundled fonts do not work in RemoteViews (R13).
+- **Spike S2 (TASK-018, emulators only) failed**, so the Android widget uses the system font: the bundled font showed on API 29 but not on API 37 (Pixel launcher), before and after a restart. A test on an old version alone would look like a pass. API 30 to 36 and Samsung: not tested.
+- **Spike S5 (TASK-018, simulators only) passed** for the iOS widget font on 26.0 and 27.3. See ADR-001.
 - iOS tinted and clear home screens recolour widgets. In those modes the photo is shown without colour and text stays readable (R14).
 - RemoteViews is chosen over Glance 1.2.0 because the widget is one picture and two texts, Glance cannot use app fonts (ADR-001), and it avoids a library.
 
@@ -40,6 +41,15 @@ The app writes a small **snapshot** after each change: for this month and next, 
 ## Animations (S15, S16)
 - **Lottie:** `lottie-compose` 6.7.1 on Android and `lottie-ios` 4.6.1, from its prebuilt package `lottie-spm`. Both Apache 2.0. Files are bundled; nothing is fetched.
 - Size: 0.57 MB of library files on Android before shrinking. On iOS the framework is 2.2 MB, about 0.8 MB compressed (measured).
-- Dark mode recolours the named groups (`c-slot` and so on). Spike S3 tests this and playback; separate dark files are the fallback.
+- Dark mode recolours the named groups (`c-slot` and so on). Spike S3 tested this and playback; separate dark files are not needed (below).
 - Alternative: draw the four animations in Compose and SwiftUI. No library, but each would be hand-made twice and drift from the approved files.
 - Lottie is used only for these four files.
+
+**Spike S3 results (TASK-018).** Run 2026-12-30 on **emulators and simulators only** (user decision), no real device. The spike code is throwaway and is not in this branch. **Passed** on Android API 29 and 37 and iOS 26.0 and 27.3 with the planned Lottie versions and the files in `shared/animations/` unchanged: all four play, the three one-shot ones hold their last frame, and the dark token colours show.
+
+- Android: `rememberLottieDynamicProperty` with key path `"**", "c-slot", "**"`, for `COLOR` and again for `STROKE_COLOR`, for each of the six groups. iOS: `ColorValueProvider` with `**.c-slot.**.Color`.
+- A hand-written Xcode project needed `LD_RUNPATH_SEARCH_PATHS` to load Lottie.
+- The Android runs used Compose BOM 2026.09.00 and compile SDK 37, not the planned pair (ADR-002).
+- Not verified: following the system dark setting on Android 10 (the API 29 image locks night mode, so the mode was forced in the app), the reduce-motion setting, smoothness, screen readers, added app size.
+
+**Proposed (TASK-018), awaiting user approval**: a finished one-shot animation must not play again when the Android activity is recreated, for example on a dark mode change. The spike avoided recreation with `configChanges="uiMode"`; that it would otherwise replay is inferred, not tried. B14, or whichever task builds S15 and S16, decides how.

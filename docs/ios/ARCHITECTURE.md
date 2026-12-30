@@ -1,6 +1,6 @@
 # Architecture: iOS
 
-Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-architecture/decisions/). Requirements: [PRD](../01-product/PRD.md).
+Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-architecture/decisions/). Requirements: [PRD](../01-product/PRD.md). Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
 
 ## Minimum version
 iOS 26.0 (decided by the user, 2026-12-30; ADR-002). Built with Xcode 27. The only planned call that needs a newer version is the fold position (iOS 27.1).
@@ -59,6 +59,8 @@ The photo picker runs outside the app and needs no library permission.
 App `com.izzatismail.Visi` (exists), widget `com.izzatismail.Visi.widget`, App Group `group.com.izzatismail.visi`, container `iCloud.com.izzatismail.visi` (these three are not registered yet; they wait for the name check, plan U7). The team ID goes in the ignored `Local.xcconfig`, not in this public repo.
 
 ## Platform notes
+- **Widget fonts:** listed in the widget extension's own `UIAppFonts` (spike S5, simulators only).
+- **Saving and photos** (**Proposed (TASK-018), awaiting user approval**, ADR-003): temporary file, `F_FULLFSYNC`, rename; saves off the main thread; ImageIO quality about 0.6; remove the empty APP13 block ImageIO writes.
 - **Language:** string catalogs with English and Malay; English is the fallback (GEN-2). Month names are our own strings.
 - **Text size:** bundled fonts use `relativeTo:` so they follow the system setting.
 - **iPhone Duo:** size classes and window width decide the layout; the fold comes from `reservedRegions`, behind a check for iOS 27.1 in one helper. On older versions the helper answers "no fold". Standard toolbars, because the system may move them to the side.

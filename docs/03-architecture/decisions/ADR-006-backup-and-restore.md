@@ -1,6 +1,6 @@
 # ADR-006: Backup, export file, restore and deletion
 
-Status: **Approved (2026-12-30)**, TASK-017. **Security-sensitive.** Sources: [research log](../RESEARCH-LOG.md). Format and limits: [DATA-FORMAT.md](../DATA-FORMAT.md).
+Status: **Approved (2026-12-30)**, TASK-017. **Security-sensitive.** Sources: [research log](../RESEARCH-LOG.md). Format and limits: [DATA-FORMAT.md](../DATA-FORMAT.md). Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
 
 ## Decision
 
@@ -15,6 +15,19 @@ Keep `allowBackup="true"` and set the rules. Setting it to `false` is not enough
 The sample files today have an empty cloud section. By Google's description of the defaults, that leaves cloud backup **on for everything** (Inferred; not run). This is fixed in the first build task, before any data exists. Transfer is limited to 2 GB by Android (R4), roughly 18 full years.
 
 Transfer from Android to iPhone (Android 16 QPR2 and later) is not used. The export file does that job.
+
+**Spike S5 results (TASK-018).** Run 2026-12-30 on API 29, 30 and 37 emulators with sample data and no account signed in. **No real phone and no phone-to-phone transfer.** The cloud was a local test transport, not Google's.
+
+| | API 29 | API 30 | API 37 |
+|---|---|---|---|
+| These rules: cloud backup copies nothing | Yes (simulated) | Yes (simulated) | Yes (simulated) |
+| These rules: transfer sends only `library/` and `state/` | Yes (stored archive listed) | Yes (restored) | Yes (restored by a receiver without rules) |
+| A receiver with the same rules gets the files | Not shown (restore failed, also in the control) | Yes | Not shown (restored nothing) |
+
+- **The starter's sample rules send every tested file to the simulated cloud** on all three. B01 must replace them before any real data exists.
+- On these results no custom backup agent is needed.
+- On API 37, a restore on the same device applies the receiver's **cloud** rules, which exclude everything. Android source read for the spike says the transfer rules apply on a phone set up by transfer. That is **read, not run**.
+- **A real transfer between two phones (Android 12 or later) is unverified** and must be checked before release. Also not tried: API 31 to 36, Samsung or other makers' transfer tools, the 2 GB limit.
 
 ### 2. Cloud backup
 | | Android | iOS |

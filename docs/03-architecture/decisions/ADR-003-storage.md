@@ -1,6 +1,6 @@
 # ADR-003: Local storage
 
-Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md). Exact format and limits: [DATA-FORMAT.md](../DATA-FORMAT.md).
+Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md). Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**. Exact format and limits: [DATA-FORMAT.md](../DATA-FORMAT.md).
 
 ## Context
 - The data is small and personal: at most 12 goals, 108 photos and some notes a year.
@@ -28,6 +28,37 @@ Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH
 - The camera's temporary file is deleted after import, also when the import fails or is cancelled, and any left over is deleted at the next start.
 - A 512-pixel thumbnail is made for grids. It is not backed up; it can be rebuilt.
 - Estimated size: 0.5 to 1 MB a photo, 55 to 110 MB for a full year (Inferred; measured in the spikes).
+
+## Spike S4 results (TASK-018)
+Run 2026-12-30 on **emulators and simulators only** (user decision), no real device. The spike code is throwaway and is not in this branch. Release builds. The hosts are a Mac with an M4 and its SSD, so the times **say nothing reliable about flash speed or flushing on a phone**.
+
+**Worst case (decided by the user, 2026-12-30):** "20 full years" means one full 500-character note a day for 20 years. **The single document is kept.** The format itself does not limit the number of notes.
+
+Time to encode and write after changing one note, limit 100 ms, in ms. The figures are for that worst case with every character 4 bytes (16.1 MB). The save-time checks of rule 7 are **not** included.
+
+| Case | Result |
+|---|---|
+| Android (API 29, 30, 37 with 4 cores), serializer writing straight to DataStore's stream | **Fails:** warm median 122 to 147 |
+| Android, same, with a 64 KiB buffer | **Passes with no margin:** warm median 73 to 78, worst single save 100. A slower phone would likely exceed the limit (inferred) |
+| iOS 26.0 and 27.3 simulators, `F_FULLFSYNC` + rename | **Passes:** warm median 31 to 45, worst 63 (cold, iOS 26.0) |
+| A file at the 32 MB format limit (more than the worst case above) | Android **fails**: median about 150 buffered, and out of memory when saving on the API 29 emulator. iOS passes on median, cold save up to 115 |
+
+- **Memory:** the API 29 emulator gives the app a 48 MB heap. Encoding the 7.3 MB and 16.1 MB documents into one `String` ran out of memory; streaming into the file worked. A real Android 10 phone was not checked.
+- **Save-time checks** (a rough stand-in, not the real validator, not optimised): at the worst case 27 ms on Android and 170 ms on iOS. On iOS that is more than the save itself.
+- **Photo size at 108 photos:** Android quality 85 gives 64 MB (0.60 MB mean), inside the estimate. iOS ImageIO 0.85 gives 113 MB, just above it; 0.6 gives 60 MB and 0.55 gives 54 MB. Measured on 39 sample photos with few or no night shots.
+- **iOS metadata:** ImageIO writes an APP13 block holding an empty IPTC record, which DATA-FORMAT.md does not allow, so a strict check could refuse an iPhone's export. (It also writes a small Exif block without GPS, which is allowed.) Android writes no metadata blocks.
+
+### Changes to this ADR: **Proposed (TASK-018), awaiting user approval**
+The text above under "Decision" is unchanged until the user approves these.
+
+1. **Android serializer:** stream into the file through `output.buffered(64 * 1024)`; flush it, do not close it. Never build the document as one `String`.
+2. **Both apps:** save off the main thread.
+3. **iOS write (decision 2):** write a temporary file, flush it with `F_FULLFSYNC`, then rename it over the old one. It cost 4 to 16 ms (median) more than `Data.write(options: .atomic)`, and whether `.atomic` flushes is not known.
+4. **iOS photo quality (Photos):** use ImageIO quality about 0.6, not 0.85. Android stays at 85.
+5. **iOS metadata (Photos):** remove the empty APP13 block after encoding, and test that the stored file has no IPTC block at all. The format rule is **not** loosened.
+6. **Save-time checks:** measure the real validator on both platforms in B03, and decide there what to do if a save with its checks is too slow.
+
+**Limits left open:** Android has no margin at the worst case and fails near the 32 MB limit. Re-measure on real phones, including a low-end Android 10 phone.
 
 ## Alternatives
 

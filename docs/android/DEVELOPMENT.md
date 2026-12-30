@@ -1,11 +1,11 @@
 # Development: Android
 
-Status: **Approved (2026-12-30)**, TASK-017. Commands become usable in build task B01, which must confirm each one. All run from `android/`.
+Status: **Approved (2026-12-30)**, TASK-017. Commands become usable in build task B01, which must confirm each one. All run from `android/`. Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
 
 ## Setup
-- JDK 21, Android SDK platform 37.0 and build-tools 36.0.0 (present on the development machine, Verified 2026-12-29).
+- JDK 21, Android SDK platform **37.1** (compile SDK, decided by the user 2026-12-30, ADR-002) and build-tools 36.0.0. Platform 37.1 was installed on 2026-12-30. CI: whether the runner has 37.1 is not checked (B01).
 - Set `JAVA_HOME` and `ANDROID_HOME`. Never commit `local.properties`.
-- Emulators. Only API 37 is installed today. The user installs the rest in Android Studio's Device Manager (free; the user does this), when the plan needs them:
+- Emulators. Installed by 2026-12-30: API 29, 30 and 37 phones and two foldable shapes (4:3 and 1:1). Others are installed by the user in Android Studio's Device Manager (free):
 
 | Emulator | Why | Needed from |
 |---|---|---|
@@ -33,10 +33,14 @@ The checksum is Gradle's official one for 9.6.0 (Verified). **The jar in the rep
 | Check | Script (made in) |
 |---|---|
 | Permissions and reachable (exported) components in the merged manifest match the approved list | `scripts/check-manifest.sh` (B01) |
-| Backup rules: cloud excludes all, transfer includes the library | unit test on the XML (B01); transfer test script (B03) |
+| Backup rules: cloud excludes all, transfer includes the library | unit test on the XML (B01); transfer test script (B03; see the limit below) |
 | Same text keys and wording as iOS, both languages complete | `../scripts/check-strings.py` (B01) |
 | Shared fonts, themes, artwork and animations are the approved files | `../scripts/check-shared.py`, by SHA-256 (B02) |
 | No log calls outside the debug source set; no networking outside `data/backup` | `scripts/check-sources.sh` (B01) |
+
+**Transfer script limit** (spike S5): on API 37, one emulator cannot restore into a build with the same rules; nothing comes back. **Proposed (TASK-018), awaiting user approval**: on API 31 and later the script checks what is sent, by restoring into a build of the same app ID without rules. A real two-phone transfer is a separate check before release.
+
+**Emulator limits seen in the spikes:** the API 29 image (google_apis arm64) could not encode video and locks night mode, so neither is verified on Android 10.
 
 CI runs all of these except the emulator tests, which run locally.
 

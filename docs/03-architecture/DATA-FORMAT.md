@@ -1,6 +1,6 @@
 # Data format, version 1
 
-Status: **Approved (2026-12-30)**, TASK-017. Used by local storage (ADR-003), the export file and the cloud backup (ADR-006). Both apps must read and write exactly this.
+Status: **Approved (2026-12-30)**, TASK-017. Used by local storage (ADR-003), the export file and the cloud backup (ADR-006). Both apps must read and write exactly this. Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
 
 ## library.json
 UTF-8 JSON. Sample data:
@@ -75,6 +75,8 @@ The document rules in this table also run before every normal save (ADR-003, rul
 Notes or a result in a month that has not started are accepted, because a wrong phone clock must not make a user's own backup unusable. The app still hides editing them until the month starts (MON-6).
 
 Unknown fields are refused so that a changed format always raises `version`. **Neither platform's JSON library rejects everything needed by itself** (from memory: Swift ignores unknown keys, and both keep one of two repeated keys). So both apps first run a small strict check for unknown keys, repeated keys and nesting deeper than 16, against the same bad-file fixtures. Limits are far above real use: a full year is about 110 MB at most (estimate).
+
+**Found by spike S4 (TASK-018).** iOS ImageIO writes an APP13 block holding an empty IPTC record, which the last rule above does not allow. **Proposed (TASK-018), awaiting user approval**: the rule stays as it is and the iOS app removes the block (ADR-003). The 32 MB limit for `library.json` is also unchanged; on Android a file that large was too slow to save, and could not be saved on the API 29 emulator (ADR-003).
 
 ## Cloud layout
 | | Google Drive (hidden app folder) | iCloud (private database, zone `VisiBackup`) |

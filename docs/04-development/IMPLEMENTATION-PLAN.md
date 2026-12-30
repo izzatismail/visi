@@ -1,6 +1,6 @@
 # Implementation plan, version 1
 
-Status: **Approved (2026-12-30)**, TASK-017. Claims marked unverified, and the spikes in section 5, are still to be checked.
+Status: **Approved (2026-12-30)**, TASK-017. Claims marked unverified, are still to be checked. Spikes S1 to S5 were run on 2026-12-30 (section 5); S6 and S7 are not run. Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
 Built on: [PRD](../01-product/PRD.md), [design](../02-design/DESIGN.md), [ADRs 001 to 007](../03-architecture/decisions/), [data format](../03-architecture/DATA-FORMAT.md). Commands: [Android](../android/DEVELOPMENT.md), [iOS](../ios/DEVELOPMENT.md).
 
 ## 1. How the work runs
@@ -25,6 +25,9 @@ Built on: [PRD](../01-product/PRD.md), [design](../02-design/DESIGN.md), [ADRs 0
 | U9 | A stored photo is damaged or missing | Export stops and names the month and photo. Backup continues if the cloud already holds that photo; otherwise no new backup is made until the photo is removed | PRD BAK-32 and BAK-33; new wording in DT1 |
 | U10 | Support email that Google shows to Android users who turn on backup | A separate Visi address on the user's own domain, forwarded to the user, with its own Google Account | Set-up steps in B16. The address is not written in this repo, because nothing in the app or build needs it |
 | U11 | A photo chosen for a video is damaged or missing | The preview or export stops and names the month and photo. The user can leave it out of the video, or remove it from the month, and try again | PRD D56 and REC-25; new wording in DT1 |
+| U12 | B00 test devices (TASK-018) | Emulators and simulators only | Spike results do not cover real devices |
+| U13 | Compose BOM and compile SDK (TASK-018) | Keep BOM 2026.12.00 and compile with SDK 37.1 | ADR-002, B01 |
+| U14 | Worst case for spike S4 (TASK-018) | One full 500-character note a day for 20 years; keep the single document | ADR-003 |
 
 **Before the code for U3, U8, U9 and U11:** the matching designs, approved through DT1. The PRD already covers them (amendment 3, Approved 2026-12-30).
 
@@ -85,7 +88,7 @@ All are new to the project and were approved by the user with this plan (2026-12
 | ZIPFoundation | 0.9.21 | MIT | about 0.2 MB of source | Export file |
 
 ### On the user's machine (installed by the user)
-All are system-wide installs, free of charge, and none has been done yet.
+All are system-wide installs, free of charge. By 2026-12-30 the items below, and Android SDK platform 37.1, were installed.
 - **iOS 26.0 simulator**, before B00: about 8 GB to download (R34). Commands are in [iOS development](../ios/DEVELOPMENT.md).
 - **Android emulator images:** API 29 or 30, one Google Play image of API 31 or later, and a foldable.
 
@@ -163,6 +166,29 @@ Throwaway code on a branch that is never merged. The result of each is written i
 | S7 | iCloud (after U4): save, clash refusal, zone deletion, no-account state, copy deleted in iPhone settings, a second iCloud account | Each gives a clear result the app can show | iCloud Documents: new ADR |
 
 S6 and S7 run just before B16. A Samsung phone and an older real iPhone would make S1 and S2 more certain; without them the result is marked "emulator only".
+
+### Spike results (TASK-018, 2026-12-30)
+Emulators and simulators only. Details are in the ADRs.
+
+| ID | Result | Left open | ADR |
+|---|---|---|---|
+| S1 | Passed on API 30 and 37 and iOS 26.0 and 27.3. **Failed on the API 29 emulator** (no usable video) | Android 10 video unverified, check at B13 | 005 |
+| S2 | **Failed.** The Android widget uses the system font (GEN-8) | API 30 to 36, Samsung | 001, 007 |
+| S3 | Passed. No separate dark files | Following the system dark setting on Android 10; reduce motion | 007 |
+| S4 | **Conditional.** Single document kept (U14). Android passes only with a buffered serializer, with no margin, and fails at the 32 MB limit. iOS passes on median. Save-time checks not included | Real phones; the real validator; changes proposed in ADR-003 | 003 |
+| S5 | iOS widget font passed. Android rules passed for what is sent | **Real two-phone transfer unverified**, check before release; API 31 to 36 | 001, 006 |
+
+The starter's Android backup rules send every tested file to a simulated cloud. B01 (step 4) must replace them before any real data exists.
+
+### Additions to build tasks: **Proposed (TASK-018), awaiting user approval**
+| Task | Addition |
+|---|---|
+| B01 | Compile with SDK 37.1 (decided, U13). Check that the CI runner has SDK 37.1. Run the app on an emulator with BOM 2026.12.00 |
+| B03 | Streaming, buffered serializer on Android; `F_FULLFSYNC` + rename on iOS; saves off the main thread; measure the save-time checks on both (ADR-003). On API 31 and later the transfer script does not expect a restore into the same rules on one device: it checks what is sent, by restoring into a build of the same app ID without rules, and the XML unit test stays. Seen on API 37 only |
+| B04 | iOS: JPEG quality about 0.6; remove the APP13 block; test that no IPTC block is left |
+| B13 | Check video export on Android 10, on a real phone or a different image. The exporter itself is built in B14, so check again there |
+| B14, or the task that builds S15 and S16 | Finished animations do not replay when the Android activity is recreated |
+| B19 | Transfer between two real Android 12 or later phones; save time on real phones, including a low-end Android 10 phone |
 
 ## 6. Build tasks
 
