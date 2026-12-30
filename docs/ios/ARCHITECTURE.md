@@ -1,6 +1,6 @@
 # Architecture: iOS
 
-Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-architecture/decisions/). Requirements: [PRD](../01-product/PRD.md). Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
+Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-architecture/decisions/). Requirements: [PRD](../01-product/PRD.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
 
 ## Minimum version
 iOS 26.0 (decided by the user, 2026-12-30; ADR-002). Built with Xcode 27. The only planned call that needs a newer version is the fold position (iOS 27.1).
@@ -60,7 +60,7 @@ App `com.izzatismail.Visi` (exists), widget `com.izzatismail.Visi.widget`, App G
 
 ## Platform notes
 - **Widget fonts:** listed in the widget extension's own `UIAppFonts` (spike S5, simulators only).
-- **Saving and photos** (**Proposed (TASK-018), awaiting user approval**, ADR-003): one app-owned serial writer, off the main thread, with background time to finish; temporary file, `F_FULLFSYNC`, rename, folder sync, photos before the document, with `F_FULLFSYNC` for photos and folders too (untried); ImageIO quality 0.6; strip metadata, including the APP13 block ImageIO writes, before the SHA-256 (ADR-003, P2 to P5).
+- **Saving and photos** (**Approved (2026-12-30), TASK-018**, ADR-003): one app-owned serial writer, off the main thread, with background time to finish; temporary file, `F_FULLFSYNC`, rename, folder sync, photos before the document, with `F_FULLFSYNC` for photos and folders too (untried); ImageIO quality 0.6; strip metadata, including the APP13 block ImageIO writes, before the SHA-256 (ADR-003, P2 to P5).
 - **Language:** string catalogs with English and Malay; English is the fallback (GEN-2). Month names are our own strings.
 - **Text size:** bundled fonts use `relativeTo:` so they follow the system setting.
 - **iPhone Duo:** size classes and window width decide the layout; the fold comes from `reservedRegions`, behind a check for iOS 27.1 in one helper. On older versions the helper answers "no fold". Standard toolbars, because the system may move them to the side.

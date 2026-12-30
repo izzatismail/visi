@@ -1,6 +1,6 @@
 # ADR-006: Backup, export file, restore and deletion
 
-Status: **Approved (2026-12-30)**, TASK-017. **Security-sensitive.** Sources: [research log](../RESEARCH-LOG.md). Format and limits: [DATA-FORMAT.md](../DATA-FORMAT.md). Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
+Status: **Approved (2026-12-30)**, TASK-017. **Security-sensitive.** Sources: [research log](../RESEARCH-LOG.md). Format and limits: [DATA-FORMAT.md](../DATA-FORMAT.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
 
 ## Decision
 
@@ -28,7 +28,7 @@ Transfer from Android to iPhone (Android 16 QPR2 and later) is not used. The exp
 - On these results no custom backup agent is needed.
 - On API 37, a restore on the same device applies the receiver's **cloud** rules, which exclude everything. Android source read for the spike says the transfer rules apply on a phone set up by transfer. That is **read, not run**.
 - **A real transfer between two phones (Android 12 or later) is unverified** and must be checked before release. Also not tried: API 31 to 36, Samsung or other makers' transfer tools, the 2 GB limit.
-- **Proposed (TASK-018), awaiting user approval** (P11): before release, also check with a test Google account that Google's cloud backup receives nothing. A failed two-phone transfer blocks release and reopens the custom backup agent.
+- **Approved (2026-12-30), TASK-018** (P11): before release, also check with a test Google account that Google's cloud backup receives nothing. A failed two-phone transfer blocks release and reopens the custom backup agent.
 
 ### 2. Cloud backup
 | | Android | iOS |

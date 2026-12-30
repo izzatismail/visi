@@ -1,6 +1,6 @@
 # ADR-007: Reminders, widgets, foldable layout and animations
 
-Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md). Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
+Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
 
 ## Reminders (REM-1 to REM-9)
 One pure rule, `PlanRemindersUseCase`, gives the dates from the goals, settings and clock. Shared fixtures cover 28 to 31 days, leap years, a goal added or deleted mid-month, time zone changes and each switch.
@@ -52,4 +52,4 @@ The app writes a small **snapshot** after each change: for this month and next, 
 - The Android runs used Compose BOM 2026.09.00 and compile SDK 37, not the planned pair (ADR-002).
 - Not verified: following the system dark setting on Android 10 (the API 29 image locks night mode, so the mode was forced in the app), the reduce-motion setting, smoothness, screen readers, added app size.
 
-**Proposed (TASK-018), awaiting user approval** (P7): a finished one-shot animation must not play again when the Android activity is recreated, for example on a dark mode change. The spike avoided recreation with `configChanges="uiMode"`; that it would otherwise replay is inferred, not tried. B14, or whichever task builds S15 and S16, decides how.
+**Approved (2026-12-30), TASK-018** (P7): a finished one-shot animation must not play again when the Android activity is recreated, for example on a dark mode change. The spike avoided recreation with `configChanges="uiMode"`; that it would otherwise replay is inferred, not tried. B14, or whichever task builds S15 and S16, decides how.

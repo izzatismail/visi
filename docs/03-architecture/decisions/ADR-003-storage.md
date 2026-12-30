@@ -1,6 +1,6 @@
 # ADR-003: Local storage
 
-Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md). Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**. Exact format and limits: [DATA-FORMAT.md](../DATA-FORMAT.md).
+Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**. Exact format and limits: [DATA-FORMAT.md](../DATA-FORMAT.md).
 
 ## Context
 - The data is small and personal: at most 12 goals, 108 photos and some notes a year.
@@ -52,8 +52,8 @@ Time to encode and write after changing one note, limit 100 ms, in ms. The figur
 - **Photo size at 108 photos:** Android quality 85 gives 64 MB (0.60 MB mean), inside the estimate. iOS ImageIO 0.85 gives 113 MB, just above it; 0.6 gives 60 MB and 0.55 gives 54 MB. Measured on 39 sample photos with few or no night shots.
 - **iOS metadata:** ImageIO writes an APP13 block holding an empty IPTC record, which DATA-FORMAT.md does not allow, so a strict check could refuse an iPhone's export. (It also writes a small Exif block without GPS, which is allowed.) Android writes no metadata blocks.
 
-### Changes to this ADR: **Proposed (TASK-018), awaiting user approval**
-The text above under "Decision" is unchanged until the user approves these. P7 to P11 are in the [implementation plan](../../04-development/IMPLEMENTATION-PLAN.md), section 5.
+### Changes to this ADR: **Approved (2026-12-30), TASK-018**
+The text above under "Decision" is not rewritten; where it differs from these, these apply. P7 to P11 are in the [implementation plan](../../04-development/IMPLEMENTATION-PLAN.md), section 5.
 
 - **P1. Serializer and size.** Android streams into the file through `output.buffered(64 * 1024)`; it flushes and does not close it. The document is never built as one `String`. The bytes pass through a counting stream that aborts the write **before the commit** once the 32 MB limit is passed; iOS checks the size of the encoded data before writing. The strict check for unknown and repeated keys (DATA-FORMAT.md) reads the file as a stream too.
 - **P2. One writer (both apps).** One serial writer, owned by the app and not by a screen, does every save off the main thread. Each edit is applied to the latest state **inside** the writer, not to a copy a screen holds (Android: inside DataStore's `updateData`, called from a scope that lasts as long as the app; iOS: inside one actor, with no suspension between reading the state and replacing the file). An edit counts as saved only after the commit, and every failure reaches the screen's "save failed" state. iOS asks the system for background time to finish a save when the app is left.
@@ -65,7 +65,7 @@ The text above under "Decision" is unchanged until the user approves these. P7 t
   5. If only the folder sync **after** the document rename fails, the new document is already in place: the edit counts as saved, and a power cut could bring back the old version. In debug builds only, a fixed code is logged, with no path or user content.
   6. Clean-up deletes a photo only after the document that stopped naming it has been committed **and** its folder sync has succeeded. If that sync failed or is not available, nothing is deleted until a later one succeeds.
 
-  **Not tried in any spike:** syncing a folder, on either platform. Proposed calls: on Android, `Os.open` and `Os.fsync` on the folder, `library/` after `updateData` returns and `photos/` after the renames (from memory, unverified); on iOS, `F_FULLFSYNC` for each photo file and, on a file descriptor of the folder, for each folder (untried: the spikes used it on the document file only). On both platforms B03 can only show that the call succeeds on each test version and time it, **not** that the data survives a power cut. If folder sync is unsound on either platform, this goes back to the user, and so does the clean-up rule (step 6): the last save may then be lost in a power cut with the old document intact, and a photo added just before could also be missing.
+  **Not tried in any spike:** syncing a folder, on either platform. Calls: on Android, `Os.open` and `Os.fsync` on the folder, `library/` after `updateData` returns and `photos/` after the renames (from memory, unverified); on iOS, `F_FULLFSYNC` for each photo file and, on a file descriptor of the folder, for each folder (untried: the spikes used it on the document file only). On both platforms B03 can only show that the call succeeds on each test version and time it, **not** that the data survives a power cut. If folder sync is unsound on either platform, this goes back to the user, and so does the clean-up rule (step 6): the last save may then be lost in a power cut with the old document intact, and a photo added just before could also be missing.
 
   `F_FULLFSYNC` + rename cost 4 to 16 ms (median) more than `Data.write(options: .atomic)`, and whether `.atomic` flushes is not known.
 - **P4. iOS photo quality.** ImageIO quality exactly **0.6**, not 0.85. Android stays at 85. 0.6 was measured on iOS 27.3 only; B04 compares the two visually, including night photos.

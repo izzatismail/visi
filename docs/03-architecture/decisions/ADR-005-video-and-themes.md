@@ -1,6 +1,6 @@
 # ADR-005: Recap video and themes
 
-Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md). Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
+Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
 
 ## Decision
 
@@ -68,7 +68,7 @@ The times say little about phones: the iOS Simulator encodes on the Mac and the 
 
 **Offline:** on Android, Wi-Fi and mobile data were off. **On iOS, offline was not tested with the network off:** the simulators keep the Mac's network; the spike code makes no network calls.
 
-**Proposed (TASK-018), awaiting user approval** (P9): if B13 cannot show a working Android 10 export, the minimum version or the feature goes back to the user.
+**Approved (2026-12-30), TASK-018** (P9): if B13 cannot show a working Android 10 export, the minimum version or the feature goes back to the user.
 
 Findings for the build:
 - **Portrait output:** Media3 writes 1920 x 1080 with a rotation flag unless `setPortraitEncodingEnabled(true)` is set. With it the file is 1080 x 1920, as "Output" above requires.

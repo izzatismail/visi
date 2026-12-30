@@ -1,6 +1,6 @@
 # Implementation plan, version 1
 
-Status: **Approved (2026-12-30)**, TASK-017. Claims marked unverified are still to be checked. Spikes S1 to S5 were run on 2026-12-30 (section 5); S6 and S7 are not run. Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
+Status: **Approved (2026-12-30)**, TASK-017. Claims marked unverified are still to be checked. Spikes S1 to S5 were run on 2026-12-30 (section 5); S6 and S7 are not run. Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
 Built on: [PRD](../01-product/PRD.md), [design](../02-design/DESIGN.md), [ADRs 001 to 007](../03-architecture/decisions/), [data format](../03-architecture/DATA-FORMAT.md). Commands: [Android](../android/DEVELOPMENT.md), [iOS](../ios/DEVELOPMENT.md).
 
 ## 1. How the work runs
@@ -175,12 +175,12 @@ Emulators and simulators only. Details are in the ADRs.
 | S1 | Passed on API 30 and 37 and iOS 26.0 and 27.3. **Failed on the API 29 emulator** (no usable video) | Android 10 video unverified, check at B13 | 005 |
 | S2 | **Failed.** The Android widget uses the system font (GEN-8) | API 30 to 36, Samsung | 001, 007 |
 | S3 | Passed. No separate dark files | Following the system dark setting on Android 10; reduce motion | 007 |
-| S4 | **Conditional.** Single document kept (U14). **Encode and write only, on both platforms:** Android passes only with a buffered serializer, with no margin, and fails at the 32 MB limit; iOS passes on median. With the stand-in save-time checks, about 100 to 106 ms on Android and 191 to 215 ms on iOS | Real phones; the real validator; changes proposed in ADR-003 | 003 |
+| S4 | **Conditional.** Single document kept (U14). **Encode and write only, on both platforms:** Android passes only with a buffered serializer, with no margin, and fails at the 32 MB limit; iOS passes on median. With the stand-in save-time checks, about 100 to 106 ms on Android and 191 to 215 ms on iOS | Real phones; the real validator; changes in ADR-003 | 003 |
 | S5 | iOS widget font passed (the system rebuilding the widget by itself after a restart, without the app being opened, was not shown: ADR-001). Android rules passed for what is sent | **Real two-phone transfer unverified**, check before release; API 31 to 36 | 001, 006 |
 
 The starter's Android backup rules send every tested file to a simulated cloud. B01 (step 4) must replace them before any real data exists.
 
-### Additions to build tasks: **Proposed (TASK-018), awaiting user approval**
+### Additions to build tasks: **Approved (2026-12-30), TASK-018**
 P1 to P6 are written out in ADR-003.
 
 | Item | Task | Addition |

@@ -1,6 +1,6 @@
 # Development: iOS
 
-Status: **Approved (2026-12-30)**, TASK-017. Commands become usable in build task B01, which must confirm each one. All run from `ios/`. Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
+Status: **Approved (2026-12-30)**, TASK-017. Commands become usable in build task B01, which must confirm each one. All run from `ios/`. Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
 
 ## Setup
 - Minimum iOS version: 26.0. Xcode 27.2 or later, never Xcode 26: it cannot open the project. 27.3 with the iOS 27.3 simulator and the iPhone Duo and iPad device types is installed (Verified 2026-12-29).

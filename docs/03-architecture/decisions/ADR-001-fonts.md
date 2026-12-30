@@ -1,6 +1,6 @@
 # ADR-001: Fonts
 
-Status: **Approved v1** (2026-12-29, APR-050). · Task: TASK-016 · Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
+Status: **Approved v1** (2026-12-29, APR-050). · Task: TASK-016 · Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
 
 Labels: **Verified** = checked on 2026-12-29 at the source given (S1 to S7, below). **Unverified** = not confirmed; must be tested or checked. "Accepted by the user" means the choice was accepted during design; it is not approval of this ADR.
 

@@ -1,6 +1,6 @@
 # ADR-002: Stack, minimum versions and structure
 
-Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md) (R-numbers). Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
+Status: **Approved (2026-12-30)**, TASK-017. Sources: [research log](../RESEARCH-LOG.md) (R-numbers). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
 
 ## Context
 - Two separate native apps in one repo, built Android then iOS for each task (D1). The project standard fixes MVVM with clean architecture, Kotlin and Compose, Swift and SwiftUI.
