@@ -1,6 +1,6 @@
 # Implementation plan, version 1
 
-Status: **Approved (2026-12-30)**, TASK-017. Claims marked unverified, are still to be checked. Spikes S1 to S5 were run on 2026-12-30 (section 5); S6 and S7 are not run. Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
+Status: **Approved (2026-12-30)**, TASK-017. Claims marked unverified are still to be checked. Spikes S1 to S5 were run on 2026-12-30 (section 5); S6 and S7 are not run. Text added by TASK-018 is not covered by that approval; changes it proposes are marked **Proposed (TASK-018)**.
 Built on: [PRD](../01-product/PRD.md), [design](../02-design/DESIGN.md), [ADRs 001 to 007](../03-architecture/decisions/), [data format](../03-architecture/DATA-FORMAT.md). Commands: [Android](../android/DEVELOPMENT.md), [iOS](../ios/DEVELOPMENT.md).
 
 ## 1. How the work runs
@@ -175,20 +175,28 @@ Emulators and simulators only. Details are in the ADRs.
 | S1 | Passed on API 30 and 37 and iOS 26.0 and 27.3. **Failed on the API 29 emulator** (no usable video) | Android 10 video unverified, check at B13 | 005 |
 | S2 | **Failed.** The Android widget uses the system font (GEN-8) | API 30 to 36, Samsung | 001, 007 |
 | S3 | Passed. No separate dark files | Following the system dark setting on Android 10; reduce motion | 007 |
-| S4 | **Conditional.** Single document kept (U14). Android passes only with a buffered serializer, with no margin, and fails at the 32 MB limit. iOS passes on median. Save-time checks not included | Real phones; the real validator; changes proposed in ADR-003 | 003 |
-| S5 | iOS widget font passed. Android rules passed for what is sent | **Real two-phone transfer unverified**, check before release; API 31 to 36 | 001, 006 |
+| S4 | **Conditional.** Single document kept (U14). **Encode and write only, on both platforms:** Android passes only with a buffered serializer, with no margin, and fails at the 32 MB limit; iOS passes on median. With the stand-in save-time checks, about 100 to 106 ms on Android and 191 to 215 ms on iOS | Real phones; the real validator; changes proposed in ADR-003 | 003 |
+| S5 | iOS widget font passed (the system rebuilding the widget by itself after a restart, without the app being opened, was not shown: ADR-001). Android rules passed for what is sent | **Real two-phone transfer unverified**, check before release; API 31 to 36 | 001, 006 |
 
 The starter's Android backup rules send every tested file to a simulated cloud. B01 (step 4) must replace them before any real data exists.
 
 ### Additions to build tasks: **Proposed (TASK-018), awaiting user approval**
-| Task | Addition |
-|---|---|
-| B01 | Compile with SDK 37.1 (decided, U13). Check that the CI runner has SDK 37.1. Run the app on an emulator with BOM 2026.12.00 |
-| B03 | Streaming, buffered serializer on Android; `F_FULLFSYNC` + rename on iOS; saves off the main thread; measure the save-time checks on both (ADR-003). On API 31 and later the transfer script does not expect a restore into the same rules on one device: it checks what is sent, by restoring into a build of the same app ID without rules, and the XML unit test stays. Seen on API 37 only |
-| B04 | iOS: JPEG quality about 0.6; remove the APP13 block; test that no IPTC block is left |
-| B13 | Check video export on Android 10, on a real phone or a different image. The exporter itself is built in B14, so check again there |
-| B14, or the task that builds S15 and S16 | Finished animations do not replay when the Android activity is recreated |
-| B19 | Transfer between two real Android 12 or later phones; save time on real phones, including a low-end Android 10 phone |
+P1 to P6 are written out in ADR-003.
+
+| Item | Task | Addition |
+|---|---|---|
+| (U13, decided) | B01 | Compile with SDK 37.1 |
+| P1 | B03, B10 | Streaming, buffered, counted serializer and streaming strict check. Near the 32 MB limit, on both platforms: running out of memory is "save failed"; test a restore and then an edit; if a real Android 10 phone fails, the limit goes back to the user |
+| P2 | B03 | One serial writer owned by the app. Tests: leave the screen during a save, send the app to the background, make rapid edits during a save; none is lost and a failure shows "save failed" |
+| P3 | B03, B04, B10 | Write order for documents (B03), photos (B04) and restore (B10), on both platforms. Tests: a failure at each step, including a full disk, keeps the old document and leaves no temporary file after the next start. B03 checks that the folder sync works |
+| P4 | B04 | iOS JPEG quality 0.6; compare with 0.85 by eye, including night photos |
+| P5 | B04 | Strip metadata before SHA-256. Test with GPS in EXIF and XMP in the input: neither the stored file nor the thumbnail has any, and there is no IPTC block |
+| P6 | B03 | Validate + encode + write under 100 ms median at the U14 worst case on both platforms; if missed, stop and return to the user |
+| P7 | B14, or the task that builds S15 and S16 | A finished one-shot animation does not replay when the Android activity is recreated |
+| P8 | B01 | Check that the CI runner has SDK 37.1, run the app on an emulator with BOM 2026.12.00, and check the backup rules in the **release** merged manifest |
+| P9 | B13, and again in B14 (the exporter) | Show a working video export on Android 10, on a real phone or a different image. If that cannot be shown, the minimum version or the feature goes back to the user |
+| P10 | B03 | On API 31 and later the transfer script does not expect a restore into the same rules on one device: it checks what is sent, by restoring into a build of the same app ID without rules. The script refuses any target that is not an emulator and uses sample data only; the no-rules build is for tests only and can never be released. The XML unit test stays. The limit was seen on API 37 only |
+| P11 | B19 | Before release: a transfer between two real Android 12 or later phones, and a check with a test Google account that Google's cloud backup receives nothing. A failed transfer blocks release and reopens the custom backup agent. Also save time on real phones, including a low-end Android 10 phone |
 
 ## 6. Build tasks
 

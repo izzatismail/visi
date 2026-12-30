@@ -53,7 +53,7 @@ Not requested: camera, photos, storage, location, exact alarms. The photo picker
 ## Platform notes
 - **Compile SDK 37.1** (decided by the user, 2026-12-30), target 37: needed by Compose BOM 2026.12.00 (ADR-002). Build checked only.
 - **Widget font:** the system font (spike S2 failed, ADR-007).
-- **Saving** (**Proposed (TASK-018), awaiting user approval**): the serializer streams into the file through a 64 KiB buffer, and saves run off the main thread (ADR-003).
+- **Saving** (**Proposed (TASK-018), awaiting user approval**): one app-owned serial writer, off the main thread; the serializer streams through a 64 KiB buffer and stops at 32 MB; photos, then the document, are flushed, renamed and their folders synced (folder sync not tried) (ADR-003, P1 to P3).
 - **Backup runs use a plain `Application`** up to Android 15, so nothing may cast to `VisiApplication` there.
 - **Language:** `values/` is English and `values-ms/` is Malay; anything else falls back to English (GEN-2). Month names are our own strings, so both apps match.
 - **Dark mode** follows `isSystemInDarkTheme()`; widget colours use `values-night`.

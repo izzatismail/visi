@@ -66,6 +66,10 @@ The times say little about phones: the iOS Simulator encodes on the Mac and the 
 
 **Android 10 video is unverified** (it is the minimum version). On the API 29 emulator Media3 failed with an encoding error, a hand-written `MediaCodec` path with YUV buffers (not the OpenGL path under "Alternatives") gave blank green frames, and the system's own `screenrecord` also failed. A fault in the emulator is inferred, not proven. A pass on API 30 does not verify Android 10. Carried to B13.
 
+**Offline:** on Android, Wi-Fi and mobile data were off. **On iOS, offline was not tested with the network off:** the simulators keep the Mac's network; the spike code makes no network calls.
+
+**Proposed (TASK-018), awaiting user approval** (P9): if B13 cannot show a working Android 10 export, the minimum version or the feature goes back to the user.
+
 Findings for the build:
 - **Portrait output:** Media3 writes 1920 x 1080 with a rotation flag unless `setPortraitEncodingEnabled(true)` is set. With it the file is 1080 x 1920, as "Output" above requires.
 - **Fallback fonts** (answers "Fonts in video"): Android needs only `Typeface.CustomFallbackBuilder`, iOS only a cascade list of Plus Jakarta Sans and the system's default list. Splitting text into runs by hand was not needed.

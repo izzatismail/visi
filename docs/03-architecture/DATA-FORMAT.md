@@ -76,7 +76,7 @@ Notes or a result in a month that has not started are accepted, because a wrong 
 
 Unknown fields are refused so that a changed format always raises `version`. **Neither platform's JSON library rejects everything needed by itself** (from memory: Swift ignores unknown keys, and both keep one of two repeated keys). So both apps first run a small strict check for unknown keys, repeated keys and nesting deeper than 16, against the same bad-file fixtures. Limits are far above real use: a full year is about 110 MB at most (estimate).
 
-**Found by spike S4 (TASK-018).** iOS ImageIO writes an APP13 block holding an empty IPTC record, which the last rule above does not allow. **Proposed (TASK-018), awaiting user approval**: the rule stays as it is and the iOS app removes the block (ADR-003). The 32 MB limit for `library.json` is also unchanged; on Android a file that large was too slow to save, and could not be saved on the API 29 emulator (ADR-003).
+**Found by spike S4 (TASK-018).** iOS ImageIO writes an APP13 block holding an empty IPTC record, which the last rule above does not allow. **Proposed (TASK-018), awaiting user approval**: the rule stays as it is and the iOS app removes the block before the photo's SHA-256 is taken (ADR-003, P5). Also proposed (ADR-003, P1): the 32 MB limit is enforced while a save is written, before the commit, and the strict check for unknown and repeated keys reads the file as a stream. The 32 MB limit for `library.json` is also unchanged; on Android a file that large was too slow to save, and could not be saved on the API 29 emulator (ADR-003).
 
 ## Cloud layout
 | | Google Drive (hidden app folder) | iCloud (private database, zone `VisiBackup`) |

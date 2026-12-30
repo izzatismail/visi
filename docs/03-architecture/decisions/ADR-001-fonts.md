@@ -81,7 +81,7 @@ Verified by reading the character tables of the exact files listed above.
 - **Text the user types in a theme font:** the goal and the message to yourself. Any character the theme font lacks uses the fallbacks here.
 - **Baht in Warm:** use Plus Jakarta Sans for that character, then the system font.
 - **Everything else** (emoji, Chinese, Tamil, Jawi): the system font, on screen and in video. It will look different on Android and iOS.
-- That fallback works in the video renderer on both platforms is **Unverified**. A missing-character box must never appear in a video.
+- That fallback works in the video renderer on both platforms was **Unverified** when written; for what spike S1 has since checked, and on which versions, see "Spike results (TASK-018)" below. A missing-character box must never appear in a video.
 
 ## App size
 - Font files total 826,456 bytes, about 0.8 MB per app before compression. The theme fonts are about 0.3 MB of that.

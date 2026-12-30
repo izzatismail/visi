@@ -52,4 +52,4 @@ The app writes a small **snapshot** after each change: for this month and next, 
 - The Android runs used Compose BOM 2026.09.00 and compile SDK 37, not the planned pair (ADR-002).
 - Not verified: following the system dark setting on Android 10 (the API 29 image locks night mode, so the mode was forced in the app), the reduce-motion setting, smoothness, screen readers, added app size.
 
-**Proposed (TASK-018), awaiting user approval**: a finished one-shot animation must not play again when the Android activity is recreated, for example on a dark mode change. The spike avoided recreation with `configChanges="uiMode"`; that it would otherwise replay is inferred, not tried. B14, or whichever task builds S15 and S16, decides how.
+**Proposed (TASK-018), awaiting user approval** (P7): a finished one-shot animation must not play again when the Android activity is recreated, for example on a dark mode change. The spike avoided recreation with `configChanges="uiMode"`; that it would otherwise replay is inferred, not tried. B14, or whichever task builds S15 and S16, decides how.

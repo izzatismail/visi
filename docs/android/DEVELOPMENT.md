@@ -38,7 +38,7 @@ The checksum is Gradle's official one for 9.6.0 (Verified). **The jar in the rep
 | Shared fonts, themes, artwork and animations are the approved files | `../scripts/check-shared.py`, by SHA-256 (B02) |
 | No log calls outside the debug source set; no networking outside `data/backup` | `scripts/check-sources.sh` (B01) |
 
-**Transfer script limit** (spike S5): on API 37, one emulator cannot restore into a build with the same rules; nothing comes back. **Proposed (TASK-018), awaiting user approval**: on API 31 and later the script checks what is sent, by restoring into a build of the same app ID without rules. A real two-phone transfer is a separate check before release.
+**Transfer script limit** (spike S5): on API 37, one emulator cannot restore into a build with the same rules; nothing comes back. **Proposed (TASK-018), awaiting user approval**: on API 31 and later the script checks what is sent, by restoring into a build of the same app ID without rules (P10). The script refuses anything but an emulator and uses sample data only; the no-rules build is for tests only and can never be released. The rules are also checked in the release merged manifest. A real two-phone transfer is a separate check before release.
 
 **Emulator limits seen in the spikes:** the API 29 image (google_apis arm64) could not encode video and locks night mode, so neither is verified on Android 10.
 
