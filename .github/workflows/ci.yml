@@ -85,12 +85,101 @@ jobs:
         working-directory: android
         run: scripts/check-manifest.sh
 
-  # The iOS job goes here. Then add it to the gate's `needs` and set IOS_RESULT to its result.
-  # Until it exists, the gate fails any pull request that needs it.
+  ios:
+    name: iOS
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
+    # The standard runner, free for public repositories. Never xcode-27-xlarge, which is billed.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Repository script tests and on-screen text
+        run: |
+          python3 -m unittest discover -s scripts
+          python3 scripts/check-strings.py
+      - name: Source rules
+        working-directory: ios
+        run: scripts/check-sources.sh
+      - name: Format
+        working-directory: ios
+        run: scripts/check-format.sh
+      - name: Domain tests
+        working-directory: ios
+        run: swift test --package-path VisiKit
+      # The minimum is iOS 26.0, so the compiler refuses a newer API without a version check.
+      - name: Debug build and test compile
+        working-directory: ios
+        run: >
+          xcodebuild -project Visi/Visi.xcodeproj -scheme Visi -derivedDataPath build
+          -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' build-for-testing
+      - name: Unit tests and one start-up test
+        working-directory: ios
+        run: >
+          xcodebuild -project Visi/Visi.xcodeproj -scheme Visi -derivedDataPath build
+          -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2'
+          -only-testing:VisiTests -only-testing:VisiUITests/StartUpTests/testOpensOnTheCurrentMonth
+          test-without-building
+      - name: Release build for the simulator
+        working-directory: ios
+        run: >
+          xcodebuild -project Visi/Visi.xcodeproj -scheme Visi -configuration Release -derivedDataPath build
+          -destination 'generic/platform=iOS Simulator' build
+      - name: Permissions, entitlements and ways into the built app
+        working-directory: ios
+        run: scripts/check-entitlements.sh
+
+  # A trial (plan, B01): the runner has no iOS 26 simulator, so this downloads one. It is deliberately not in
+  # the gate's `needs`: a failure shows on the pull request but does not block it. Keep it only if it fits the
+  # disk and ends within 30 minutes; otherwise the iOS 26.0 tests run on the development machine before each
+  # iOS pull request is closed, and the result is written in the pull request.
+  ios-minimum:
+    name: iOS 26.0 (trial)
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Keeps iOS 27.2, which the build needs. Changes only this throwaway runner.
+      - name: Free disk space
+        run: |
+          df -h /
+          xcrun simctl runtime list -j |
+            python3 -c 'import json, sys
+          for runtime in json.load(sys.stdin).values():
+              ios = runtime.get("platformIdentifier") == "com.apple.platform.iphonesimulator"
+              if runtime.get("deletable") and not (ios and runtime.get("version", "").startswith("27.2")):
+                  print(runtime["identifier"])' |
+            while read -r runtime; do
+              xcrun simctl runtime delete "$runtime" || echo "::warning::Could not delete a simulator runtime."
+            done
+          sleep 30
+          df -h /
+      - name: Download the iOS 26.0 simulator
+        run: |
+          xcodebuild -downloadPlatform iOS -buildVersion 26.0 -architectureVariant arm64
+          xcrun simctl create "Visi iOS 26" "iPhone 17" iOS26.0
+          df -h /
+      - name: Unit tests and one start-up test on iOS 26.0
+        working-directory: ios
+        run: >
+          xcodebuild -project Visi/Visi.xcodeproj -scheme Visi -derivedDataPath build
+          -destination 'platform=iOS Simulator,name=Visi iOS 26,OS=26.0'
+          -only-testing:VisiTests -only-testing:VisiUITests/StartUpTests/testOpensOnTheCurrentMonth
+          test
 
   gate:
     name: CI gate
-    needs: [changes, android]
+    needs: [changes, android, ios]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -104,5 +193,5 @@ jobs:
           ANDROID_NEEDED: ${{ needs.changes.outputs.android }}
           ANDROID_RESULT: ${{ needs.android.result }}
           IOS_NEEDED: ${{ needs.changes.outputs.ios }}
-          IOS_RESULT: not-built
+          IOS_RESULT: ${{ needs.ios.result }}
         run: scripts/ci-gate.sh
