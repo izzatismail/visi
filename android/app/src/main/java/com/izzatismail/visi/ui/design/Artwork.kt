@@ -58,15 +58,18 @@ data class Artwork(
     }
 }
 
-/**
- * Category art. Only the motifs drawn in the design file are here; the file has none yet for
- * career, money, family, learning, personal and other.
- */
+/** Category art: one motif for each of the eight categories and a neutral one (PHO-10, GEN-7). */
 enum class Motif(
     val key: String,
 ) {
     Health("health"),
+    Career("career"),
+    Money("money"),
+    Family("family"),
+    Learning("learning"),
     Travel("travel"),
+    Personal("personal"),
+    Other("other"),
     Neutral("neutral"),
 }
 

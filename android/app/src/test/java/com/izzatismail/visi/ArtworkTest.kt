@@ -22,6 +22,20 @@ class ArtworkTest {
     }
 
     @Test
+    fun thereIsAMotifForEveryCategoryAndANeutralOne() {
+        val categories = "health career money family learning travel personal other".split(" ")
+        assertEquals((categories + "neutral").toSet(), artwork.motifs.keys)
+    }
+
+    @Test
+    fun everyMotifStaysInsideItsSquare() {
+        artwork.motifs.forEach { (name, art) ->
+            val numbers = art.paths.flatMap { it.split(" ") }.mapNotNull { it.toFloatOrNull() }
+            assertTrue(name, numbers.all { it >= 0 && it <= art.size })
+        }
+    }
+
+    @Test
     fun pathsUseOnlyAbsoluteMoveLineCurveAndClose() {
         val command = """(M -?\d+(\.\d+)? -?\d+(\.\d+)?|L -?\d+(\.\d+)? -?\d+(\.\d+)?|C( -?\d+(\.\d+)?){6}|Z)"""
         val form = Regex("$command( $command)*")

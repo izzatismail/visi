@@ -78,6 +78,8 @@ An empty slot is a greyed version of a landscape picture, never a flat block (PH
 | Category art (neutral with no category or goal) | `color.onSlot` line art | `video.color.textMuted` line art |
 | "+" | 32 to 48 badge: `color.surface`, `color.onSlot` outline, `color.text` plus | never (REC-11, REC-24) |
 
+Category art is one motif for each of the eight categories and a neutral one (PHO-10): 2 wide lines with round ends (travel has flat ends) and mitred corners. The design file has them as `art / *` components on the `Components` page, shown on the boards `category artwork` and `category artwork in placeholder` (the last six approved 2026-12-31). Both apps draw them from `shared/artwork/artwork.json`.
+
 It is told apart from a photo by being grey only, with line art and, in the app, the "+" badge. The widget has no "+". The art and badge sit where the goal card does not cover them. The badge is a mark, not the only target: the whole slot is tappable and is labelled "Empty slot, add photo".
 
 ## Text styles

@@ -289,6 +289,13 @@ private fun ArtworkPage() {
         }
         VisiIconName.entries.forEach { VisiIcon(it, VisiTheme.colors.text) }
     }
+    // Larger, to check the shapes and corners.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(VisiSpace.m),
+        verticalArrangement = Arrangement.spacedBy(VisiSpace.m),
+    ) {
+        Motif.entries.forEach { CategoryArt(it, 96.dp) }
+    }
     Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(tile)) {
         PlaceholderLandscape(SunPlacement.Single, Modifier.fillMaxSize())
         CategoryArt(Motif.Neutral, 88.dp, Modifier.align(Alignment.TopCenter).padding(top = 22.dp))

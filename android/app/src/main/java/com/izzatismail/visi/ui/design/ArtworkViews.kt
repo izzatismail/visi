@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
@@ -61,7 +62,8 @@ private fun StrokedArtwork(
     Canvas(modifier.size(size)) {
         // The line keeps its width at every size; only the shape scales.
         val scale = this.size.width / art.size
-        val stroke = Stroke(width = strokeWidth.toPx(), cap = cap)
+        // Mitred corners with a limit of 4, as the design file's exports have them.
+        val stroke = Stroke(width = strokeWidth.toPx(), miter = 4f, cap = cap, join = StrokeJoin.Miter)
         art.paths.forEach { drawPath(scaledPath(it, scale, scale), color, style = stroke) }
     }
 }
