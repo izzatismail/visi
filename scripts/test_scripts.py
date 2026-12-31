@@ -179,7 +179,7 @@ class CiGateTest(unittest.TestCase):
             "ANDROID_NEEDED": "true",
             "ANDROID_RESULT": "success",
             "IOS_NEEDED": "false",
-            "IOS_RESULT": "not-built",
+            "IOS_RESULT": "skipped",
             **values,
         }
         return subprocess.run(["bash", str(SCRIPTS / "ci-gate.sh")], env=environment, capture_output=True).returncode

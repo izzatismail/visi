@@ -11,7 +11,7 @@ fi
 check() {
   local platform="$1" needed="$2" result="$3"
   case "$needed:$result" in
-    true:success | false:success | false:skipped | false:not-built)
+    true:success | false:success | false:skipped)
       echo "$platform: needed=$needed result=$result"
       ;;
     *)
