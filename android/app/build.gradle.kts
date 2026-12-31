@@ -24,6 +24,14 @@ android {
         compose = true
     }
 
+    // The fonts and artwork both apps share are packaged as they are (ADR-001, plan B02).
+    sourceSets {
+        getByName("main") {
+            assets.directories += "../../shared/fonts"
+            assets.directories += "../../shared/artwork"
+        }
+    }
+
     buildTypes {
         release {
             optimization {
@@ -50,6 +58,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
+    implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
 
@@ -62,5 +71,9 @@ dependencies {
 tasks.withType<Test>().configureEach {
     inputs
         .files(fileTree("src") { include("**/res/xml*/*.xml", "**/res/values*/*.xml") })
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    // DesignTokensTest and ArtworkTest read these.
+    inputs
+        .files("../../docs/02-design/DESIGN-SYSTEM.md", "../../shared/artwork/artwork.json")
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }

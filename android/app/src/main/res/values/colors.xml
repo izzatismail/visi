@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- color.background and color.text from docs/02-design/DESIGN-SYSTEM.md. -->
+<!-- color.background from docs/02-design/DESIGN-SYSTEM.md. -->
 <resources>
     <color name="background">#FFFAFAF8</color>
-    <color name="text">#FF1B1B1F</color>
 </resources>
