@@ -6,7 +6,7 @@ Root rules: `../CLAUDE.md`. Design of the code: `../docs/ios/ARCHITECTURE.md`. S
 Run from `ios/`. If the active developer directory is the command-line tools, first
 `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
 
-1. `python3 ../scripts/check-strings.py` and `python3 -m unittest discover -s ../scripts`
+1. `python3 ../scripts/check-strings.py`, `python3 ../scripts/check-shared.py` and `python3 -m unittest discover -s ../scripts`
 2. `scripts/check-sources.sh`
 3. `scripts/check-format.sh` (fix with `xcrun swift-format format --in-place --recursive Visi/Visi Visi/VisiTests Visi/VisiUITests VisiKit/Sources VisiKit/Tests`)
 4. `swift test --package-path VisiKit`
