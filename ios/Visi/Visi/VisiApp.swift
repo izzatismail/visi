@@ -1,5 +1,4 @@
 import SwiftUI
-import VisiDesign
 
 @main
 struct VisiApp: App {
@@ -7,19 +6,15 @@ struct VisiApp: App {
 
     var body: some Scene {
         WindowGroup {
-            root.visiCoverRoot()
-        }
-    }
-
-    @ViewBuilder private var root: some View {
-        #if DEBUG
-            if let gallery = DesignGallery.fromLaunchArguments() {
-                gallery
-            } else {
+            #if DEBUG
+                if let gallery = DesignGallery.fromLaunchArguments() {
+                    gallery
+                } else {
+                    RootView(container: container)
+                }
+            #else
                 RootView(container: container)
-            }
-        #else
-            RootView(container: container)
-        #endif
+            #endif
+        }
     }
 }

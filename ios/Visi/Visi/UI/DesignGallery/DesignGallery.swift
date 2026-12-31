@@ -293,6 +293,7 @@
         @State private var open: Set<Cover> = []
         @State private var placing = Placing.together
         @State private var taps = 0
+        @State private var swapped = false
 
         private func shown(_ cover: Cover, _ placing: Placing) -> Binding<Bool> {
             Binding {
@@ -303,6 +304,14 @@
         }
 
         var body: some View {
+            if swapped {
+                SwappedPage()
+            } else {
+                buttons
+            }
+        }
+
+        private var buttons: some View {
             VStack(spacing: VisiSpace.m) {
                 VisiButton("Same view") { start(.together) }
                     .visiSheet("First", isPresented: shown(.first, .together)) { rows }
@@ -352,6 +361,7 @@
             VisiLinkRow("Open sheet later") { later(.second) }
             VisiLinkRow("Open dialog later") { later(.dialog) }
             AskRow()
+            VisiLinkRow("Change page") { swapped = true }
             DismissRow()
         }
 
@@ -365,6 +375,20 @@
 
         private var secondRows: some View {
             VisiLinkRow("Close") { open = [] }
+        }
+    }
+
+    /// A page that takes another's place and asks at once.
+    private struct SwappedPage: View {
+        @State private var asking = false
+
+        var body: some View {
+            Text("New page")
+                .visiDialog(
+                    isPresented: $asking, title: "On the new page", message: "A dialog.",
+                    confirm: VisiAction("Close") { asking = false }, dismiss: VisiAction("Back") { asking = false }
+                )
+                .onAppear { asking = true }
         }
     }
 

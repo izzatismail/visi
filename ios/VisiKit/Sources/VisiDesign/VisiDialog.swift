@@ -12,8 +12,11 @@ extension View {
             title: title, message: message, confirm: confirm, dismiss: dismiss, destructive: destructive,
             content: content)
         #if os(iOS)
-            // The dialog fades in by itself, and goes at once.
-            return modifier(VisiCover(isPresented: isPresented, closesItself: false) { _ in dialog })
+            // The system's own cover slides up; the dialog fades in instead.
+            return fullScreenCover(isPresented: isPresented) {
+                dialog.presentationBackground(.clear)
+            }
+            .transaction(value: isPresented.wrappedValue) { $0.disablesAnimations = true }
         #else
             return sheet(isPresented: isPresented) { dialog }
         #endif

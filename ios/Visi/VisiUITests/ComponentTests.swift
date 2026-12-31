@@ -355,6 +355,21 @@ final class ComponentTests: XCTestCase {
         XCTAssertTrue(app.buttons["Ask"].exists, "The sheet stays")
     }
 
+    /// A sheet's row puts another page in this one's place, and that page opens a dialog at once.
+    @MainActor
+    func testADialogOfANewPageOpensFromASheetRow() {
+        let app = open("handover")
+        XCTAssertTrue(app.buttons["Same view"].waitForExistence(timeout: 30))
+        app.buttons["Same view"].tap()
+        XCTAssertTrue(app.buttons["Change page"].waitForExistence(timeout: 10))
+        sleep(1)
+        app.buttons["Change page"].tap()
+        XCTAssertTrue(app.staticTexts["On the new page"].waitForExistence(timeout: 10))
+        app.buttons["Back"].tap()
+        XCTAssertTrue(app.staticTexts["On the new page"].waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["New page"].isHittable)
+    }
+
     @MainActor
     func testASheetClosedByDismissOpensAgain() {
         let app = open("handover")

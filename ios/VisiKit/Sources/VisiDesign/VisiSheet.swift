@@ -14,14 +14,48 @@ extension View {
     public func visiSheet<Content: View>(
         _ title: String, isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> Content
     ) -> some View {
+        modifier(VisiSheetPresenter(title: title, isPresented: isPresented, sheet: content))
+    }
+}
+
+/// Keeps a clear cover over the screen while the sheet is open or still sliding out.
+private struct VisiSheetPresenter<Sheet: View>: ViewModifier {
+    let title: String
+    @Binding var isPresented: Bool
+    let sheet: () -> Sheet
+    @State private var covering = false
+
+    func body(content: Content) -> some View {
         #if os(iOS)
-            return modifier(
-                VisiCover(isPresented: isPresented, closesItself: true) { closed in
-                    VisiSheetScreen(title: title, isPresented: isPresented, content: content, closed: closed)
-                })
+            content
+                .fullScreenCover(isPresented: system) {
+                    VisiSheetScreen(title: title, isPresented: $isPresented, content: sheet) { cover(false) }
+                        .presentationBackground(.clear)
+                }
+                .onChange(of: isPresented, initial: true) { _, open in
+                    if open { cover(true) }
+                }
         #else
-            return sheet(isPresented: isPresented, content: content)
+            content.sheet(isPresented: $isPresented) { sheet() }
         #endif
+    }
+
+    /// The system writes here only when it takes the cover down itself, as for `dismiss()` inside it.
+    private var system: Binding<Bool> {
+        Binding {
+            covering
+        } set: { shown in
+            guard !shown, covering else { return }
+            covering = false
+            isPresented = false
+        }
+    }
+
+    /// The cover itself appears and goes at once; the sheet inside it does the sliding.
+    private func cover(_ shown: Bool) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) { covering = shown }
     }
 }
 
