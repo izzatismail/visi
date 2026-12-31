@@ -7,10 +7,17 @@ cd "${1:-$(dirname "$0")/..}"
 logging='android\.util\.Log|(^|[^A-Za-z0-9_])Log\.(v|d|i|w|e|wtf|println)[[:space:]]*\(|(^|[^A-Za-z0-9_])(println|print)[[:space:]]*\(|printStackTrace|Timber\.|java\.util\.logging|System\.(out|err)'
 networking='java\.net\.|javax\.net\.|okhttp|android\.net\.(ConnectivityManager|Network|http)|android\.webkit|DownloadManager'
 
+# Every source set of every module, found on disk so a new module cannot be missed. Only the debug and test
+# source sets are left out; they are not in the release build.
 sources=()
-for directory in app/src/main app/src/release domain/src/main; do
-  [ -d "$directory" ] && sources+=("$directory")
-done
+while IFS= read -r -d '' src; do
+  for directory in "$src"/*/; do
+    case "$(basename "$directory")" in
+      debug | test* | androidTest*) ;;
+      *) [ -d "$directory" ] && sources+=("${directory%/}") ;;
+    esac
+  done
+done < <(find . \( -name build -o -name '.?*' \) -prune -o -type d -name src -prune -print0)
 [ "${#sources[@]}" -gt 0 ] || { echo "No source folders found." >&2; exit 1; }
 
 status=0

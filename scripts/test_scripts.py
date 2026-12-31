@@ -264,6 +264,31 @@ class AndroidManifestCheckTest(unittest.TestCase):
             self.assertEqual(1, self.check(application=setting), setting)
 
 
+class AndroidSourceCheckTest(unittest.TestCase):
+    def check(self, path, text='fun f() = println("x")\n'):
+        with tempfile.TemporaryDirectory() as folder:
+            for name, body in (("app/src/main/A.kt", "class A\n"), (path, text)):
+                source = Path(folder) / name
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_text(body, encoding="utf-8")
+            script = SCRIPTS.parent / "android/scripts/check-sources.sh"
+            return subprocess.run(["bash", str(script), folder], capture_output=True).returncode
+
+    def test_every_module_and_shipped_source_set_is_checked(self):
+        for path in (
+            "app/src/main/kotlin/B.kt",
+            "domain/src/release/kotlin/B.kt",
+            "data/src/main/kotlin/B.kt",
+            "feature/month/src/main/java/B.java",
+            "app/src/paid/kotlin/B.kt",
+        ):
+            self.assertEqual(1, self.check(path), path)
+
+    def test_debug_tests_and_build_output_are_not_checked(self):
+        for path in ("app/src/debug/B.kt", "app/src/test/B.kt", "app/src/androidTest/B.kt", "app/build/src/main/B.kt"):
+            self.assertEqual(0, self.check(path), path)
+
+
 class IosSourceCheckTest(unittest.TestCase):
     def check(self, path, text):
         with tempfile.TemporaryDirectory() as folder:
