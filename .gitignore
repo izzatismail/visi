@@ -66,3 +66,6 @@ docs/02-design/mockups/**/*.pdf
 *.db
 *.sqlite
 CLAUDE.local.md
+
+# Python
+__pycache__/

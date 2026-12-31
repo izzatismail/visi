@@ -1,0 +1,108 @@
+# Pull requests only, never pull_request_target. No secrets, read-only token, actions pinned by commit.
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Changed platforms
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      android: ${{ steps.platforms.outputs.android }}
+      ios: ${{ steps.platforms.outputs.ios }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find changed platforms
+        id: platforms
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          scripts/changed-platforms.sh "$BASE_SHA" "$HEAD_SHA" | tee -a "$GITHUB_OUTPUT"
+
+  android:
+    name: Android
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Before anything runs the wrapper. Gradle's official checksum for the 9.6.0 wrapper jar.
+      - name: Check the Gradle wrapper jar
+        working-directory: android
+        run: |
+          echo "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7  gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Check for Android SDK platform 37.1
+        run: |
+          if [ -d "$ANDROID_HOME/platforms/android-37.1" ]; then
+            echo "Platform 37.1 is on the runner."
+          else
+            echo "::warning::Platform 37.1 is not on the runner; installing it."
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" >/dev/null
+          fi
+      - name: Repository script tests and on-screen text
+        run: |
+          python3 -m unittest discover -s scripts
+          python3 scripts/check-strings.py
+      - name: Source rules
+        working-directory: android
+        run: scripts/check-sources.sh
+      - name: Format
+        working-directory: android
+        run: ./gradlew --no-daemon spotlessCheck
+      - name: Lint
+        working-directory: android
+        run: ./gradlew --no-daemon :app:lintDebug
+      - name: Unit tests
+        working-directory: android
+        run: ./gradlew --no-daemon :domain:test :app:testDebugUnitTest
+      - name: Debug build and UI-test compile
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleDebug :app:compileDebugAndroidTestKotlin
+      - name: Release build, unsigned
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleRelease
+      - name: Permissions, reachable components and backup settings
+        working-directory: android
+        run: scripts/check-manifest.sh
+
+  # The iOS job goes here. Then add it to the gate's `needs` and set IOS_RESULT to its result.
+  # Until it exists, the gate fails any pull request that needs it.
+
+  gate:
+    name: CI gate
+    needs: [changes, android]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Every needed job ran and passed
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          ANDROID_NEEDED: ${{ needs.changes.outputs.android }}
+          ANDROID_RESULT: ${{ needs.android.result }}
+          IOS_NEEDED: ${{ needs.changes.outputs.ios }}
+          IOS_RESULT: not-built
+        run: scripts/ci-gate.sh

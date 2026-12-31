@@ -1,0 +1,14 @@
+# Approved permissions and reachable (exported) components of the release build.
+# scripts/check-manifest.sh fails on anything added, removed or changed. A change here needs review.
+# Lines: uses-permission <name>
+#        permission <name> <protectionLevel>
+#        exported <tag> <class> <guarding permission, or ->
+
+# Added by AndroidX core for its own unexported receivers.
+uses-permission com.izzatismail.visi.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+permission com.izzatismail.visi.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION signature
+
+# The launcher entry.
+exported activity com.izzatismail.visi.MainActivity -
+# Added by AndroidX profileinstaller; only the system and adb hold DUMP.
+exported receiver androidx.profileinstaller.ProfileInstallReceiver android.permission.DUMP
