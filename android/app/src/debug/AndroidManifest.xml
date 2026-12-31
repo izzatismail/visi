@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Debug builds only: a page of the design components with sample data, to compare with the mockups.
-     Only the shell (adb) and the app itself can start it: DUMP is not a permission another app can hold. -->
+     Exported so that adb can start it. Another app needs the DUMP permission to start it; ordinary apps do not
+     get that by being installed, though it can be granted to one over adb. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>

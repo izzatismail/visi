@@ -2,8 +2,10 @@ package com.izzatismail.visi.ui.design
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +43,8 @@ fun VisiMessageBlock(
             Text(message, color = VisiTheme.colors.textMuted, style = VisiTheme.text.body, textAlign = TextAlign.Center)
         }
         if (action != null) {
-            VisiButton(action.label, action.onClick, Modifier.widthIn(min = 200.dp, max = 200.dp))
+            // 200 wide as drawn, wider for a longer label.
+            VisiButton(action.label, action.onClick, Modifier.widthIn(min = 200.dp).width(IntrinsicSize.Max))
         }
     }
 }

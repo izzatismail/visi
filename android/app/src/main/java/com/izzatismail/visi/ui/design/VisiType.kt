@@ -6,6 +6,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 
 /** One app text style as written in the design system: size and line height in sp, and the weight. */
@@ -45,6 +46,8 @@ fun visiTextStyles(family: FontFamily): VisiTextStyles {
             fontFamily = family,
             fontSize = token.size.sp,
             lineHeight = token.line.sp,
+            // Every line, also a single one, has the token's height with the text in its middle.
+            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
             fontWeight = FontWeight(token.weight),
         )
     return with(VisiTextTokens) {

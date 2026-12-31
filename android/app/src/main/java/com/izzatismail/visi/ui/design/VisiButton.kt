@@ -30,6 +30,9 @@ enum class VisiButtonStyle { Primary, Secondary, Text, Destructive }
 /** Buttons are 52 high on screens and 48 in dialogs, as drawn. */
 val VisiButtonHeight = 52.dp
 
+/** The Add button is drawn 200 wide. */
+private val AddButtonDrawnWidth = 200.dp
+
 /**
  * A button. [disabledReason] shows above a disabled button and is read with it. While [working] the button keeps
  * its colours, shows a spinner beside [text] (for example "Saving…") and does nothing when tapped.
@@ -116,8 +119,11 @@ fun VisiAddButton(
 ) {
     Button(
         onClick = onClick,
-        // 200 wide as drawn; the design system asks for at least 160.
-        modifier = modifier.widthIn(min = 200.dp).heightIn(min = VisiSize.addButtonHeight),
+        // Never narrower than the design system's minimum.
+        modifier =
+            modifier
+                .widthIn(min = AddButtonDrawnWidth.coerceAtLeast(VisiSize.addButtonMinWidth))
+                .heightIn(min = VisiSize.addButtonHeight),
         shape = VisiRadius.button,
         contentPadding = PaddingValues(horizontal = VisiSpace.l, vertical = VisiSpace.s),
     ) {

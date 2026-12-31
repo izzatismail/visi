@@ -1,6 +1,7 @@
 package com.izzatismail.visi.ui.design
 
 import android.content.Intent
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -11,10 +12,18 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -86,6 +95,24 @@ class ComponentsTest {
         rule.onNodeWithText("Delete this goal?").assertIsDisplayed()
         rule.onNodeWithText("Cancel").performScrollTo().performClick()
         rule.onNodeWithText("Delete this goal?").assertDoesNotExist()
+    }
+
+    @Test
+    fun aSingleLineFieldTurnsLineBreaksIntoSpacesAndEnterKeepsSelectedText() {
+        open(GalleryPage.Fields)
+        // The second field starts empty.
+        val field = rule.onAllNodes(hasSetTextAction())[1]
+        field.performTextInput("Run\n5 km")
+        field.assertTextContains("Run 5 km")
+        field.performTextInputSelection(TextRange(0, "Run 5 km".length))
+        field.performKeyInput { pressKey(Key.Enter) }
+        field.assertTextContains("Run 5 km")
+    }
+
+    @Test
+    fun aMessageButtonIsAtLeastItsDrawnWidth() {
+        open(GalleryPage.Blocks)
+        rule.onNodeWithText("Try again").assertWidthIsAtLeast(200.dp)
     }
 
     @Test

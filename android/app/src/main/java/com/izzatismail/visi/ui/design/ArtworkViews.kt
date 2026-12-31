@@ -1,15 +1,16 @@
 package com.izzatismail.visi.ui.design
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
@@ -41,13 +42,21 @@ fun PlaceholderLandscape(
     val colors = VisiTheme.colors
     val landscape = VisiTheme.artwork.landscape
     val sun = landscape.sun(placement)
-    Canvas(modifier.clipToBounds()) {
-        drawRect(colors.slot)
-        val radius = landscape.sunDiameter * size.minDimension / 2
-        drawCircle(colors.slotLight, radius, Offset(sun.x * size.width + radius, sun.y * size.height + radius))
-        drawPath(scaledPath(landscape.hill, size.width, size.height), colors.slotArt)
-        drawPath(scaledPath(landscape.path, size.width, size.height), colors.slotLight)
-    }
+    Spacer(
+        // The paths are parsed once for each size, not on each frame.
+        modifier.clipToBounds().drawWithCache {
+            val radius = landscape.sunDiameter * size.minDimension / 2
+            val centre = Offset(sun.x * size.width + radius, sun.y * size.height + radius)
+            val hill = scaledPath(landscape.hill, size.width, size.height)
+            val path = scaledPath(landscape.path, size.width, size.height)
+            onDrawBehind {
+                drawRect(colors.slot)
+                drawCircle(colors.slotLight, radius, centre)
+                drawPath(hill, colors.slotArt)
+                drawPath(path, colors.slotLight)
+            }
+        },
+    )
 }
 
 @Composable
@@ -59,13 +68,16 @@ private fun StrokedArtwork(
 ) {
     val strokeWidth = VisiTheme.artwork.strokeWidth.dp
     val cap = if (art.cap == "round") StrokeCap.Round else StrokeCap.Butt
-    Canvas(modifier.size(size)) {
-        // The line keeps its width at every size; only the shape scales.
-        val scale = this.size.width / art.size
-        // Mitred corners with a limit of 4, as the design file's exports have them.
-        val stroke = Stroke(width = strokeWidth.toPx(), miter = 4f, cap = cap, join = StrokeJoin.Miter)
-        art.paths.forEach { drawPath(scaledPath(it, scale, scale), color, style = stroke) }
-    }
+    Spacer(
+        modifier.size(size).drawWithCache {
+            // The line keeps its width at every size; only the shape scales.
+            val scale = this.size.width / art.size
+            // Mitred corners with a limit of 4, as the design file's exports have them.
+            val stroke = Stroke(width = strokeWidth.toPx(), miter = 4f, cap = cap, join = StrokeJoin.Miter)
+            val paths = art.paths.map { scaledPath(it, scale, scale) }
+            onDrawBehind { paths.forEach { drawPath(it, color, style = stroke) } }
+        },
+    )
 }
 
 @Composable

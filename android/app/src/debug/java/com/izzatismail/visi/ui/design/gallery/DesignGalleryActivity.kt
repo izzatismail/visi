@@ -268,7 +268,8 @@ private fun Blocks(words: Words) {
                 "Your photos and notes have not been changed.",
                 "Bulan anda tidak diubah.",
             ),
-        action = VisiAction(words("Try again", "Kongsi")) {},
+        // The Malay sample is long on purpose, to show the button growing.
+        action = VisiAction(words("Try again", "Teks ini terlalu lebar untuk dimuatkan")) {},
     )
     VisiMessageBlock(title = words("No notes yet", "Nota"), motif = Motif.Neutral)
 }
