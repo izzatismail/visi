@@ -1,8 +1,5 @@
 import SwiftUI
 
-/// The dimming behind a dialog, as drawn.
-private let scrimOpacity = 0.45
-
 extension View {
     /// A confirm dialog: a title, what happens, the confirming button and a way out, stacked. `destructive` draws
     /// the confirming button in the danger colour. `content` holds the choices of a choice dialog. A tap outside
@@ -38,7 +35,7 @@ private struct VisiDialog<Content: View>: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(scrimOpacity)
+            Color.black.opacity(visiScrimOpacity)
                 .ignoresSafeArea()
                 .onTapGesture(perform: dismiss.action)
                 .accessibilityHidden(true)

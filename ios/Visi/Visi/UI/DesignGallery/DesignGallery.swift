@@ -9,6 +9,8 @@
     struct DesignGallery: View {
         enum Page: String, CaseIterable {
             case buttons, chips, rows, banners, fields, blocks, artwork, sheet, dialog
+            /// For UI tests only: a sheet with a field, and a field that stops at a length.
+            case sheetfield, longsheet, limit
         }
 
         let page: Page
@@ -32,6 +34,7 @@
         @State private var goal: String?
         @State private var empty = ""
         @State private var note: String?
+        @State private var limited = "Run 5 km ok"
         @State private var sheetOpen = true
         @State private var dialogOpen = true
 
@@ -52,6 +55,9 @@
                     case .artwork: artwork
                     case .sheet: sheetPage
                     case .dialog: dialogPage
+                    case .sheetfield: sheetFieldPage
+                    case .longsheet: longSheetPage
+                    case .limit: limitPage
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -175,7 +181,8 @@
             VisiMessageBlock(
                 words("Couldn't load this month", "Teks ini terlalu lebar untuk dimuatkan"),
                 message: words("Your photos and notes have not been changed.", "Bulan anda tidak diubah."),
-                action: VisiAction(words("Try again", "Kongsi")) {})
+                // The Malay sample is long on purpose, to show the button growing.
+                action: VisiAction(words("Try again", "Teks ini terlalu lebar untuk dimuatkan")) {})
             VisiMessageBlock(words("No notes yet", "Nota"))
         }
 
@@ -231,6 +238,32 @@
                         enabled: false
                     ) {}
                 }
+        }
+
+        private var sheetFieldPage: some View {
+            VisiButton(words("Add", "Tambah")) { sheetOpen = true }
+                .visiSheet(words("Add", "Tambah"), isPresented: $sheetOpen) {
+                    VisiTextField(words("Note", "Nota"), text: $empty, multiline: true)
+                    VisiButton(words("Save", "Simpan ke telefon")) { sheetOpen = false }
+                }
+        }
+
+        private var longSheetPage: some View {
+            VisiButton(words("Add", "Tambah")) { sheetOpen = true }
+                .visiSheet(words("Add", "Tambah"), isPresented: $sheetOpen) {
+                    ForEach(1...20, id: \.self) { number in
+                        VisiLinkRow(words("Goal \(number)", "Matlamat \(number)")) { sheetOpen = false }
+                    }
+                }
+        }
+
+        @ViewBuilder private var limitPage: some View {
+            let cut = Binding {
+                limited
+            } set: {
+                limited = String($0.prefix(11))
+            }
+            VisiTextField(words("Goal", "Baris sorotan"), text: cut, count: limited.count, max: 11)
         }
 
         private var dialogPage: some View {

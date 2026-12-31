@@ -13,6 +13,9 @@ public struct VisiTextField: View {
     private let error: Bool
     private let multiline: Bool
     @FocusState private var focused: Bool
+    /// What the keyboard has in the field. The caller gets it once it is known not to be the Done key, and may
+    /// shorten it, as at a length limit.
+    @State private var typed: String
 
     public init(
         _ label: String, text: Binding<String>, placeholder: String? = nil, count: Int = 0, max: Int? = nil,
@@ -20,6 +23,7 @@ public struct VisiTextField: View {
     ) {
         self.label = label
         _text = text
+        _typed = State(initialValue: text.wrappedValue)
         self.placeholder = placeholder
         self.count = count
         self.max = max
@@ -31,6 +35,45 @@ public struct VisiTextField: View {
     private var below: String? {
         let parts = [max.map { "\(count) / \($0)" }, message].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: ". ")
+    }
+
+    /// Each line break or tab becomes a space (ADR-004 rule 1).
+    static func singleLine(_ text: String) -> String {
+        String(text.map { $0.isNewline || $0 == "\t" ? " " : $0 })
+    }
+
+    /// Whether `new` is `old` with one line break put in place of nothing or of selected text, which is what the
+    /// Done key does.
+    static func isReturn(old: String, new: String) -> Bool {
+        let before = Array(old)
+        let after = Array(new)
+        var start = 0
+        while start < min(before.count, after.count) && before[start] == after[start] { start += 1 }
+        var end = 0
+        while end < min(before.count, after.count) - start
+            && before[before.count - 1 - end] == after[after.count - 1 - end]
+        {
+            end += 1
+        }
+        let inserted = after[start..<after.count - end]
+        return inserted.count == 1 && inserted.first?.isNewline == true
+    }
+
+    /// Takes a change made in the field.
+    private func accept(old: String, new: String) {
+        guard !multiline, new.contains(where: { $0.isNewline || $0 == "\t" }) else {
+            if new != text { text = new }
+            // The caller may have kept only part of it.
+            if typed != text { typed = text }
+            return
+        }
+        if Self.isReturn(old: old, new: new) {
+            // The Done key: keep the words as they were, selected ones too, and close the keyboard.
+            typed = old
+            focused = false
+        } else {
+            typed = Self.singleLine(new)
+        }
     }
 
     public var body: some View {
@@ -53,7 +96,7 @@ public struct VisiTextField: View {
     private var field: some View {
         ZStack(alignment: .topLeading) {
             // Our own placeholder: the field's prompt is cut off at large text sizes instead of wrapping (GEN-4).
-            if text.isEmpty, let placeholder {
+            if typed.isEmpty, let placeholder {
                 Text(placeholder)
                     .visiText(.body)
                     .foregroundStyle(VisiColor.textMuted)
@@ -78,7 +121,7 @@ public struct VisiTextField: View {
     private var input: some View {
         // A single-line field still wraps what is shown; it only has no return key.
         // No title: a vertical field draws it as a placeholder. The accessibility label below names the field.
-        TextField(String(), text: $text, axis: .vertical)
+        TextField(String(), text: $typed, axis: .vertical)
             .labelsHidden()
             .textFieldStyle(.plain)
             .visiText(.body)
@@ -89,17 +132,11 @@ public struct VisiTextField: View {
             #endif
             .submitLabel(multiline ? .return : .done)
             .focused($focused)
-            .onChange(of: text) { old, new in
-                guard !multiline, new.contains(where: \.isNewline) else { return }
-                if new.count == old.count + 1 {
-                    // The Done key: keep the words as they were and close the keyboard.
-                    text = old
-                    focused = false
-                } else {
-                    text = new.split(whereSeparator: \.isNewline).joined(separator: " ")
-                }
+            .onChange(of: typed) { old, new in accept(old: old, new: new) }
+            .onChange(of: text) { _, new in
+                if new != typed { typed = new }
             }
             .accessibilityLabel(error && below != nil ? "\(label). \(below ?? "")" : label)
-            .accessibilityHint(text.isEmpty ? placeholder ?? "" : "")
+            .accessibilityHint(typed.isEmpty ? placeholder ?? "" : "")
     }
 }

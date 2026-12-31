@@ -113,8 +113,8 @@ public struct VisiAddButton: View {
             .foregroundStyle(VisiColor.onPrimary)
             .padding(.horizontal, VisiSpace.l)
             .padding(.vertical, VisiSpace.s)
-            // 200 wide as drawn; the design system asks for at least 160.
-            .frame(minWidth: 200, minHeight: VisiSize.addButtonHeight)
+            // 200 wide as drawn, and never narrower than the design system's minimum.
+            .frame(minWidth: max(200, VisiSize.addButtonMinWidth), minHeight: VisiSize.addButtonHeight)
             .background(VisiColor.primary, in: .capsule)
             .contentShape(.capsule)
         }

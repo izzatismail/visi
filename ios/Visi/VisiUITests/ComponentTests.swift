@@ -91,4 +91,148 @@ final class ComponentTests: XCTestCase {
         cancel.tap()
         XCTAssertTrue(title.waitForNonExistence(timeout: 10))
     }
+
+    // MARK: The Done key (ADR-004 rule 1)
+
+    @MainActor
+    private func field(_ label: String, in app: XCUIApplication) -> XCUIElement {
+        let view = app.textViews[label].firstMatch
+        return view.waitForExistence(timeout: 10) ? view : app.textFields[label].firstMatch
+    }
+
+    @MainActor
+    private func assertKeyboardClosed(_ app: XCUIApplication) {
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testDoneKeepsSelectedText() {
+        let app = open("fields")
+        let goal = field("Goal", in: app)
+        XCTAssertTrue(goal.waitForExistence(timeout: 30))
+        // On the first word, which a double tap selects.
+        goal.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0.5))
+            .withOffset(CGVector(dx: 30, dy: 0)).doubleTap()
+        XCTAssertTrue(app.menuItems["Cut"].waitForExistence(timeout: 10), "Nothing is selected")
+        goal.typeText("\n")
+        XCTAssertEqual(goal.value as? String, "Run 5 km without stopping")
+        assertKeyboardClosed(app)
+    }
+
+    @MainActor
+    func testDoneAtTheLimitWithTheCursorAtTheEnd() {
+        let app = open("limit")
+        let goal = field("Goal", in: app)
+        XCTAssertTrue(goal.waitForExistence(timeout: 30))
+        goal.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        goal.typeText("Z")
+        XCTAssertEqual(goal.value as? String, "Run 5 km ok", "The caller's limit holds")
+        goal.typeText("\n")
+        XCTAssertEqual(goal.value as? String, "Run 5 km ok")
+        assertKeyboardClosed(app)
+    }
+
+    @MainActor
+    func testDoneAtTheLimitWithTheCursorInTheMiddle() {
+        let app = open("limit")
+        let goal = field("Goal", in: app)
+        XCTAssertTrue(goal.waitForExistence(timeout: 30))
+        goal.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        for _ in 0..<3 { goal.typeKey(.leftArrow, modifierFlags: []) }
+        // Replacing the letter before the cursor shows where the cursor is.
+        goal.typeText(XCUIKeyboardKey.delete.rawValue + "X")
+        XCTAssertEqual(goal.value as? String, "Run 5 kX ok")
+        goal.typeText("\n")
+        XCTAssertEqual(goal.value as? String, "Run 5 kX ok")
+        assertKeyboardClosed(app)
+    }
+
+    // MARK: The message block and the sheet
+
+    /// A finger dragged from the element to further down the screen.
+    @MainActor
+    private func pullDown(from element: XCUIElement, by distance: CGFloat = 400) {
+        let start = element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        start.press(
+            forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)), withVelocity: .fast,
+            thenHoldForDuration: 0)
+    }
+
+    @MainActor
+    func testAMessageButtonIsAtLeastItsDrawnWidth() {
+        let app = open("blocks")
+        let button = app.buttons["Try again"]
+        XCTAssertTrue(button.waitForExistence(timeout: 30))
+        XCTAssertGreaterThanOrEqual(button.frame.width, 200)
+    }
+
+    @MainActor
+    func testASheetIsFlushWithTheSidesAndASwipeDownClosesIt() {
+        let app = open("sheet")
+        let photos = app.buttons["Photos"]
+        XCTAssertTrue(photos.waitForExistence(timeout: 30))
+        let title = app.staticTexts["Add"].firstMatch
+        XCTAssertEqual(title.frame.minX, 16, accuracy: 1, "The sheet's content starts 16 from the screen's edge")
+        // A short, slow pull from a row neither closes the sheet nor presses the row.
+        let row = photos.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        row.press(
+            forDuration: 0.05, thenDragTo: row.withOffset(CGVector(dx: 0, dy: 40)), withVelocity: .slow,
+            thenHoldForDuration: 0.2)
+        XCTAssertFalse(photos.waitForNonExistence(timeout: 2))
+        pullDown(from: title)
+        XCTAssertTrue(photos.waitForNonExistence(timeout: 10))
+        // And it opens again.
+        app.buttons["Add"].tap()
+        XCTAssertTrue(photos.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testATapOutsideClosesASheet() {
+        let app = open("sheet")
+        let photos = app.buttons["Photos"]
+        XCTAssertTrue(photos.waitForExistence(timeout: 30))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+        XCTAssertTrue(photos.waitForNonExistence(timeout: 10))
+    }
+
+    @MainActor
+    func testASheetStaysAboveTheKeyboard() {
+        let app = open("sheetfield")
+        let note = field("Note", in: app)
+        XCTAssertTrue(note.waitForExistence(timeout: 30))
+        note.tap()
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 10))
+        note.typeText("Ran twice")
+        XCTAssertEqual(note.value as? String, "Ran twice")
+        let save = app.buttons["Save"]
+        XCTAssertLessThanOrEqual(save.frame.maxY, keyboard.frame.minY)
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 10))
+    }
+
+    /// GEN-4: a sheet taller than the screen scrolls, and a pull down from its top still closes it.
+    @MainActor
+    func testATallSheetScrollsBeforeItCloses() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-AppleLanguages", "(en)", "-designGallery", "longsheet",
+            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+        ]
+        app.launch()
+        let title = app.staticTexts["Add"].firstMatch
+        let first = app.buttons["Goal 1"]
+        XCTAssertTrue(first.waitForExistence(timeout: 30))
+        let start = title.frame.minY
+        app.swipeUp()
+        XCTAssertLessThan(title.frame.minY, start, "The content scrolls")
+        // Pulls scroll back to the top first, and the sheet stays.
+        for _ in 0..<6 where title.frame.minY < start - 1 {
+            app.swipeDown(velocity: .slow)
+        }
+        XCTAssertTrue(first.exists)
+        XCTAssertEqual(title.frame.minY, start, accuracy: 1)
+        pullDown(from: title)
+        XCTAssertTrue(first.waitForNonExistence(timeout: 10))
+    }
 }
