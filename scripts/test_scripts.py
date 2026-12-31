@@ -167,8 +167,11 @@ class ChangedPlatformsTest(unittest.TestCase):
         for path in ("shared/a.json", "scripts/a.sh", ".github/workflows/ci.yml"):
             self.assertEqual(["android=true", "ios=true"], self.changed(path), path)
 
+    def test_the_design_system_needs_both_because_the_token_tests_read_it(self):
+        self.assertEqual(["android=true", "ios=true"], self.changed("docs/02-design/DESIGN-SYSTEM.md"))
+
     def test_documents_need_neither(self):
-        self.assertEqual(["android=false", "ios=false"], self.changed("docs/android/DEVELOPMENT.md", "README.md"))
+        self.assertEqual(["android=false", "ios=false"], self.changed("docs/android/DEVELOPMENT.md", "docs/02-design/DESIGN.md", "README.md"))
 
 
 class ChangedPlatformsGitTest(unittest.TestCase):

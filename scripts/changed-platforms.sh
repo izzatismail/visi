@@ -13,13 +13,14 @@ else
   tr '\n' '\0' >"$list"
 fi
 
-# shared/, scripts/ and .github/ can affect both apps.
+# shared/, scripts/ and .github/ can affect both apps, and so can the design system: the token tests of both
+# apps read it.
 for platform in android ios; do
   touched=false
   # The last name from stdin may have no separator after it.
   while IFS= read -r -d '' file || [ -n "$file" ]; do
     case "$file" in
-      "$platform"/* | shared/* | scripts/* | .github/*) touched=true ;;
+      "$platform"/* | shared/* | scripts/* | .github/* | docs/02-design/DESIGN-SYSTEM.md) touched=true ;;
     esac
   done <"$list"
   echo "$platform=$touched"
