@@ -235,4 +235,135 @@ final class ComponentTests: XCTestCase {
         pullDown(from: title)
         XCTAssertTrue(first.waitForNonExistence(timeout: 10))
     }
+
+    // MARK: One sheet or dialog after another
+
+    /// A row of the first sheet closes it and opens the next cover. The next one must appear and close, the page
+    /// must work afterwards, and the first sheet must open again.
+    @MainActor
+    private func handOver(from start: String, row: String, to title: String) {
+        let app = open("handover")
+        XCTAssertTrue(app.buttons[start].waitForExistence(timeout: 30))
+        for turn in 0..<2 {
+            app.buttons[start].tap()
+            XCTAssertTrue(app.buttons[row].waitForExistence(timeout: 10), "The first sheet opens")
+            // It may still be sliding in, and a tap aimed at a moving row can miss it.
+            sleep(1)
+            app.buttons[row].tap()
+            XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 10), "The next cover appears")
+            app.buttons["Close"].firstMatch.tap()
+            XCTAssertTrue(app.staticTexts[title].waitForNonExistence(timeout: 10))
+            app.buttons["Tapped \(turn)"].tap()
+            XCTAssertTrue(app.buttons["Tapped \(turn + 1)"].waitForExistence(timeout: 10), "The page is tappable")
+        }
+        app.buttons[start].tap()
+        XCTAssertTrue(app.buttons[row].waitForExistence(timeout: 10), "The first sheet reopens")
+    }
+
+    /// Each pair is tried with the two opening in the same tap and with the second a moment later.
+    @MainActor
+    func testASheetHandsOverToASheetOnTheSameView() {
+        handOver(from: "Same view", row: "Open sheet", to: "Second")
+    }
+
+    @MainActor
+    func testASheetHandsOverToASheetOnTheSameViewLater() {
+        handOver(from: "Same view", row: "Open sheet later", to: "Second")
+    }
+
+    @MainActor
+    func testASheetHandsOverToADialogOnTheSameView() {
+        handOver(from: "Same view", row: "Open dialog", to: "Third")
+    }
+
+    @MainActor
+    func testASheetHandsOverToADialogOnTheSameViewLater() {
+        handOver(from: "Same view", row: "Open dialog later", to: "Third")
+    }
+
+    @MainActor
+    func testASheetHandsOverToASheetOnTheSameViewInReverseOrder() {
+        handOver(from: "Reversed", row: "Open sheet", to: "Second")
+    }
+
+    @MainActor
+    func testASheetHandsOverToASheetOnTheSameViewInReverseOrderLater() {
+        handOver(from: "Reversed", row: "Open sheet later", to: "Second")
+    }
+
+    @MainActor
+    func testASheetHandsOverToADialogOnTheSameViewInReverseOrder() {
+        handOver(from: "Reversed", row: "Open dialog", to: "Third")
+    }
+
+    @MainActor
+    func testASheetHandsOverToADialogOnTheSameViewInReverseOrderLater() {
+        handOver(from: "Reversed", row: "Open dialog later", to: "Third")
+    }
+
+    @MainActor
+    func testASheetHandsOverToASheetOnAnotherView() {
+        handOver(from: "Separate views", row: "Open sheet", to: "Second")
+    }
+
+    @MainActor
+    func testASheetHandsOverToASheetOnAnotherViewLater() {
+        handOver(from: "Separate views", row: "Open sheet later", to: "Second")
+    }
+
+    @MainActor
+    func testASheetHandsOverToADialogOnAnotherView() {
+        handOver(from: "Separate views", row: "Open dialog", to: "Third")
+    }
+
+    @MainActor
+    func testASheetHandsOverToADialogOnAnotherViewLater() {
+        handOver(from: "Separate views", row: "Open dialog later", to: "Third")
+    }
+
+    @MainActor
+    func testASheetHandsOverToASheetOnAViewBehind() {
+        handOver(from: "Behind", row: "Open sheet", to: "Second")
+    }
+
+    @MainActor
+    func testASheetHandsOverToASheetOnAViewBehindLater() {
+        handOver(from: "Behind", row: "Open sheet later", to: "Second")
+    }
+
+    @MainActor
+    func testASheetHandsOverToADialogOnAViewBehind() {
+        handOver(from: "Behind", row: "Open dialog", to: "Third")
+    }
+
+    @MainActor
+    func testASheetHandsOverToADialogOnAViewBehindLater() {
+        handOver(from: "Behind", row: "Open dialog later", to: "Third")
+    }
+
+    @MainActor
+    func testADialogOpensOverASheet() {
+        let app = open("handover")
+        XCTAssertTrue(app.buttons["Same view"].waitForExistence(timeout: 30))
+        app.buttons["Same view"].tap()
+        XCTAssertTrue(app.buttons["Ask"].waitForExistence(timeout: 10))
+        sleep(1)
+        app.buttons["Ask"].tap()
+        XCTAssertTrue(app.staticTexts["Over the sheet"].waitForExistence(timeout: 10))
+        app.buttons["Back"].tap()
+        XCTAssertTrue(app.staticTexts["Over the sheet"].waitForNonExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Ask"].exists, "The sheet stays")
+    }
+
+    @MainActor
+    func testASheetClosedByDismissOpensAgain() {
+        let app = open("handover")
+        XCTAssertTrue(app.buttons["Same view"].waitForExistence(timeout: 30))
+        for _ in 0..<2 {
+            app.buttons["Same view"].tap()
+            XCTAssertTrue(app.buttons["Dismiss"].waitForExistence(timeout: 10))
+            app.buttons["Dismiss"].tap()
+            XCTAssertTrue(app.buttons["Dismiss"].waitForNonExistence(timeout: 10))
+        }
+    }
 }

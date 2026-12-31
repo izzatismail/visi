@@ -10,7 +10,7 @@
         enum Page: String, CaseIterable {
             case buttons, chips, rows, banners, fields, blocks, artwork, sheet, dialog
             /// For UI tests only: a sheet with a field, and a field that stops at a length.
-            case sheetfield, longsheet, limit
+            case sheetfield, longsheet, limit, handover
         }
 
         let page: Page
@@ -58,6 +58,7 @@
                     case .sheetfield: sheetFieldPage
                     case .longsheet: longSheetPage
                     case .limit: limitPage
+                    case .handover: HandoverPage()
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -279,6 +280,111 @@
                     confirm: VisiAction(words("Delete", "Padam semua")) { dialogOpen = false },
                     dismiss: VisiAction(words("Cancel", "Kongsi")) { dialogOpen = false },
                     destructive: true)
+        }
+    }
+
+    /// For UI tests only: a sheet whose rows close it and open another sheet or a dialog, in the same tap or a
+    /// moment later while the first is still sliding out. The three are on one view, in either order, each on its
+    /// own, or the second and third on views behind the first's.
+    private struct HandoverPage: View {
+        private enum Cover: Hashable { case first, second, dialog }
+        private enum Placing: Hashable { case together, reversed, apart, behind }
+
+        @State private var open: Set<Cover> = []
+        @State private var placing = Placing.together
+        @State private var taps = 0
+
+        private func shown(_ cover: Cover, _ placing: Placing) -> Binding<Bool> {
+            Binding {
+                open.contains(cover) && self.placing == placing
+            } set: {
+                if $0 { open.insert(cover) } else { open.remove(cover) }
+            }
+        }
+
+        var body: some View {
+            VStack(spacing: VisiSpace.m) {
+                VisiButton("Same view") { start(.together) }
+                    .visiSheet("First", isPresented: shown(.first, .together)) { rows }
+                    .visiSheet("Second", isPresented: shown(.second, .together)) { secondRows }
+                    .visiDialog(
+                        isPresented: shown(.dialog, .together), title: "Third", message: "A dialog.",
+                        confirm: close, dismiss: close)
+                VisiButton("Reversed") { start(.reversed) }
+                    .visiDialog(
+                        isPresented: shown(.dialog, .reversed), title: "Third", message: "A dialog.",
+                        confirm: close, dismiss: close
+                    )
+                    .visiSheet("Second", isPresented: shown(.second, .reversed)) { secondRows }
+                    .visiSheet("First", isPresented: shown(.first, .reversed)) { rows }
+                VisiButton("Behind") { start(.behind) }
+                    .visiSheet("First", isPresented: shown(.first, .behind)) { rows }
+                    .background {
+                        Color.clear.visiSheet("Second", isPresented: shown(.second, .behind)) { secondRows }
+                    }
+                    .background {
+                        Color.clear.visiDialog(
+                            isPresented: shown(.dialog, .behind), title: "Third", message: "A dialog.",
+                            confirm: close, dismiss: close)
+                    }
+                VisiButton("Separate views") { start(.apart) }
+                    .visiSheet("First", isPresented: shown(.first, .apart)) { rows }
+                Text("Second sheet's view")
+                    .visiSheet("Second", isPresented: shown(.second, .apart)) { secondRows }
+                Text("Dialog's view")
+                    .visiDialog(
+                        isPresented: shown(.dialog, .apart), title: "Third", message: "A dialog.",
+                        confirm: close, dismiss: close)
+                VisiButton("Tapped \(taps)") { taps += 1 }
+            }
+        }
+
+        private func start(_ placing: Placing) {
+            self.placing = placing
+            open = [.first]
+        }
+
+        private var close: VisiAction { VisiAction("Close") { open = [] } }
+
+        @ViewBuilder private var rows: some View {
+            VisiLinkRow("Open sheet") { open = [.second] }
+            VisiLinkRow("Open dialog") { open = [.dialog] }
+            VisiLinkRow("Open sheet later") { later(.second) }
+            VisiLinkRow("Open dialog later") { later(.dialog) }
+            AskRow()
+            DismissRow()
+        }
+
+        private func later(_ cover: Cover) {
+            open = []
+            Task {
+                try? await Task.sleep(for: .milliseconds(100))
+                open = [cover]
+            }
+        }
+
+        private var secondRows: some View {
+            VisiLinkRow("Close") { open = [] }
+        }
+    }
+
+    /// A dialog opened from inside a sheet, over it.
+    private struct AskRow: View {
+        @State private var asking = false
+
+        var body: some View {
+            VisiLinkRow("Ask") { asking = true }
+                .visiDialog(
+                    isPresented: $asking, title: "Over the sheet", message: "A dialog.",
+                    confirm: VisiAction("Close") { asking = false }, dismiss: VisiAction("Back") { asking = false })
+        }
+    }
+
+    private struct DismissRow: View {
+        @Environment(\.dismiss) private var dismiss
+
+        var body: some View {
+            VisiLinkRow("Dismiss") { dismiss() }
         }
     }
 #endif

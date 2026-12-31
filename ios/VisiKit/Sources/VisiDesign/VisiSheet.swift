@@ -14,37 +14,14 @@ extension View {
     public func visiSheet<Content: View>(
         _ title: String, isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        modifier(VisiSheetPresenter(title: title, isPresented: isPresented, sheet: content))
-    }
-}
-
-/// Keeps a clear cover over the screen while the sheet is open or still sliding out.
-private struct VisiSheetPresenter<Sheet: View>: ViewModifier {
-    let title: String
-    @Binding var isPresented: Bool
-    let sheet: () -> Sheet
-    @State private var covering = false
-
-    func body(content: Content) -> some View {
         #if os(iOS)
-            content
-                .fullScreenCover(isPresented: $covering) {
-                    VisiSheetScreen(title: title, isPresented: $isPresented, content: sheet) { cover(false) }
-                        .presentationBackground(.clear)
-                }
-                .onChange(of: isPresented, initial: true) { _, open in
-                    if open { cover(true) }
-                }
+            return modifier(
+                VisiCover(isPresented: isPresented, closesItself: true) { closed in
+                    VisiSheetScreen(title: title, isPresented: isPresented, content: content, closed: closed)
+                })
         #else
-            content.sheet(isPresented: $isPresented) { sheet() }
+            return sheet(isPresented: isPresented, content: content)
         #endif
-    }
-
-    /// The cover itself appears and goes at once; the sheet inside it does the sliding.
-    private func cover(_ shown: Bool) {
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) { covering = shown }
     }
 }
 
@@ -167,6 +144,13 @@ private struct VisiSheetPresenter<Sheet: View>: ViewModifier {
             /// The finger's position when the sheet started to move.
             var origin: CGFloat = 0
             var distance: CGFloat = 0
+
+            /// The first finger down starts a new touch: the scroll views of earlier ones are forgotten. This comes
+            /// before the new touch's scroll views are asked about.
+            func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+                if gestureRecognizer.numberOfTouches == 0 { scrollViews.removeAllObjects() }
+                return true
+            }
 
             func gestureRecognizer(
                 _ gestureRecognizer: UIGestureRecognizer,
