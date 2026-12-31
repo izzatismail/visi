@@ -290,14 +290,22 @@ class AndroidSourceCheckTest(unittest.TestCase):
 
 
 class IosSourceCheckTest(unittest.TestCase):
-    def check(self, path, text):
+    def check(self, path, text, repository=False, ignored=None):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / path
             source.parent.mkdir(parents=True, exist_ok=True)
             source.write_text(text, encoding="utf-8")
             (Path(folder) / "Visi/Visi").mkdir(parents=True, exist_ok=True)
+            # No user or system settings, so only the made-up repository decides what is tracked or ignored.
+            environment = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+            if repository:
+                if ignored:
+                    (Path(folder) / ".gitignore").write_text(f"{ignored}\n", encoding="utf-8")
+                subprocess.run(["git", "init", "--quiet"], cwd=folder, env=environment, check=True)
+                if repository == "added":
+                    subprocess.run(["git", "add", "--all", "--force"], cwd=folder, env=environment, check=True)
             script = SCRIPTS.parent / "ios/scripts/check-sources.sh"
-            return subprocess.run(["bash", str(script), folder], capture_output=True).returncode
+            return subprocess.run(["bash", str(script), folder], env=environment, capture_output=True).returncode
 
     def test_clean_source_passes(self):
         self.assertEqual(0, self.check("VisiKit/Sources/VisiDomain/A.swift", "import Foundation\n"))
@@ -311,6 +319,24 @@ class IosSourceCheckTest(unittest.TestCase):
         self.assertEqual(1, self.check("Visi/Visi/UI/A.swift", line))
         self.assertEqual(0, self.check("Visi/Visi/Data/Backup/A.swift", line))
 
+    def test_web_addresses_and_other_network_frameworks_fail(self):
+        for line in (
+            'let data = try Data(contentsOf: URL(string: "https://example.com")!)',
+            "let text = try String(contentsOf: URL(string: address)!)",
+            'let server = "wss://example.com"',
+            "import MultipeerConnectivity",
+            "import NetworkExtension",
+            "import AuthenticationServices",
+            "import LinkPresentation",
+            "import GameKit",
+            "let connection: NSURLConnection",
+            "let handle = socket(AF_INET, SOCK_STREAM, 0)",
+        ):
+            self.assertEqual(1, self.check("Visi/Visi/UI/A.swift", line), line)
+
+    def test_reading_a_local_file_passes(self):
+        self.assertEqual(0, self.check("Visi/Visi/UI/A.swift", "let data = try Data(contentsOf: fileURL)\n"))
+
     def test_domain_imports_foundation_only(self):
         for line in ("import SwiftUI", "@testable import Visi", "public import UIKit"):
             self.assertEqual(1, self.check("VisiKit/Sources/VisiDomain/A.swift", line), line)
@@ -319,11 +345,23 @@ class IosSourceCheckTest(unittest.TestCase):
         self.assertEqual(1, self.check("Base.xcconfig", "DEVELOPMENT_TEAM = X\n"))
         self.assertEqual(0, self.check("Base.xcconfig", "// DEVELOPMENT_TEAM = X\n"))
 
+    def test_team_id_in_any_committed_xcconfig_fails(self):
+        for repository in (False, True, "added"):
+            for path in ("Config/Release.xcconfig", "Visi/Visi/Signing Settings.xcconfig"):
+                with self.subTest(path=path, repository=repository):
+                    self.assertEqual(1, self.check(path, "DEVELOPMENT_TEAM = X\n", repository))
+
+    def test_ignored_local_settings_pass_unless_committed(self):
+        team = "DEVELOPMENT_TEAM = X\n"
+        self.assertEqual(0, self.check("Local.xcconfig", team))
+        self.assertEqual(0, self.check("Local.xcconfig", team, True, ignored="Local.xcconfig"))
+        self.assertEqual(1, self.check("Local.xcconfig", team, "added", ignored="Local.xcconfig"))
+
 
 class IosBuiltAppCheckTest(unittest.TestCase):
     """A made-up app folder stands in for a build."""
 
-    def check(self, info=None, entitlements=None, malay=None, extension=False):
+    def check(self, info=None, entitlements=None, malay=None, extension=False, files=None, approved=None):
         allowlist = SCRIPTS.parent / "ios/privacy-allowlist.json"
         with tempfile.TemporaryDirectory() as folder:
             app = Path(folder) / "Visi.app"
@@ -339,6 +377,13 @@ class IosBuiltAppCheckTest(unittest.TestCase):
             (app / "Info.plist").write_bytes(plistlib.dumps({**values, **(info or {})}))
             granted = {"application-identifier": "x", **(entitlements or {})}
             (app / "Visi").write_bytes(b"\x00binary\x00" + plistlib.dumps(granted) + b"\x00")
+            for name, body in (files or {}).items():
+                (app / name).parent.mkdir(parents=True, exist_ok=True)
+                (app / name).write_bytes(body)
+            if approved is not None:
+                changed = {**json.loads(allowlist.read_text(encoding="utf-8")), **approved}
+                allowlist = Path(folder) / "allowlist.json"
+                allowlist.write_text(json.dumps(changed), encoding="utf-8")
             script = SCRIPTS.parent / "ios/scripts/check-entitlements.sh"
             return subprocess.run(
                 ["bash", str(script), str(app), str(allowlist)], capture_output=True, text=True
@@ -363,6 +408,63 @@ class IosBuiltAppCheckTest(unittest.TestCase):
         self.assertEqual(1, self.check({"CFBundleURLTypes": []}))
         self.assertEqual(1, self.check({"MinimumOSVersion": "27.0"}))
         self.assertEqual(1, self.check(extension=True))
+
+    @staticmethod
+    def bundle(path, info=None, granted=None):
+        """The files of one embedded bundle."""
+        name = Path(path).stem
+        return {
+            f"{path}/Info.plist": plistlib.dumps({"CFBundleExecutable": name, **(info or {})}),
+            f"{path}/{name}": plistlib.dumps({"application-identifier": "x", **(granted or {})}),
+        }
+
+    def test_app_clip_must_be_approved_and_so_must_its_entitlements(self):
+        clip = "AppClips/Clip.app"
+        self.assertEqual(1, self.check(files=self.bundle(clip)))
+        self.assertEqual(0, self.check(files=self.bundle(clip), approved={"embedded": [clip]}))
+        granted = self.bundle(clip, granted={"aps-environment": "development"})
+        self.assertEqual(1, self.check(files=granted, approved={"embedded": [clip]}))
+
+    def test_bundle_inside_an_embedded_bundle_must_be_approved(self):
+        outer, inner = "Watch/Watch.app", "Watch/Watch.app/PlugIns/Deep.appex"
+        files = {**self.bundle(outer), **self.bundle(inner)}
+        self.assertEqual(1, self.check(files=files, approved={"embedded": [outer]}))
+        self.assertEqual(0, self.check(files=files, approved={"embedded": [outer, inner]}))
+
+    def test_extension_usage_texts_are_checked(self):
+        path = "PlugIns/Other.appex"
+        embedded = {"embedded": [path]}
+        self.assertEqual(0, self.check(files=self.bundle(path), approved=embedded))
+        for key in ("NSPhotoLibraryUsageDescription", "NSCameraUsageDescription"):
+            files = self.bundle(path, {key: "text"})
+            self.assertEqual(1, self.check(files=files, approved=embedded), key)
+            localized = {**self.bundle(path), f"{path}/ms.lproj/InfoPlist.strings": plistlib.dumps({key: "text"})}
+            self.assertEqual(1, self.check(files=localized, approved=embedded), key)
+
+    def test_reading_photos_fails_in_any_property_list_even_if_listed(self):
+        key = "NSPhotoLibraryUsageDescription"
+        listed = {"usage": {key: {"en": "text", "ms": "teks"}}}
+        table = plistlib.dumps({"en": {key: "text"}})
+        self.assertEqual(1, self.check({key: "text"}, malay={key: "teks"}, approved=listed))
+        for name in ("Some.bundle/Info.plist", "InfoPlist.loctable", "Frameworks/A.framework/Info.plist"):
+            body = table if name.endswith("loctable") else plistlib.dumps({key: "text"})
+            self.assertEqual(1, self.check(files={name: body}), name)
+
+    def test_app_intents_must_be_approved(self):
+        def metadata(path="Metadata.appintents", **content):
+            return {f"{path}/extract.actionsdata": json.dumps(content).encode()}
+
+        self.assertEqual(0, self.check(files=metadata(actions={}, entities={}, queries={})))
+        for kind in ("actions", "entities", "queries"):
+            files = metadata(**{kind: {"Probe": {}}})
+            self.assertEqual(1, self.check(files=files), kind)
+            self.assertEqual(0, self.check(files=files, approved={"appIntents": ["Probe"]}), kind)
+        nested = metadata("Frameworks/A.framework/Metadata.appintents", actions={"Probe": {}})
+        self.assertEqual(1, self.check(files=nested))
+
+    def test_unreadable_app_intents_metadata_fails(self):
+        self.assertEqual(1, self.check(files={"Metadata.appintents/version.json": b"{}"}))
+        self.assertEqual(1, self.check(files={"Metadata.appintents/extract.actionsdata": b"not json"}))
 
 
 if __name__ == "__main__":

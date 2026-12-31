@@ -8,5 +8,6 @@
   },
   "infoPlistKeys": [],
   "entitlements": [],
-  "embedded": []
+  "embedded": [],
+  "appIntents": []
 }

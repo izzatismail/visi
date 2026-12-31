@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Compares a built app with privacy-allowlist.json: usage texts, entitlements, ways in from outside,
-# embedded extensions, minimum iOS version and languages. Needs a simulator build, which carries its
+# Compares a built app with privacy-allowlist.json: usage texts of every bundle inside it, entitlements, ways
+# in from outside (including App Intents), embedded extensions and App Clips, minimum iOS version and languages. Needs a simulator build, which carries its
 # entitlements inside the executable.
 # Usage: scripts/check-entitlements.sh [Visi.app] [allowlist]
 # Default app: the Release simulator build made with -derivedDataPath build.
@@ -60,42 +60,81 @@ if info.get("MinimumOSVersion") != MINIMUM:
     problems.append(f"MinimumOSVersion must be {MINIMUM}, is {info.get('MinimumOSVersion')}")
 if info.get("CFBundleDevelopmentRegion") != "en":
     problems.append("the fallback language must be English (GEN-2)")
+name_of = lambda path: path.relative_to(app).as_posix()
 languages = {folder.stem for folder in app.glob("*.lproj")} - {"Base"}
 if languages != {"en", "ms"}:
     problems.append(f"the app must carry exactly en and ms, has {sorted(languages)}")
 
-localized = {}
-for language in ("en", "ms"):
-    path = app / f"{language}.lproj/InfoPlist.strings"
-    localized[language] = load(path) if path.is_file() else {}
+def keys_in(value):
+    """Every dictionary key at any depth."""
+    if isinstance(value, dict):
+        for key, inner in value.items():
+            yield key
+            yield from keys_in(inner)
+    elif isinstance(value, list):
+        for inner in value:
+            yield from keys_in(inner)
 
-usage = {key for table in (info, *localized.values()) for key in table if key.endswith("UsageDescription")}
-for key in sorted(usage):
-    if key == PHOTO_READ:
-        problems.append(f"reading the photo library is never allowed: {key}")
-    elif key not in approved["usage"]:
-        problems.append(f"usage text not in the approved list: {key}")
-    else:
+
+# P12: reading the photo library is refused in every property list and text table, whatever is listed.
+tables = {path for pattern in ("*.plist", "*.strings", "*.loctable") for path in app.rglob(pattern)}
+for path in sorted(tables):
+    if PHOTO_READ in keys_in(load(path)):
+        problems.append(f"{name_of(path)}: reading the photo library is never allowed: {PHOTO_READ}")
+
+# The app, and each folder inside it with its own Info.plist or InfoPlist.strings, such as an extension.
+bundles = {app} | {path.parent for path in app.rglob("Info.plist")}
+bundles |= {path.parent.parent for path in app.rglob("*.lproj/InfoPlist.strings")}
+for bundle in sorted(bundles):
+    own = load(bundle / "Info.plist") if (bundle / "Info.plist").is_file() else {}
+    localized = {}
+    for language in ("en", "ms"):
+        path = bundle / f"{language}.lproj/InfoPlist.strings"
+        localized[language] = load(path) if path.is_file() else {}
+    usage = {key for path in bundle.glob("*.lproj/InfoPlist.strings") for key in load(path)} | set(own)
+    where = "" if bundle == app else f"{name_of(bundle)}: "
+    for key in sorted(key for key in usage if key.endswith("UsageDescription") and key != PHOTO_READ):
+        if key not in approved["usage"]:
+            problems.append(f"{where}usage text not in the approved list: {key}")
+            continue
         wording = approved["usage"][key]
-        if info.get(key) != wording["en"]:
-            problems.append(f"{key}: the Info.plist text is not the approved English wording")
-        if localized["en"].get(key, info.get(key)) != wording["en"]:
-            problems.append(f"{key}: the English text is not the approved wording")
+        if own.get(key) != wording["en"]:
+            problems.append(f"{where}{key}: the Info.plist text is not the approved English wording")
+        if localized["en"].get(key, own.get(key)) != wording["en"]:
+            problems.append(f"{where}{key}: the English text is not the approved wording")
         if localized["ms"].get(key) != wording["ms"]:
-            problems.append(f"{key}: the Malay text is missing or not the approved wording")
+            problems.append(f"{where}{key}: the Malay text is missing or not the approved wording")
 
 for key in REACHABLE:
     if key in info and key not in approved["infoPlistKeys"]:
         problems.append(f"Info.plist key not in the approved list: {key}")
 
-embedded = [path for folder in ("PlugIns", "Extensions", "Watch", "XPCServices") for path in app.glob(f"{folder}/*")]
+# Anything in the folders for embedded bundles, and any app or extension elsewhere or nested in another one.
+folders = ("PlugIns", "Extensions", "Watch", "XPCServices", "AppClips")
+embedded = {path for folder in folders for path in app.rglob(f"{folder}/*")}
+embedded |= {path for suffix in ("app", "appex", "xpc") for path in app.rglob(f"*.{suffix}")}
 for path in sorted(embedded):
-    name = path.relative_to(app).as_posix()
-    if name not in approved["embedded"]:
-        problems.append(f"embedded bundle not in the approved list: {name}")
+    if name_of(path) not in approved["embedded"]:
+        problems.append(f"embedded bundle not in the approved list: {name_of(path)}")
+
+# App Intents let Siri, Shortcuts and Spotlight act in the app. Xcode lists them in this metadata.
+for folder in sorted(app.rglob("Metadata.appintents")):
+    try:
+        data = json.loads((folder / "extract.actionsdata").read_text(encoding="utf-8"))
+        intents = sorted({name for kind in ("actions", "entities", "queries") for name in data.get(kind, {})})
+    except (OSError, ValueError, AttributeError, TypeError):
+        problems.append(f"{name_of(folder)}: the App Intents metadata cannot be read")
+        continue
+    for intent in intents:
+        if intent not in approved["appIntents"]:
+            problems.append(f"{name_of(folder)}: App Intents item not in the approved list: {intent}")
 
 executables = [app / info["CFBundleExecutable"]]
-executables += [path / load(path / "Info.plist")["CFBundleExecutable"] for path in embedded if path.suffix == ".appex"]
+executables += [
+    path / load(path / "Info.plist")["CFBundleExecutable"]
+    for path in sorted(embedded)
+    if path.suffix in (".app", ".appex", ".xpc")
+]
 for executable in executables:
     found = re.findall(rb"<\?xml[^\x00]*?</plist>", executable.read_bytes())
     if not found:
