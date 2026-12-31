@@ -1,0 +1,3 @@
+// Settings for every target and configuration. Keep anything personal out of this file.
+// Local.xcconfig is ignored by git and optional: simulator builds do not need it.
+#include? "Local.xcconfig"

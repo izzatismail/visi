@@ -69,3 +69,7 @@ CLAUDE.local.md
 
 # Python
 __pycache__/
+
+# Swift packages
+.build/
+.swiftpm/
