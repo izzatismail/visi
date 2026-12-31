@@ -1,9 +1,9 @@
 # Development: Android
 
-Status: **Approved (2026-12-30)**, TASK-017. Commands become usable in build task B01, which must confirm each one. All run from `android/`. Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
+Status: **Approved (2026-12-30)**, TASK-017. The commands below were confirmed in build task B01 (run on the development machine, 2026-12-31). All run from `android/`. Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**.
 
 ## Setup
-- JDK 21, Android SDK platform **37.1** (compile SDK, decided by the user 2026-12-30, ADR-002) and build-tools 36.0.0. Platform 37.1 was installed on 2026-12-30. CI: whether the runner has 37.1 is not checked (B01).
+- JDK 21, Android SDK platform **37.1** (compile SDK, decided by the user 2026-12-30, ADR-002) and build-tools 36.0.0. Platform 37.1 was installed on 2026-12-30. CI: the workflow installs 37.1 if the runner does not have it; CI has not run yet.
 - Set `JAVA_HOME` and `ANDROID_HOME`. Never commit `local.properties`.
 - Emulators. Installed by 2026-12-30: API 29, 30 and 37 phones and two foldable shapes (4:3 and 1:1). Others are installed by the user in Android Studio's Device Manager (free):
 
@@ -25,15 +25,15 @@ Status: **Approved (2026-12-30)**, TASK-017. Commands become usable in build tas
 | Emulator tests | `./gradlew --no-daemon :app:connectedDebugAndroidTest` |
 | Release build, unsigned | `./gradlew --no-daemon :app:assembleRelease` |
 
-The checksum is Gradle's official one for 9.6.0 (Verified). **The jar in the repo fails it today**: it is the official 9.0/9.1 jar. B01 replaces it.
+The checksum is Gradle's official one for 9.6.0 (Verified). The jar in the repo passes it (B01 replaced the starter's 9.0/9.1 jar).
 
 **Warning:** emulator tests uninstall the app and delete its data.
 
 ## Project-specific checks
 | Check | Script (made in) |
 |---|---|
-| Permissions and reachable (exported) components in the merged manifest match the approved list | `scripts/check-manifest.sh` (B01) |
-| Backup rules: cloud excludes all, transfer includes the library | unit test on the XML (B01); transfer test script (B03; see the limit below) |
+| Permissions, reachable (exported) components and their intent filters in the merged manifest match the approved list; no cleartext traffic, no network security config | `scripts/check-manifest.sh` (B01) |
+| Backup rules: cloud excludes all, transfer includes the library | unit test on the XML, which also fails on a copy outside `src/main/res/xml/` (B01); transfer test script (B03; see the limit below) |
 | Same text keys and wording as iOS, both languages complete | `../scripts/check-strings.py` (B01) |
 | Shared fonts, themes, artwork and animations are the approved files | `../scripts/check-shared.py`, by SHA-256 (B02) |
 | No log calls outside the debug source set; no networking outside `data/backup` | `scripts/check-sources.sh` (B01) |

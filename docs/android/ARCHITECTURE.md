@@ -2,8 +2,8 @@
 
 Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-architecture/decisions/). Requirements: [PRD](../01-product/PRD.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**. Section "Save this month": **Approved (2026-12-30), TASK-019**.
 
-## Today (Verified from the repo, 2026-12-29)
-An empty Android Studio project: one `:app` module, AGP 9.5.3, Gradle 9.6.0, minimum API 29, target 37, no activity, no Compose. It has `allowBackup="true"` with unedited sample rules. The Gradle wrapper jar is the official one for 9.0/9.1, not 9.6.0; B01 updates it. The project has not been built here.
+## Today (Verified from the repo, 2026-12-31, after B01)
+Two modules, `:app` and `:domain`, with AGP 9.5.3, Gradle 9.6.0 (official 9.6.0 wrapper jar), minimum API 29, compile SDK 37.1 and target 37. One activity with Compose and Navigation 3 opens an empty Month screen, with English and Malay strings. `allowBackup="true"` with the backup rules of ADR-006 section 1. `appcompat` and `material` are removed. The debug and release builds compile on the development machine. A CI workflow is in the repo and has not run yet. The rest of this page is the design, mostly not built yet.
 
 ## Stack
 Kotlin 2.5.0, Compose BOM 2026.12.00, Navigation 3, DataStore, Media3 Transformer, WorkManager, Google Identity authorization, Lottie. Versions, licences and sizes: [plan](../04-development/IMPLEMENTATION-PLAN.md), section 3. `appcompat` and `material` from the starter are removed.
