@@ -119,6 +119,58 @@ class ChangedPlatformsTest(unittest.TestCase):
         self.assertEqual(["android=false", "ios=false"], self.changed("docs/android/DEVELOPMENT.md", "README.md"))
 
 
+class ChangedPlatformsGitTest(unittest.TestCase):
+    """A throwaway repository, because git quotes unusual names unless the script asks it not to."""
+
+    def changed_in_commit(self, path):
+        with tempfile.TemporaryDirectory() as folder:
+            # No user or system settings, so git's default quoting applies on every machine.
+            environment = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+
+            def git(*arguments):
+                identity = ["-c", "user.name=test", "-c", "user.email=test"]
+                return subprocess.run(
+                    ["git", *identity, *arguments],
+                    cwd=folder,
+                    env=environment,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                ).stdout.strip()
+
+            git("init", "--quiet")
+            git("commit", "--quiet", "--allow-empty", "-m", "base")
+            base = git("rev-parse", "HEAD")
+            file = Path(folder) / path
+            file.parent.mkdir(parents=True)
+            file.write_text("x", encoding="utf-8")
+            git("add", "--all")
+            git("commit", "--quiet", "-m", "change")
+            result = subprocess.run(
+                ["bash", str(SCRIPTS / "changed-platforms.sh"), base, "HEAD"],
+                cwd=folder,
+                env=environment,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            return result.stdout.split()
+
+    def test_names_git_would_quote_still_count(self):
+        for name in ("caf\u00e9.kt", 'a"b.kt', "a\\b.kt", "a\tb.kt", "a\nb.kt"):
+            with self.subTest(name=name):
+                self.assertEqual(["android=true", "ios=false"], self.changed_in_commit(f"android/{name}"))
+                self.assertEqual(["android=false", "ios=true"], self.changed_in_commit(f"ios/{name}"))
+
+    def test_unknown_commit_fails(self):
+        result = subprocess.run(
+            ["bash", str(SCRIPTS / "changed-platforms.sh"), "no-such-commit", "HEAD"],
+            cwd=SCRIPTS,
+            capture_output=True,
+        )
+        self.assertNotEqual(0, result.returncode)
+
+
 class CiGateTest(unittest.TestCase):
     def gate(self, **values):
         environment = {
