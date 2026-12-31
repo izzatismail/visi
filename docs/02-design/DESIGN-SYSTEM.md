@@ -155,7 +155,8 @@ A disabled button uses a `color.slot` fill with a `color.textMuted` label, and n
 | Month tile | Year screen | filled, unfilled, future, current |
 | Settings row | link, switch | on, off, disabled |
 | Banner | info, error | with action, dismissible |
-| Sheet, Dialog | system style, app colours | confirm, choice |
+| Sheet | system style, app colours | |
+| Dialog | the app's own, as in the mockups, on both apps (APR-066) | confirm, choice |
 | Progress | bar, spinner | determinate with Cancel, indeterminate |
 | Status animation | export progress, done, failed; preview failed (`shared/animations/`) | playing, still (reduce motion) |
 | Empty and error block | art, message, action | empty, failed with Retry |

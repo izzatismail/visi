@@ -119,7 +119,8 @@ Four original animations made for Visi from its own landscape, sun, hill and pat
 | Area | Android | iOS |
 |---|---|---|
 | Back | System back gesture or button | Back button and edge swipe |
-| Sheets, dialogs, date and time pickers, keyboard | System | System |
+| Sheets, date and time pickers, keyboard | System | System |
+| Confirm and choice dialogs (Approved (2026-12-31), APR-066) | The app's own dialog, as in the mockups | The same |
 | Photo picker, camera, permission prompts | System | System |
 | Share and file save | System share sheet and document picker | Share sheet and Files |
 | Cloud backup | Google Drive, account permission, Disconnect (BAK-28) | iCloud, no Disconnect |
