@@ -1,0 +1,12 @@
+{
+  "_note": "What the built app may ask for or expose. Anything else fails scripts/check-entitlements.sh. Add an entry only after it is approved. A usage text listed here may be absent; when present it must be worded exactly like this.",
+  "usage": {
+    "NSPhotoLibraryAddUsageDescription": {
+      "en": "Visi adds the pictures and videos you save to your photos. It can't browse your photo library.",
+      "ms": "Visi menambah gambar dan video yang anda simpan ke foto anda. Visi tidak boleh melayari pustaka foto anda."
+    }
+  },
+  "infoPlistKeys": [],
+  "entitlements": [],
+  "embedded": []
+}

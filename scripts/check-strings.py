@@ -3,7 +3,7 @@
 
 Android: res/values/strings.xml (English) and res/values-ms/strings.xml.
 iOS: every *.xcstrings String Catalog under ios/. Both platforms use the same keys.
-Until the iOS catalog exists, only Android is checked, and the output says so.
+Without an ios/ folder only Android is checked, and the output says so.
 """
 
 import json
@@ -119,7 +119,10 @@ def check(root):
     catalogs = sorted((root / "ios").rglob("*.xcstrings"))
     catalogs = [path for path in catalogs if path.name != "InfoPlist.xcstrings"]
     if not catalogs:
-        notes.append("iOS has no String Catalog yet: Android and iOS wording NOT compared.")
+        if (root / "ios").is_dir():
+            problems.append("iOS: no String Catalog found")
+        else:
+            notes.append("There is no ios/ folder: Android and iOS wording NOT compared.")
         return problems, notes
     ios = read_ios(catalogs, problems)
     check_complete("iOS", ios, problems)

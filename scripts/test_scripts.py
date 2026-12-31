@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import os
+import plistlib
 import subprocess
 import tempfile
 import unittest
@@ -42,6 +43,13 @@ class CheckStringsTest(unittest.TestCase):
         problems, notes = self.run_check('<string name="a">One</string>', '<string name="a">Satu</string>')
         self.assertEqual([], problems)
         self.assertIn("NOT compared", notes[0])
+
+    def test_ios_without_a_catalog_fails(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "ios").mkdir()
+            problems, _ = check_strings.check(root)
+        self.assertIn("iOS: no String Catalog found", problems)
 
     def test_missing_malay_fails(self):
         problems, _ = self.run_check('<string name="a">One</string>', "")
@@ -138,6 +146,82 @@ class CiGateTest(unittest.TestCase):
     def test_fails_when_changes_are_unknown(self):
         self.assertEqual(1, self.gate(CHANGES_RESULT="failure"))
         self.assertEqual(1, self.gate(ANDROID_NEEDED="", ANDROID_RESULT="skipped"))
+
+
+class IosSourceCheckTest(unittest.TestCase):
+    def check(self, path, text):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / path
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_text(text, encoding="utf-8")
+            (Path(folder) / "Visi/Visi").mkdir(parents=True, exist_ok=True)
+            script = SCRIPTS.parent / "ios/scripts/check-sources.sh"
+            return subprocess.run(["bash", str(script), folder], capture_output=True).returncode
+
+    def test_clean_source_passes(self):
+        self.assertEqual(0, self.check("VisiKit/Sources/VisiDomain/A.swift", "import Foundation\n"))
+
+    def test_logging_fails(self):
+        for line in ('print("x")', "import os", 'NSLog("x")', 'let log = Logger(subsystem: "a", category: "b")'):
+            self.assertEqual(1, self.check("Visi/Visi/A.swift", line), line)
+
+    def test_networking_is_allowed_only_in_data_backup(self):
+        line = "let session = URLSession.shared\n"
+        self.assertEqual(1, self.check("Visi/Visi/UI/A.swift", line))
+        self.assertEqual(0, self.check("Visi/Visi/Data/Backup/A.swift", line))
+
+    def test_domain_imports_foundation_only(self):
+        for line in ("import SwiftUI", "@testable import Visi", "public import UIKit"):
+            self.assertEqual(1, self.check("VisiKit/Sources/VisiDomain/A.swift", line), line)
+
+    def test_committed_team_id_setting_fails(self):
+        self.assertEqual(1, self.check("Base.xcconfig", "DEVELOPMENT_TEAM = X\n"))
+        self.assertEqual(0, self.check("Base.xcconfig", "// DEVELOPMENT_TEAM = X\n"))
+
+
+class IosBuiltAppCheckTest(unittest.TestCase):
+    """A made-up app folder stands in for a build."""
+
+    def check(self, info=None, entitlements=None, malay=None, extension=False):
+        allowlist = SCRIPTS.parent / "ios/privacy-allowlist.json"
+        with tempfile.TemporaryDirectory() as folder:
+            app = Path(folder) / "Visi.app"
+            for language in ("en", "ms"):
+                (app / f"{language}.lproj").mkdir(parents=True)
+            if malay is not None:
+                (app / "ms.lproj/InfoPlist.strings").write_bytes(plistlib.dumps(malay))
+            if extension:
+                (app / "PlugIns/Other.appex").mkdir(parents=True)
+                (app / "PlugIns/Other.appex/Info.plist").write_bytes(plistlib.dumps({"CFBundleExecutable": "Other"}))
+                (app / "PlugIns/Other.appex/Other").write_bytes(plistlib.dumps({"application-identifier": "x"}))
+            values = {"CFBundleExecutable": "Visi", "CFBundleDevelopmentRegion": "en", "MinimumOSVersion": "26.0"}
+            (app / "Info.plist").write_bytes(plistlib.dumps({**values, **(info or {})}))
+            granted = {"application-identifier": "x", **(entitlements or {})}
+            (app / "Visi").write_bytes(b"\x00binary\x00" + plistlib.dumps(granted) + b"\x00")
+            script = SCRIPTS.parent / "ios/scripts/check-entitlements.sh"
+            return subprocess.run(
+                ["bash", str(script), str(app), str(allowlist)], capture_output=True, text=True
+            ).returncode
+
+    def test_plain_app_passes(self):
+        self.assertEqual(0, self.check())
+
+    def test_approved_add_to_photos_text_passes_in_both_languages(self):
+        approved = json.loads((SCRIPTS.parent / "ios/privacy-allowlist.json").read_text(encoding="utf-8"))
+        wording = approved["usage"]["NSPhotoLibraryAddUsageDescription"]
+        info = {"NSPhotoLibraryAddUsageDescription": wording["en"]}
+        self.assertEqual(0, self.check(info, malay={"NSPhotoLibraryAddUsageDescription": wording["ms"]}))
+        self.assertEqual(1, self.check(info))
+
+    def test_reading_photos_and_unlisted_usage_texts_fail(self):
+        for key in ("NSPhotoLibraryUsageDescription", "NSCameraUsageDescription"):
+            self.assertEqual(1, self.check({key: "text"}), key)
+
+    def test_entitlements_urls_extensions_and_minimum_version_fail(self):
+        self.assertEqual(1, self.check(entitlements={"aps-environment": "development"}))
+        self.assertEqual(1, self.check({"CFBundleURLTypes": []}))
+        self.assertEqual(1, self.check({"MinimumOSVersion": "27.0"}))
+        self.assertEqual(1, self.check(extension=True))
 
 
 if __name__ == "__main__":
