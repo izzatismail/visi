@@ -9,6 +9,7 @@ allowlist="${2:-manifest-allowlist.txt}"
 [ -f "$manifest" ] || { echo "No manifest at $manifest. Build the release first." >&2; exit 1; }
 
 python3 - "$manifest" "$allowlist" <<'PY'
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -28,6 +29,17 @@ root = ET.parse(sys.argv[1]).getroot()
 
 def attr(element, name, default=None):
     return element.get(ANDROID + name, default)
+
+
+def describe(element):
+    """One intent filter part as text: its tag, every attribute and every child, in a fixed order."""
+    values = sorted(
+        "{}={}".format(key.replace(ANDROID, ""), re.sub(r"[\s%(),]", lambda match: f"%{ord(match[0]):02X}", value))
+        for key, value in element.attrib.items()
+    )
+    text = element.tag + (f"({','.join(values)})" if values else "")
+    children = sorted(describe(child) for child in element)
+    return text + (f"[{' '.join(children)}]" if children else "")
 
 
 found = set()
@@ -54,6 +66,11 @@ for element in application:
         problems.append(f"{element.tag} {name}: exported must be a literal true or false")
     elif exported == "true":
         found.add(f"exported {element.tag} {name} {attr(element, 'permission', '-')}")
+        # A filter decides what can reach the component, for example a link with a custom scheme.
+        for intent_filter in element.findall("intent-filter"):
+            own = describe(ET.Element("filter", intent_filter.attrib))[len("filter") :]
+            parts = " ".join(sorted(describe(child) for child in intent_filter))
+            found.add(f"intent-filter {name} {own + ' ' if own else ''}{parts}")
 
 for name, wanted in (
     ("allowBackup", "true"),
@@ -66,6 +83,12 @@ if attr(application, "backupAgent") is not None:
     problems.append("application declares a backup agent; ADR-006 uses rules only")
 if attr(application, "debuggable") == "true":
     problems.append("the release build is debuggable")
+if attr(application, "usesCleartextTraffic") not in (None, "false"):
+    problems.append("application allows cleartext traffic (android:usesCleartextTraffic)")
+# A config file can allow cleartext or trust other certificates, and none is approved. Approving one means
+# extending this check to read its contents.
+if attr(application, "networkSecurityConfig") is not None:
+    problems.append("application declares a network security config; none is approved")
 
 with open(sys.argv[2], encoding="utf-8") as handle:
     approved = {" ".join(line.split()) for line in handle if line.strip() and not line.startswith("#")}

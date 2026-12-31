@@ -200,6 +200,70 @@ class CiGateTest(unittest.TestCase):
         self.assertEqual(1, self.gate(ANDROID_NEEDED="", ANDROID_RESULT="skipped"))
 
 
+class AndroidManifestCheckTest(unittest.TestCase):
+    """A made-up merged manifest and approved list."""
+
+    LAUNCHER = (
+        '<intent-filter><action android:name="android.intent.action.MAIN"/>'
+        '<category android:name="android.intent.category.LAUNCHER"/></intent-filter>'
+    )
+    APPROVED = (
+        "exported activity a.Main -\n"
+        "intent-filter a.Main action(name=android.intent.action.MAIN) "
+        "category(name=android.intent.category.LAUNCHER)\n"
+    )
+
+    def check(self, filters="", application="", launcher=LAUNCHER, approved=APPROVED):
+        manifest = (
+            '<manifest xmlns:android="http://schemas.android.com/apk/res/android">'
+            '<application android:allowBackup="true" android:dataExtractionRules="@xml/data_extraction_rules" '
+            f'android:fullBackupContent="@xml/backup_rules" {application}>'
+            f'<activity android:name="a.Main" android:exported="true">{launcher}{filters}</activity>'
+            "</application></manifest>"
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            paths = [Path(folder) / "AndroidManifest.xml", Path(folder) / "allowlist.txt"]
+            paths[0].write_text(manifest, encoding="utf-8")
+            paths[1].write_text(approved, encoding="utf-8")
+            script = SCRIPTS.parent / "android/scripts/check-manifest.sh"
+            return subprocess.run(["bash", str(script), *map(str, paths)], capture_output=True).returncode
+
+    def test_approved_manifest_passes(self):
+        self.assertEqual(0, self.check())
+        self.assertEqual(0, self.check(application='android:usesCleartextTraffic="false"'))
+
+    def test_new_intent_filter_on_an_approved_component_fails(self):
+        browsable = (
+            '<intent-filter><action android:name="android.intent.action.VIEW"/>'
+            '<category android:name="android.intent.category.DEFAULT"/>'
+            '<category android:name="android.intent.category.BROWSABLE"/>'
+            '<data android:scheme="visi"/></intent-filter>'
+        )
+        self.assertEqual(1, self.check(filters=browsable))
+
+    def test_changed_action_category_data_or_filter_attribute_fails(self):
+        for added in (
+            '<action android:name="android.intent.action.SEND"/>',
+            '<category android:name="android.intent.category.BROWSABLE"/>',
+            '<data android:mimeType="image/*"/>',
+        ):
+            changed = self.LAUNCHER.replace("</intent-filter>", added + "</intent-filter>")
+            self.assertEqual(1, self.check(launcher=changed), added)
+        prioritised = self.LAUNCHER.replace("<intent-filter>", '<intent-filter android:priority="9">')
+        self.assertEqual(1, self.check(launcher=prioritised))
+
+    def test_approved_filter_missing_from_the_build_fails(self):
+        self.assertEqual(1, self.check(launcher=""))
+
+    def test_cleartext_and_network_security_config_fail(self):
+        for setting in (
+            'android:usesCleartextTraffic="true"',
+            'android:usesCleartextTraffic="@bool/cleartext"',
+            'android:networkSecurityConfig="@xml/network"',
+        ):
+            self.assertEqual(1, self.check(application=setting), setting)
+
+
 class IosSourceCheckTest(unittest.TestCase):
     def check(self, path, text):
         with tempfile.TemporaryDirectory() as folder:

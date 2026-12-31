@@ -3,6 +3,7 @@
 # Lines: uses-permission <name>
 #        permission <name> <protectionLevel>
 #        exported <tag> <class> <guarding permission, or ->
+#        intent-filter <class> <action, category and data of one filter of an exported component>
 
 # Added by AndroidX core for its own unexported receivers.
 uses-permission com.izzatismail.visi.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
@@ -10,5 +11,10 @@ permission com.izzatismail.visi.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION signatu
 
 # The launcher entry.
 exported activity com.izzatismail.visi.MainActivity -
+intent-filter com.izzatismail.visi.MainActivity action(name=android.intent.action.MAIN) category(name=android.intent.category.LAUNCHER)
 # Added by AndroidX profileinstaller; only the system and adb hold DUMP.
 exported receiver androidx.profileinstaller.ProfileInstallReceiver android.permission.DUMP
+intent-filter androidx.profileinstaller.ProfileInstallReceiver action(name=androidx.profileinstaller.action.BENCHMARK_OPERATION)
+intent-filter androidx.profileinstaller.ProfileInstallReceiver action(name=androidx.profileinstaller.action.INSTALL_PROFILE)
+intent-filter androidx.profileinstaller.ProfileInstallReceiver action(name=androidx.profileinstaller.action.SAVE_PROFILE)
+intent-filter androidx.profileinstaller.ProfileInstallReceiver action(name=androidx.profileinstaller.action.SKIP_FILE)
