@@ -58,7 +58,9 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
 }
 
-// BackupRulesTest reads these files itself, so Gradle must rerun it when they change.
+// BackupRulesTest reads these files itself, so Gradle must rerun it when they change or a copy appears.
 tasks.withType<Test>().configureEach {
-    inputs.dir("src/main/res/xml").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs
+        .files(fileTree("src") { include("**/res/xml*/*.xml", "**/res/values*/*.xml") })
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
