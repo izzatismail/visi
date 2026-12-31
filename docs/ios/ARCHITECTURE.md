@@ -5,8 +5,8 @@ Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-arc
 ## Minimum version
 iOS 26.0 (decided by the user, 2026-12-30; ADR-002). Built with Xcode 27. The only planned call that needs a newer version is the fold position (iOS 27.1).
 
-## Today (Verified from the repo, 2026-12-29)
-The Xcode 27.3 starter: one SwiftUI target showing "Hello, world!", minimum iOS 27.3, Swift 5 mode, main-actor isolation by default, iPhone and iPad, all orientations except upside down on iPhone. No tests, widget, entitlements or team ID. The project has not been built here.
+## Today (Verified from the repo, 2026-12-31)
+The B01 foundations: a SwiftUI app with an empty Month screen (year and month name) in a `NavigationStack`, `AppContainer` wiring, and the local package `VisiKit` with one library, `VisiDomain` (the current month). Minimum iOS 26.0, Swift 6 mode, main-actor isolation by default in the app and test targets, English and Malay string catalog, iPhone and iPad, all orientations except upside down on iPhone. Unit tests (`VisiTests`, `VisiKit`) and start-up UI tests (`VisiUITests`). No `VisiDesign`, widget, extensions, entitlements, third-party packages, privacy manifest or committed team ID. Built and tested here on simulators only.
 
 ## Stack
 Swift 6 mode, SwiftUI, WidgetKit, AVFoundation, Core Graphics and Core Text, PhotosUI, CloudKit, UserNotifications, BackgroundTasks. Third party: Lottie and ZIPFoundation only. Versions, licences and sizes: [plan](../04-development/IMPLEMENTATION-PLAN.md), section 3.

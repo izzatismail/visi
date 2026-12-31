@@ -19,7 +19,7 @@ Run from `ios/`. If the active developer directory is the command-line tools, fi
 ## Rules
 - `VisiDomain` imports Foundation only. View models call use cases only; wiring is in `AppContainer`.
 - On-screen text goes in `Visi/Visi/Localizable.xcstrings`, English and Malay, with the same key as Android. Month names are our own strings.
-- A new usage text, entitlement, URL type, background mode or extension must be approved before it is added to `privacy-allowlist.json`. Reading the photo library is never added.
-- No logging. No networking outside `Data/Backup`.
+- A new usage text, entitlement, URL type, background mode, extension, App Clip or App Intent must be approved before it is added to `privacy-allowlist.json`. Reading the photo library is never added.
+- No logging. No networking outside `Data/Backup`. `check-sources.sh` is a pattern check, not proof of this: review new code for it too.
 - The minimum is iOS 26.0. A newer API needs `if #available` and a stated fallback; try changed screens on 26.0.
 - Your team ID goes in `Local.xcconfig` (copy `Local.xcconfig.example`), never in the project file. Check the diff of `project.xcproj` after using Xcode's Signing screen.
