@@ -1,0 +1,334 @@
+{
+  "cases": [
+    {
+      "file": "valid/sample.json"
+    },
+    {
+      "file": "valid/empty.json"
+    },
+    {
+      "file": "valid/optional-fields-absent.json"
+    },
+    {
+      "file": "valid/every-category-and-result.json"
+    },
+    {
+      "file": "valid/at-the-limits.json"
+    },
+    {
+      "file": "bad/not-json.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/cut-off.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/text-after-the-document.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/missing-format.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/wrong-format.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/version-zero.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/version-in-quotes.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/first-year-in-quotes.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/true-in-quotes.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/number-for-true-or-false.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/number-in-quotes.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/number-for-text.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/missing-settings.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/missing-layout.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/missing-notes.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/missing-goal-text.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/unknown-category.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/unknown-result.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/unknown-layout.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/month-thirteen.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/month-without-a-zero.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/date-that-does-not-exist.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/created-with-an-offset.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/width-with-a-fraction.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/photo-file-is-a-path.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/photo-file-too-short.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/half-a-character-in-a-goal.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/newer-version.json",
+      "check": "version",
+      "problem": "newerVersion"
+    },
+    {
+      "file": "bad/newer-version-with-another-shape.json",
+      "check": "version",
+      "problem": "newerVersion"
+    },
+    {
+      "file": "bad/reminder-hour-24.json",
+      "check": "reminderTime",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/reminder-minute-60.json",
+      "check": "reminderTime",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/reminder-without-a-zero.json",
+      "check": "reminderTime",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/crop-x-above-1.json",
+      "check": "crop",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/crop-y-below-0.json",
+      "check": "crop",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/crop-zoom-below-1.json",
+      "check": "crop",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/crop-zoom-above-8.json",
+      "check": "crop",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/month-twice.json",
+      "check": "months",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/month-before-first-year.json",
+      "check": "months",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/month-too-far-ahead.json",
+      "check": "months",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/first-year-1999.json",
+      "check": "months",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/first-year-2201.json",
+      "check": "months",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/goal-81.json",
+      "check": "goal",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/goal-empty.json",
+      "check": "goal",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/goal-blank.json",
+      "check": "goal",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/goal-line-break.json",
+      "check": "goal",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/goal-line-separator.json",
+      "check": "goal",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/goal-control-character.json",
+      "check": "goal",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/ten-photos.json",
+      "check": "photos",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/photo-id-twice-in-a-month.json",
+      "check": "photos",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/photo-id-in-two-months.json",
+      "check": "photos",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/pick-not-in-the-month.json",
+      "check": "picks",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/pick-from-another-month.json",
+      "check": "picks",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/pick-twice.json",
+      "check": "picks",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/five-picks-for-grid2.json",
+      "check": "picks",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/nine-picks-for-grid3.json",
+      "check": "picks",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/note-id-twice.json",
+      "check": "notes",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/note-id-in-two-months.json",
+      "check": "notes",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/note-date-outside-its-month.json",
+      "check": "notes",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/note-empty.json",
+      "check": "notes",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/note-blank.json",
+      "check": "notes",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/note-501.json",
+      "check": "notes",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/note-tab.json",
+      "check": "notes",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/note-control-character.json",
+      "check": "notes",
+      "problem": "ruleBreaking"
+    }
+  ]
+}

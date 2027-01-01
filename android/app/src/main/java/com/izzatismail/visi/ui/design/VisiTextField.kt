@@ -31,11 +31,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-
-private val LineBreakOrTab = Regex("\r\n|[\t\n\u000B\u000C\r\u0085\u2028\u2029]")
+import com.izzatismail.visi.domain.rules.TextRules
 
 /** Each line break or tab becomes a space (ADR-004 rule 1). */
-internal fun singleLineText(text: String): String = text.replace(LineBreakOrTab, " ")
+internal fun singleLineText(text: String): String = TextRules.lineBreaksToSpaces(text)
 
 /**
  * A text field with its label, and below it a counter and message, for example "25 / 80" or

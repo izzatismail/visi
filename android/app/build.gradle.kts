@@ -30,6 +30,14 @@ android {
             assets.directories += "../../shared/fonts"
             assets.directories += "../../shared/artwork"
         }
+        // The shared fixtures run on the development machine and on a phone, from the same test classes.
+        getByName("test") {
+            kotlin.directories += "src/testShared/kotlin"
+        }
+        getByName("androidTest") {
+            kotlin.directories += "src/testShared/kotlin"
+            assets.directories += "../../shared/fixtures"
+        }
     }
 
     buildTypes {
@@ -75,5 +83,9 @@ tasks.withType<Test>().configureEach {
     // DesignTokensTest and ArtworkTest read these.
     inputs
         .files("../../docs/02-design/DESIGN-SYSTEM.md", "../../shared/artwork/artwork.json")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    // TextFixturesTest and LibraryFixturesTest read these.
+    inputs
+        .files(fileTree("../../shared/fixtures"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }
