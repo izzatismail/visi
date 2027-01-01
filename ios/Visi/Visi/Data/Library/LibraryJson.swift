@@ -11,25 +11,24 @@ nonisolated enum LibraryRead: Equatable {
 nonisolated struct LibraryWriteError: Error {}
 
 /// Reads and writes library.json (DATA-FORMAT.md). The caller reads the file, so a file that cannot be read is
-/// not called damaged.
-///
-/// The strict check of DATA-FORMAT.md is not built yet. When it is, its size, UTF-8 and nesting depth checks come
-/// before the version is read, and its unknown key check after it, so a newer format is still reported as newer.
+/// not called damaged. `StrictJson` goes first and finds the version header, so a newer format is reported as
+/// newer, whatever other keys it has.
 nonisolated enum LibraryJson {
     private static let format = "visi-library"
     private static let version = 1
 
-    static func read(_ data: Data) -> LibraryRead {
+    static func read(_ data: Data, maxBytes: Int = StrictJson.maxBytes) -> LibraryRead {
         do {
-            let decoder = JSONDecoder()
-            let header = try decoder.decode(HeaderDocument.self, from: data)
-            guard header.format.utf8.elementsEqual(format.utf8), header.version >= version else {
+            let report = try StrictJson.check(data, shape: .library, maxBytes: maxBytes)
+            let written = report.version.flatMap { Int(String(decoding: $0, as: UTF8.self)) }
+            guard let name = report.format, name.elementsEqual(format.utf8), let written, written >= version else {
                 return .rejected(.fields)
             }
-            guard header.version == version else { return .rejected(.version) }
-            let library = try model(decoder.decode(LibraryDocument.self, from: data))
+            guard written == version else { return .rejected(.version) }
+            guard report.fitsShape else { return .rejected(.fields) }
+            let library = try model(JSONDecoder().decode(LibraryDocument.self, from: data))
             if let failure = LibraryChecks.firstFailure(library) { return .rejected(failure) }
-            return .loaded(inExactForm(library))
+            return .loaded(exactForm(library))
         } catch let check as LibraryCheck {
             return .rejected(check)
         } catch {
@@ -127,7 +126,7 @@ nonisolated enum LibraryJson {
                 ),
                 widgetHidden: library.settings.widgetHidden
             ),
-            months: try oldestFirst(library.months).map(document)
+            months: try asStored(library.months).map(document)
         )
     }
 
@@ -158,23 +157,32 @@ nonisolated enum LibraryJson {
 
     // MARK: Exact form
 
-    // Only for a library that passed the checks: they judge a crop before it is rounded.
-    private static func inExactForm(_ library: Library) -> Library {
+    /// `library` as it reads back after being written: empty months left out, months oldest first, crops with four
+    /// decimals and moments in whole seconds. Only for a library that passed the checks: they judge a crop before
+    /// it is rounded.
+    static func exactForm(_ library: Library) -> Library {
         var result = library
-        result.months = oldestFirst(library.months).map { month in
+        result.months = asStored(library.months).map { month in
             var month = month
             month.photos = month.photos.map { photo in
                 var photo = photo
                 photo.crop = rounded(photo.crop)
                 return photo
             }
+            month.notes = month.notes.map { note in
+                var note = note
+                note.created = Date(timeIntervalSince1970: note.created.timeIntervalSince1970.rounded(.down))
+                return note
+            }
             return month
         }
         return result
     }
 
-    private static func oldestFirst(_ months: [MonthEntry]) -> [MonthEntry] {
-        months.sorted { ($0.month.year, $0.month.month) < ($1.month.year, $1.month.month) }
+    // A month with nothing in it is left out (DATA-FORMAT.md).
+    private static func asStored(_ months: [MonthEntry]) -> [MonthEntry] {
+        months.filter { !$0.isEmpty }
+            .sorted { ($0.month.year, $0.month.month) < ($1.month.year, $1.month.month) }
     }
 
     // A crop is stored with four decimals.

@@ -1,14 +1,8 @@
 // library.json exactly as DATA-FORMAT.md writes it. An optional property may be absent; all others are required.
 // `null` is refused everywhere, so an optional one is read with `decodeIfThere`, not `decodeIfPresent`.
 //
-// `Codable` skips unknown keys, keeps one of two repeated keys, and takes 1.0 for 1 and a trailing comma. The
-// strict check of DATA-FORMAT.md, not built yet, is what refuses such files.
-
-/// What is read first, so a newer format is reported as newer whatever else it holds.
-nonisolated struct HeaderDocument: Decodable {
-    let format: String
-    let version: Int
-}
+// `Codable` skips unknown keys, keeps one of two repeated keys, and takes 1.0 for 1 and a trailing comma.
+// `StrictJson` refuses such files before these types see them; `JsonShape.library` below tells it the keys.
 
 nonisolated struct LibraryDocument: Codable {
     let format: String
@@ -134,4 +128,31 @@ nonisolated extension KeyedDecodingContainer {
     func decodeIfThere<Value: Decodable>(_ type: Value.Type, forKey key: Key) throws -> Value? {
         contains(key) ? try decode(type, forKey: key) : nil
     }
+}
+
+nonisolated extension JsonShape {
+    /// The keys of the types above, and which numbers are whole ones.
+    static let library: JsonShape = {
+        func keys(_ shapes: [String: JsonShape]) -> JsonShape {
+            .object(Dictionary(uniqueKeysWithValues: shapes.map { (Array($0.key.utf8), $0.value) }))
+        }
+        let reminders = keys(["midMonth": .any, "monthEnd": .any, "firstNudge": .any, "time": .any])
+        let crop = keys(["x": .any, "y": .any, "zoom": .any])
+        let photo = keys(["id": .any, "file": .any, "width": .wholeNumber, "height": .wholeNumber, "crop": crop])
+        let month = keys([
+            "month": .any,
+            "goal": keys(["text": .any, "category": .any, "result": .any]),
+            "layout": .any,
+            "photos": .list(photo),
+            "picks": keys(["single": .any, "grid2": .any, "grid3": .any]),
+            "notes": .list(keys(["id": .any, "date": .any, "text": .any, "created": .any])),
+        ])
+        return keys([
+            "format": .any,
+            "version": .wholeNumber,
+            "firstYear": .wholeNumber,
+            "settings": keys(["reminders": reminders, "widgetHidden": .any]),
+            "months": .list(month),
+        ])
+    }()
 }

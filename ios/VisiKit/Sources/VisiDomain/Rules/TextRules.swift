@@ -47,8 +47,9 @@ public enum TextRules {
         trimSpaces(cleanNote(text).unicodeScalars[...])
     }
 
-    /// Text from UTF-16, without its unpaired surrogates. A `String` cannot hold one: any other way of making a
-    /// `String` turns it into U+FFFD, so this must be used where UTF-16 comes in.
+    /// Text from UTF-16, without its unpaired surrogates, for use where raw UTF-16 comes in. A `String` cannot hold
+    /// one: typed text that has already reached the app as a `String` holds U+FFFD in its place, which stays and
+    /// counts as 1. ADR-004 accepts that difference from Android.
     public static func string(fromUTF16 units: [UInt16]) -> String {
         var scalars = String.UnicodeScalarView()
         var decoder = UTF16()
