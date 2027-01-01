@@ -44,5 +44,25 @@ The checksum is Gradle's official one for 9.6.0 (Verified). The jar in the repo 
 
 CI runs all of these except the emulator tests, which run locally.
 
+## Save times and large documents (plan, P1 and P6)
+**In the tests:** `LibraryLimitOnDeviceTest` (part of the emulator tests) restores and then edits the expected document, the worst case and one of about 31 MB, and logs save times: `adb logcat -d -s VisiP6`. It checks that each is saved, and that near the limit a failure leaves the stored document as it was. It is a debug build, so its times are not the P6 figures.
+
+**The P6 figures** come from a release (R8) build signed with the debug key. A temporary harness, never committed, is called from `AppContainer.openLibrary` instead of the load and clean-up, and logs:
+- in a fresh install: a restore (`exclusively { replace(...) }`) of the sample document, then 15 saves that each change one note;
+- after `am force-stop`, in the new process: the first `load()`, 15 more such saves, and 11 runs of `LibraryChecks`.
+
+Each document holds 240 months, each with a goal, 9 photos and full picks. "Expected" has 4 notes of 200 mixed characters a month, "worst" one note of 500 4-byte characters a day, "near limit" 62 of those a month. A full save is the time of one `edit`.
+
+Measured 2027-01-01 (TASK-023), on emulators only, two runs each; ms, median of 15 saves, range over the runs and over before and after the restart:
+
+| Document | API 29 (4 cores) | API 37 (1 core) | P6 limit |
+|---|---|---|---|
+| Expected (0.7 MB), full save | 18 to 25 | 17 to 30 | 100 |
+| Worst case (15.6 MB), full save | 87 to 89 | 98 to 109 | 300 |
+| Near limit (31.3 MB), full save | 169 to 177 | 205 to 494 | none |
+| Worst case, first load of a process | 390 to 395 | 1271 to 1382 | none |
+
+The first save of a process took up to 360 ms at the worst case on API 37. Encoding and writing alone (P6, 100 ms) was measured apart earlier the same day at 37 to 43 ms at the worst case; the writer has not changed since. Real phones are not measured (B19).
+
 ## Secrets
 None in the app or repo. Later, on the user's machine only: the upload keystore and `keystore.properties` (ignored by git). OAuth client IDs for Android are matched by package name and certificate, so no value goes into the code.
