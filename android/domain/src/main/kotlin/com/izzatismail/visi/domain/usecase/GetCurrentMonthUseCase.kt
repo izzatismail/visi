@@ -1,11 +1,11 @@
 package com.izzatismail.visi.domain.usecase
 
 import com.izzatismail.visi.domain.model.CalendarMonth
-import java.time.LocalDate
+import com.izzatismail.visi.domain.repository.Clock
 
-/** The month the phone is in now. [today] is passed in so tests can fix the date. */
+/** The month the phone is in now. */
 class GetCurrentMonthUseCase(
-    private val today: () -> LocalDate,
+    private val clock: Clock,
 ) {
-    operator fun invoke(): CalendarMonth = today().let { CalendarMonth(it.year, it.monthValue) }
+    operator fun invoke(): CalendarMonth = clock.today().let { CalendarMonth(it.year, it.monthValue) }
 }
