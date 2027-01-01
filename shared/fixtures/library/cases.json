@@ -340,7 +340,8 @@
       "file": "valid/line-separator-in-a-note.json"
     },
     {
-      "file": "valid/empty-month.json"
+      "file": "valid/empty-month.json",
+      "readsAs": "valid/empty-month-read.json"
     },
     {
       "file": "valid/months-out-of-order-read.json"
@@ -463,6 +464,252 @@
       "file": "bad/pick-that-only-looks-like-an-id.json",
       "check": "picks",
       "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/missing-comma-between-fields.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/missing-comma-between-items.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/trailing-comma-in-an-object.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/trailing-comma-in-an-array.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/comment.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/raw-line-break-in-a-string.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/raw-tab-in-a-string.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/unknown-escape.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/escape-with-no-hex.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/form-feed-between-fields.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/number-with-a-plus.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/number-with-a-leading-zero.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/number-with-no-digit-after-the-point.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/number-not-a-number.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/version-with-a-fraction.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/width-with-a-zero-fraction.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/byte-order-mark.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/utf-16.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/utf-8-byte-alone.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/utf-8-overlong.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/utf-8-overlong-three-bytes.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/utf-8-encoded-surrogate.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/utf-8-above-the-last-code-point.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/utf-8-cut-short.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/repeated-key.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/repeated-key-in-a-goal.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/repeated-key-written-with-an-escape.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/repeated-version.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/unknown-key.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/unknown-key-in-a-photo.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/half-a-character-in-a-pick.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/half-a-character-in-a-key.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/half-a-character-before-another.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/half-a-character-twice.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/half-a-character-in-a-newer-version.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "valid/character-written-as-two-escapes.json"
+    },
+    {
+      "file": "bad/number-too-large.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/number-too-small.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/number-subnormal.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/number-too-large-in-a-newer-version.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "valid/smallest-numbers-read.json"
+    },
+    {
+      "file": "valid/smallest-numbers.json",
+      "readsAs": "valid/smallest-numbers-read.json"
+    },
+    {
+      "file": "valid/zero-with-an-exponent.json",
+      "readsAs": "valid/smallest-numbers-read.json"
+    },
+    {
+      "file": "bad/newer-version-depth-16.json",
+      "check": "version",
+      "problem": "newerVersion"
+    },
+    {
+      "file": "bad/newer-version-depth-17.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/width-zero.json",
+      "check": "photos",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/height-zero.json",
+      "check": "photos",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/width-below-zero.json",
+      "check": "photos",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "valid/smallest-photo.json"
+    },
+    {
+      "file": "valid/created-in-year-0000.json"
+    },
+    {
+      "file": "valid/created-in-year-9999.json"
+    },
+    {
+      "file": "valid/empty-month-read.json"
     }
   ]
 }
