@@ -189,7 +189,8 @@ class LibraryStore internal constructor(
         return try {
             // A change that changes nothing reads the file again and writes only when there is none.
             serializer.newOperation()
-            val library = checkNotNull(dataStore.updateData { it ?: emptyLibrary() })
+            // Only a file seen to be missing becomes an empty library. One that was there and gives nothing is a failure.
+            val library = checkNotNull(dataStore.updateData { it ?: if (existed) null else emptyLibrary() })
             if (!existed) syncAfterSave(andParent = true)
             LibraryState.Loaded(library)
         } catch (cancellation: CancellationException) {

@@ -668,6 +668,17 @@ abstract class LibraryStoreCases {
             assertEquals(5, fullReads)
         }
 
+    // The file goes between the store seeing it and DataStore's second read, which then gives no document.
+    @Test
+    fun aDocumentThatWasThereIsNeverReplacedByAnEmptyOne() =
+        run {
+            store().edit(withGoal("Run"))
+            val store = store()
+            onFullRead = { assertTrue(file.delete()) }
+            assertEquals(LibraryState.ReadFailed, store.load())
+            assertFalse(file.exists())
+        }
+
     // DataStore reads twice in the first operation of a process; only one copy is decoded.
     @Test
     fun theFirstLoadOfAProcessDecodesTheDocumentOnce() =
