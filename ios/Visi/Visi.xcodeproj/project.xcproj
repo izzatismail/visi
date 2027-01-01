@@ -49,6 +49,11 @@
           "product-name": "VisiDomain",
           "build-phase": { "build-phase": "frameworks" },
         },
+        {
+          "package": "VisiKit",
+          "product-name": "VisiDesign",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",

@@ -6,7 +6,15 @@ struct VisiApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(container: container)
+            #if DEBUG
+                if let gallery = DesignGallery.fromLaunchArguments() {
+                    gallery
+                } else {
+                    RootView(container: container)
+                }
+            #else
+                RootView(container: container)
+            #endif
         }
     }
 }

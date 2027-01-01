@@ -1,5 +1,6 @@
 """Tests for the repository check scripts. Run: python3 -m unittest discover -s scripts"""
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -14,6 +15,10 @@ SCRIPTS = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("check_strings", SCRIPTS / "check-strings.py")
 check_strings = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check_strings)
+
+spec = importlib.util.spec_from_file_location("check_shared", SCRIPTS / "check-shared.py")
+check_shared = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(check_shared)
 
 
 class CheckStringsTest(unittest.TestCase):
@@ -96,6 +101,53 @@ class CheckStringsTest(unittest.TestCase):
         self.assertTrue(any("not supported" in problem for problem in problems))
 
 
+class CheckSharedTest(unittest.TestCase):
+    def run_check(self, files, listed=None, extra_lines=()):
+        """files: name -> content. listed: name -> content whose checksum is approved (default: files)."""
+        with tempfile.TemporaryDirectory() as folder:
+            shared = Path(folder) / "shared"
+            for name, content in files.items():
+                path = shared / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+            shared.mkdir(exist_ok=True)
+            listed = files if listed is None else listed
+            lines = [f"{hashlib.sha256(content).hexdigest()}  {name}" for name, content in listed.items()]
+            (shared / "checksums.sha256").write_text("\n".join(["# comment", *lines, *extra_lines]) + "\n")
+            return check_shared.check(Path(folder))
+
+    def test_approved_files_pass(self):
+        self.assertEqual([], self.run_check({"fonts/a/b.ttf": b"1", "artwork/a.json": b"2"}))
+
+    def test_changed_file_fails(self):
+        problems = self.run_check({"artwork/a.json": b"new"}, listed={"artwork/a.json": b"old"})
+        self.assertEqual(["shared/artwork/a.json does not match its approved checksum"], problems)
+
+    def test_unlisted_file_fails_in_every_checked_folder(self):
+        for name in check_shared.FOLDERS:
+            problems = self.run_check({"fonts/ok": b"1", f"{name}/new": b"2"}, listed={"fonts/ok": b"1"})
+            self.assertEqual([f"shared/{name}/new is not in shared/checksums.sha256"], problems)
+
+    def test_missing_file_fails(self):
+        problems = self.run_check({"fonts/ok": b"1"}, listed={"fonts/ok": b"1", "fonts/gone": b"2"})
+        self.assertEqual(["shared/fonts/gone is listed but missing"], problems)
+
+    def test_fixtures_are_not_checked(self):
+        self.assertEqual([], self.run_check({"fonts/ok": b"1", "fixtures/new": b"2"}, listed={"fonts/ok": b"1"}))
+
+    def test_bad_lines_fail(self):
+        problems = self.run_check({"fonts/ok": b"1"}, extra_lines=["nonsense", f"{'0' * 64}  fonts/../x"])
+        self.assertEqual(2, len(problems))
+
+    def test_empty_list_or_no_list_fails(self):
+        self.assertEqual(["No approved files are listed"], self.run_check({}))
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIn("shared/checksums.sha256 is missing", check_shared.check(Path(folder)))
+
+    def test_this_repository_passes(self):
+        self.assertEqual([], check_shared.check(SCRIPTS.parent))
+
+
 class ChangedPlatformsTest(unittest.TestCase):
     def changed(self, *files):
         result = subprocess.run(
@@ -115,8 +167,11 @@ class ChangedPlatformsTest(unittest.TestCase):
         for path in ("shared/a.json", "scripts/a.sh", ".github/workflows/ci.yml"):
             self.assertEqual(["android=true", "ios=true"], self.changed(path), path)
 
+    def test_the_design_system_needs_both_because_the_token_tests_read_it(self):
+        self.assertEqual(["android=true", "ios=true"], self.changed("docs/02-design/DESIGN-SYSTEM.md"))
+
     def test_documents_need_neither(self):
-        self.assertEqual(["android=false", "ios=false"], self.changed("docs/android/DEVELOPMENT.md", "README.md"))
+        self.assertEqual(["android=false", "ios=false"], self.changed("docs/android/DEVELOPMENT.md", "docs/02-design/DESIGN.md", "README.md"))
 
 
 class ChangedPlatformsGitTest(unittest.TestCase):

@@ -14,11 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.izzatismail.visi.ui.design.VisiTheme
 
 /** The empty Month screen: year and month only. Its content comes with B05. */
 @Composable
@@ -33,11 +31,11 @@ fun MonthScreen(viewModel: MonthViewModel) {
         ) {
             Text(
                 text = viewModel.month.year.toString(),
-                style = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold),
+                style = VisiTheme.text.heading,
             )
             Text(
                 text = stringResource(monthNameRes(viewModel.month.month)),
-                style = TextStyle(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold),
+                style = VisiTheme.text.display,
                 textAlign = TextAlign.Center,
                 modifier =
                     Modifier

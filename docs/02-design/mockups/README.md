@@ -6,6 +6,8 @@
 
 Penpot file ID: `f58314f6-2d68-802a-8009-2a7b200a7d84`
 
+**Category artwork: Approved (2026-12-31), TASK-021** (design approval APR-065). The `Components` page holds an `art / *` component for each of the nine motifs, and the boards `category artwork` and `category artwork in placeholder` (career, money (a coin jar), family, learning, personal and other are new). These boards are not exported to `mobile/`, so the table below does not list them.
+
 Pages, in flow order: `Components`, `1 Setup`, `2 Month`, `3 Widget`, `4 Recap and video`, `5 Backup and settings`, `6 Save this month`, `7 Large text and dark` (renamed from `6 Large text and dark` by TASK-019). (Penpot lists `1 Setup` and `5 Backup and settings` at the end until the pages are dragged into order by hand; the plugin API cannot reorder pages.)
 
 Suffixes: app and widget screens `-light` / `-dark`; video theme screens and month pictures `-minimal` / `-warm` / `-dark`. Month pictures start with `save-month-picture-`.

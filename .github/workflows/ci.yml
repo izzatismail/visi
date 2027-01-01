@@ -63,6 +63,7 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts
           python3 scripts/check-strings.py
+          python3 scripts/check-shared.py
       - name: Source rules
         working-directory: android
         run: scripts/check-sources.sh
@@ -102,6 +103,7 @@ jobs:
         run: |
           python3 -m unittest discover -s scripts
           python3 scripts/check-strings.py
+          python3 scripts/check-shared.py
       - name: Source rules
         working-directory: ios
         run: scripts/check-sources.sh
