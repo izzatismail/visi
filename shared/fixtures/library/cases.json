@@ -710,6 +710,34 @@
     },
     {
       "file": "valid/empty-month-read.json"
+    },
+    {
+      "file": "bad/width-above-the-integer-limit.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/height-above-the-integer-limit.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/first-year-above-the-integer-limit.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "valid/width-at-the-integer-limit.json"
+    },
+    {
+      "file": "bad/version-beyond-64-bits.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/newer-version-at-the-64-bit-limit.json",
+      "check": "version",
+      "problem": "newerVersion"
     }
   ]
 }

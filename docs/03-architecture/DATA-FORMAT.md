@@ -61,9 +61,14 @@ Not included: whether cloud backup is on, setup done, suggestion shown, install 
 - `created` lies in the years 0000 to 9999.
 - A photo's `width` and `height` are at least 1. A smaller one fails the "Photos" row of the checks below (rule-breaking).
 - A month with nothing in it (no goal, photo or note) is left out when writing. A file that holds one is accepted, and the month is left out when it is read, whatever its layout. The checks run before that, so such a month still has to pass them.
+- `firstYear`, `width` and `height` above 2,147,483,647 or below -2,147,483,648 are "damaged".
+- A `version` above 9,223,372,036,854,775,807 is "damaged". Any other `version` above 1 is "newer version".
+- When an app creates the first document, `firstYear` is the phone's year, brought into 2000 to 2200 if it lies outside (a year before becomes 2000, a year after becomes 2200).
+- Which field-level check a file fails first, when it breaks more than one, is not specified. Each fixture breaks one.
 
 ## Strict check
 **Approved (2027-01-01), TASK-023.** Both apps run this on `library.json` before anything else reads it, on an import and when loading the stored document.
+When saving, an app may skip reading the stored document again in full, if it has read every byte of it and their SHA-256 equals that of a document it has already read in full without fault, or written itself, since it started. A load, a retry, an import and the first read after a start are always in full, and the checks on the changed library still run at every save.
 
 1. **Size:** at most 33,554,432 bytes (32 MB). A larger file is "too large", whatever else is wrong with it.
 2. **UTF-8:** valid UTF-8 (RFC 3629): no overlong form, no encoded surrogate, nothing above U+10FFFF. No byte order mark. No other encoding.
@@ -73,7 +78,7 @@ Not included: whether cloud backup is on, setup done, suggestion shown, install 
 6. **Half surrogates:** no string, key or value, holds an unpaired surrogate (`\ud800` to `\udfff` written as an escape without its partner).
 7. **Numbers out of range:** each number is read as an IEEE 754 double, rounded to nearest. It is refused if that is infinite, or if the number has a digit other than 0 before its exponent and the double is smaller in size than 2.2250738585072014e-308 (the smallest normal double; this includes zero). `1e999`, `1e-999` and `1e-320` are refused; `0e999` and `-0` are zero and accepted.
 
-Rules 2 to 7 are "damaged". Only then is the version header read (`format` and `version`): a higher `version` is "newer version", whatever other keys the file has. Unknown keys are refused after that. `version`, `firstYear`, `width` and `height` are written without a fraction or exponent; `1.0` is refused.
+Rules 2 to 7 are "damaged", also in a file of a newer version. Only then is the version header read (`format` and `version`): a higher `version` is "newer version", whatever other keys the file has. Unknown keys are refused after that. `version`, `firstYear`, `width` and `height` are written without a fraction or exponent; `1.0` is refused.
 
 ## Export file
 `Visi-YYYY-MM-DD.zip` with `library.json` and `photos/<file>.jpg`, stored without compression, no ZIP64.
