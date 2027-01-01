@@ -3,6 +3,8 @@ package com.izzatismail.visi.data.library
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.nullable
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -12,6 +14,7 @@ import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonPrimitive
 
 // library.json exactly as DATA-FORMAT.md writes it. A property with `?` may be absent; all others are required.
+// `null` is refused everywhere.
 
 /** What is read first, so a newer format is reported as newer whatever else it holds. */
 @Serializable
@@ -46,7 +49,7 @@ internal data class RemindersDocument(
 @Serializable
 internal data class MonthDocument(
     val month: String,
-    val goal: GoalDocument? = null,
+    @Serializable(with = OptionalGoalSerializer::class) val goal: GoalDocument? = null,
     val layout: LayoutName,
     val photos: List<PhotoDocument>,
     val picks: PicksDocument,
@@ -56,9 +59,12 @@ internal data class MonthDocument(
 @Serializable
 internal data class GoalDocument(
     val text: String,
-    val category: CategoryName? = null,
-    val result: ResultName? = null,
-)
+    @Serializable(with = OptionalCategorySerializer::class) val category: CategoryName? = null,
+    @Serializable(with = OptionalResultSerializer::class) val result: ResultName? = null,
+) {
+    // Prints nothing of the user's (PRI-3).
+    override fun toString(): String = "GoalDocument"
+}
 
 @Serializable
 internal enum class CategoryName {
@@ -130,7 +136,7 @@ internal data class CropDocument(
 @Serializable
 internal data class PicksDocument(
     // Absent when nothing is picked for the single view.
-    val single: String? = null,
+    @Serializable(with = OptionalTextSerializer::class) val single: String? = null,
     val grid2: List<String>,
     val grid3: List<String>,
 )
@@ -141,7 +147,37 @@ internal data class NoteDocument(
     val date: String,
     val text: String,
     val created: String,
-)
+) {
+    override fun toString(): String = "NoteDocument"
+}
+
+// A `?` type also accepts `null`. These let a property be absent and refuse `null`. An absent one never reaches them,
+// and with explicitNulls off a missing value is left out when writing.
+
+internal open class OptionalSerializer<T : Any>(
+    private val present: KSerializer<T>,
+) : KSerializer<T?> {
+    // Nullable, so that a `null` in the file is handed to deserialize.
+    override val descriptor: SerialDescriptor = present.nullable.descriptor
+
+    override fun deserialize(decoder: Decoder): T? {
+        require(decoder.decodeNotNullMark()) { "Null" }
+        return decoder.decodeSerializableValue(present)
+    }
+
+    override fun serialize(
+        encoder: Encoder,
+        value: T?,
+    ) = encoder.encodeSerializableValue(present, requireNotNull(value))
+}
+
+internal object OptionalGoalSerializer : OptionalSerializer<GoalDocument>(GoalDocument.serializer())
+
+internal object OptionalCategorySerializer : OptionalSerializer<CategoryName>(CategoryName.serializer())
+
+internal object OptionalResultSerializer : OptionalSerializer<ResultName>(ResultName.serializer())
+
+internal object OptionalTextSerializer : OptionalSerializer<String>(String.serializer())
 
 // The library's own number and true/false readers also take them in quotes ("5", "true"). These do not.
 

@@ -4,6 +4,7 @@ import com.izzatismail.visi.domain.model.CalendarMonth
 import com.izzatismail.visi.domain.model.Category
 import com.izzatismail.visi.domain.model.Crop
 import com.izzatismail.visi.domain.model.Goal
+import com.izzatismail.visi.domain.model.GoalResult
 import com.izzatismail.visi.domain.model.Layout
 import com.izzatismail.visi.domain.model.Library
 import com.izzatismail.visi.domain.model.MonthEntry
@@ -69,6 +70,7 @@ class LibraryChecksTest {
     fun aModelPrintsNoneOfTheUsersWords() {
         val month = empty.copy(goal = Goal("Private goal", Category.HEALTH, null), notes = listOf(note("Private note")))
         assertFalse(month.toString().contains("Private"))
+        assertEquals("Goal", Goal("Private goal", Category.HEALTH, GoalResult.PARTLY).toString())
     }
 
     private fun note(text: String) = Note("n", LocalDate.of(2026, 3, 1), text, Instant.EPOCH)

@@ -15,6 +15,7 @@ import com.izzatismail.visi.domain.rules.LibraryCheck
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -56,16 +57,23 @@ class LibraryJsonTest {
         assertFalse(text.contains("goal"))
         assertFalse(text.contains("null"))
         assertFalse(text.contains("single\":\"p"))
-        assert(text.contains(""""picks":{"grid2":[],"grid3":[]},"notes":[]"""))
-        assert(text.contains(""""time":"08:05""""))
+        assertTrue(text.contains(""""picks":{"grid2":[],"grid3":[]},"notes":[]"""))
+        assertTrue(text.contains(""""time":"08:05""""))
     }
 
     @Test
     fun aCropIsWrittenWithFourDecimalsAndATimeInWholeSeconds() {
         val note = Note("n", LocalDate.of(2026, 3, 1), "x", Instant.parse("2026-03-01T01:02:03.999Z"))
         val text = written(library(goal = null, notes = listOf(note), crop = Crop(1.0 / 3, 2.0 / 3, 1.23456)))
-        assert(text.contains(""""crop":{"x":0.3333,"y":0.6667,"zoom":1.2346}"""))
-        assert(text.contains(""""created":"2026-03-01T01:02:03Z""""))
+        assertTrue(text.contains(""""crop":{"x":0.3333,"y":0.6667,"zoom":1.2346}"""))
+        assertTrue(text.contains(""""created":"2026-03-01T01:02:03Z""""))
+    }
+
+    @Test
+    fun theDocumentClassesPrintNothingOfTheUsers() {
+        val goal = GoalDocument(secret, CategoryName.HEALTH, ResultName.PARTLY)
+        val note = NoteDocument("n", "2026-03-01", secret, "2026-03-01T00:00:00Z")
+        assertEquals("GoalDocument NoteDocument", "$goal $note")
     }
 
     @Test
@@ -75,7 +83,7 @@ class LibraryJsonTest {
         val wrongType = tooLong.replace("\"widgetHidden\":false", "\"widgetHidden\":\"$secret\"")
         for (document in listOf(broken, tooLong, wrongType)) {
             val result = LibraryJson.read { ByteArrayInputStream(document.encodeToByteArray()) }
-            assert(result is LibraryRead.Rejected)
+            assertTrue(result is LibraryRead.Rejected)
             assertFalse(result.toString().contains(secret))
         }
         assertEquals(

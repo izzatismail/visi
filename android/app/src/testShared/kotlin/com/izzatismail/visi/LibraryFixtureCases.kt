@@ -16,7 +16,10 @@ import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 
-/** `shared/fixtures/library`, which both apps run: `cases.json` says which check each file fails, if any. */
+/**
+ * `shared/fixtures/library`, which both apps run: `cases.json` says which check each file fails, if any. An accepted
+ * file with `readsAs` is read as that other file, for example with its months sorted.
+ */
 abstract class LibraryFixtureCases {
     /** The bytes of a file, by its path under `shared/fixtures`. */
     protected abstract fun fixture(path: String): ByteArray
@@ -25,6 +28,7 @@ abstract class LibraryFixtureCases {
         val file: String,
         val check: String?,
         val problem: String?,
+        val readsAs: String?,
     )
 
     protected fun libraryCases(): List<Case> =
@@ -39,6 +43,7 @@ abstract class LibraryFixtureCases {
                     file = case.getValue("file").jsonPrimitive.content,
                     check = case["check"]?.jsonPrimitive?.content,
                     problem = case["problem"]?.jsonPrimitive?.content,
+                    readsAs = case["readsAs"]?.jsonPrimitive?.content,
                 )
             }
 
@@ -68,8 +73,10 @@ abstract class LibraryFixtureCases {
             val library = (read(bytes) as LibraryRead.Loaded).library
             val written = ByteArrayOutputStream().also { LibraryJson.write(library, it) }.toByteArray()
             assertEquals(case.file, LibraryRead.Loaded(library), read(written))
-            // The same fields and values, so nothing is added, left out or renamed.
-            assertEquals(case.file, tree(bytes), tree(written))
+            // The same fields and values in the same order, so nothing is added, left out, renamed or moved.
+            val expected = case.readsAs?.let { fixture("library/$it") } ?: bytes
+            assertEquals(case.file, tree(expected), tree(written))
+            assertEquals(case.file, LibraryRead.Loaded(library), read(expected))
         }
     }
 

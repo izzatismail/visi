@@ -329,6 +329,125 @@
       "file": "bad/note-control-character.json",
       "check": "notes",
       "problem": "ruleBreaking"
+    },
+    {
+      "file": "valid/decomposed-goal.json"
+    },
+    {
+      "file": "valid/goal-with-outer-spaces.json"
+    },
+    {
+      "file": "valid/line-separator-in-a-note.json"
+    },
+    {
+      "file": "valid/empty-month.json"
+    },
+    {
+      "file": "valid/months-out-of-order-read.json"
+    },
+    {
+      "file": "valid/months-out-of-order.json",
+      "readsAs": "valid/months-out-of-order-read.json"
+    },
+    {
+      "file": "valid/crop-with-more-decimals-read.json"
+    },
+    {
+      "file": "valid/crop-with-more-decimals.json",
+      "readsAs": "valid/crop-with-more-decimals-read.json"
+    },
+    {
+      "file": "bad/photo-file-upper-case.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/photo-file-too-long.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/photo-id-empty.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/photo-id-not-ascii.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/note-id-empty.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/note-id-not-ascii.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/note-id-too-long.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "valid/longest-id.json"
+    },
+    {
+      "file": "bad/null-for-a-required-field.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/null-goal.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/null-category.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/null-result.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/null-single-pick.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/created-with-a-fraction.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/crop-x-below-0.json",
+      "check": "crop",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/crop-y-above-1.json",
+      "check": "crop",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/crop-x-just-above-1.json",
+      "check": "crop",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/goal-delete-character.json",
+      "check": "goal",
+      "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/goal-c1-control-character.json",
+      "check": "goal",
+      "problem": "ruleBreaking"
     }
   ]
 }

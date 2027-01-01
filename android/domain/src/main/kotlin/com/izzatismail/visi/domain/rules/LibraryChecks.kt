@@ -38,7 +38,8 @@ object LibraryChecks {
     val FIRST_YEARS = 2000..2200
     private const val YEARS_AFTER_FIRST = 200
 
-    private val photoFile = Regex("[0-9a-fA-F]{64}")
+    private val photoFile = Regex("[0-9a-f]{64}")
+    private val id = Regex("[A-Za-z0-9-]{1,64}")
 
     /** The first check [library] fails, in the order below, or null when it passes them all. */
     fun firstFailure(library: Library): LibraryCheck? {
@@ -57,11 +58,10 @@ object LibraryChecks {
 
     // A photo's file name becomes a path, and text with half a character cannot be written as UTF-8.
     private fun hasValidValues(month: MonthEntry): Boolean {
-        val texts =
-            listOfNotNull(month.goal?.text) +
-                month.photos.map { it.id } +
-                month.notes.flatMap { listOf(it.id, it.text) }
+        val ids = month.photos.map { it.id } + month.notes.map { it.id }
+        val texts = listOfNotNull(month.goal?.text) + month.notes.map { it.text }
         return month.photos.all { photoFile.matches(it.file) } &&
+            ids.all(id::matches) &&
             texts.none { text -> text.codePoints().anyMatch(TextRules::isSurrogate) }
     }
 

@@ -42,7 +42,8 @@ sealed interface LibraryRead {
 
 /**
  * Reads and writes library.json (DATA-FORMAT.md). It streams, so the document is never one String (ADR-003, P1).
- * Unknown keys, repeated keys and nesting depth are for the strict check that runs before [read].
+ * The strict check of DATA-FORMAT.md is not built yet. When it is, its size, UTF-8 and nesting depth checks come
+ * before the version is read, and its unknown key check after it, so a newer format is still reported as newer.
  */
 @OptIn(ExperimentalSerializationApi::class)
 object LibraryJson {
@@ -75,7 +76,7 @@ object LibraryJson {
 
                 else -> {
                     val library = open().use { json.decodeFromStream<LibraryDocument>(it) }.toLibrary()
-                    LibraryChecks.firstFailure(library)?.let(::reject) ?: LibraryRead.Loaded(library)
+                    LibraryChecks.firstFailure(library)?.let(::reject) ?: LibraryRead.Loaded(library.inExactForm())
                 }
             }
         } catch (rejection: Rejection) {
@@ -171,7 +172,7 @@ object LibraryJson {
                         settings.widgetHidden,
                     )
                 },
-            months = months.map { it.toDocument() },
+            months = months.oldestFirst().map { it.toDocument() },
         )
 
     private fun MonthEntry.toDocument() =
@@ -188,7 +189,7 @@ object LibraryJson {
             layout = LayoutName.valueOf(layout.name),
             photos =
                 photos.map {
-                    val crop = CropDocument(it.crop.x.rounded(), it.crop.y.rounded(), it.crop.zoom.rounded())
+                    val crop = with(it.crop.rounded()) { CropDocument(x, y, zoom) }
                     PhotoDocument(it.id, it.file, it.width.toLong(), it.height.toLong(), crop)
                 },
             picks = PicksDocument(picks.single, picks.grid2, picks.grid3),
@@ -199,6 +200,19 @@ object LibraryJson {
                 },
         )
 
+    // Only for a library that passed the checks: they judge a crop before it is rounded.
+    private fun Library.inExactForm() =
+        copy(
+            months =
+                months.oldestFirst().map { month ->
+                    month.copy(photos = month.photos.map { it.copy(crop = it.crop.rounded()) })
+                },
+        )
+
+    private fun List<MonthEntry>.oldestFirst() = sortedWith(compareBy({ it.month.year }, { it.month.month }))
+
     // A crop is stored with four decimals.
+    private fun Crop.rounded() = Crop(x.rounded(), y.rounded(), zoom.rounded())
+
     private fun Double.rounded() = (this * 10_000).roundToLong() / 10_000.0
 }

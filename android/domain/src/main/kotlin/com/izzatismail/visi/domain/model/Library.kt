@@ -48,7 +48,7 @@ data class Goal(
     val category: Category?,
     val result: GoalResult?,
 ) {
-    override fun toString(): String = "Goal(category=$category, result=$result)"
+    override fun toString(): String = "Goal"
 }
 
 enum class Category { HEALTH, CAREER, MONEY, FAMILY, LEARNING, TRAVEL, PERSONAL, OTHER }
