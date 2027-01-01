@@ -188,6 +188,7 @@ class LibraryStore internal constructor(
         }
         return try {
             // A change that changes nothing reads the file again and writes only when there is none.
+            serializer.newOperation()
             val library = checkNotNull(dataStore.updateData { it ?: emptyLibrary() })
             if (!existed) syncAfterSave(andParent = true)
             LibraryState.Loaded(library)
@@ -235,6 +236,7 @@ class LibraryStore internal constructor(
     // The checks run here, before every write (ADR-003, rule 7).
     private suspend fun commit(next: (Library?) -> Library): SaveResult =
         try {
+            serializer.newOperation()
             val stored =
                 dataStore.updateData { current ->
                     val changed = next(current)

@@ -31,11 +31,24 @@ cp "$apk" "$work/receiver.apk"
 ./gradlew --no-daemon -q :app:assembleDebug
 cp "$apk" "$work/app.apk"
 
+# How the emulator was, to put it back however this ends.
 transport="$(on_device bmgr list transports | sed -n 's/^ *\* //p')"
+backups="$(on_device bmgr enabled)"
+rooted=
+unroot() {
+  [ -n "$rooted" ] || return 0
+  run unroot >/dev/null
+  run wait-for-device
+  rooted=
+}
 finish() {
+  unroot || true
   on_device pm uninstall "$app" >/dev/null 2>&1 || true
   on_device settings delete secure backup_enable_d2d_test_mode >/dev/null 2>&1 || true
   [ -z "$transport" ] || on_device bmgr transport "$transport" >/dev/null 2>&1 || true
+  case "$backups" in
+    *disabled*) on_device bmgr enable false >/dev/null 2>&1 || true ;;
+  esac
   rm -rf "$work"
 }
 trap finish EXIT
@@ -63,14 +76,14 @@ on_device bmgr backupnow "$app" | tail -2
 
 expected="$(printf '%s\n' files/library/library.json "$photo" files/state/state.json | LC_ALL=C sort)"
 if [ "$api" -le 29 ]; then
+  [ "$(on_device id -u)" = 0 ] || rooted=yes
   run root >/dev/null
   run wait-for-device
   archive="/data/data/com.google.android.gms/files/migrate_dir/d2d_backup_data/${app}_temp"
   # The stored file has no end marker, so tar lists every entry and then reports a read error.
   found="$(on_device "tar -tvf $archive 2>/dev/null || true" | grep -v '^d' | awk '{print $NF}' |
     grep -v '/_manifest$' | sed "s,^apps/$app/f/,files/," | LC_ALL=C sort)"
-  run unroot >/dev/null
-  run wait-for-device
+  unroot
 else
   on_device pm uninstall "$app" >/dev/null
   # Google's documented steps: select the cloud transport again, then installing restores the transfer data.

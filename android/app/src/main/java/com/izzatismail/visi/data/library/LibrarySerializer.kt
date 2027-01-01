@@ -26,6 +26,9 @@ internal class LibraryRejectedException(
  * remembers only what it read in full without fault, or wrote itself; every library it is given to write has been
  * checked and is in its exact form.
  *
+ * In the first operation of a process DataStore reads the file twice. The second read takes the library the first
+ * one decoded, if the bytes are the same, so that a large document is not held twice.
+ *
  * [wrapOutput] and [onFullRead] are for tests, which make a write or a read fail and count the full reads.
  */
 internal class LibrarySerializer(
@@ -38,7 +41,12 @@ internal class LibrarySerializer(
     private class Remembered(
         val digest: ByteArray,
         val library: Library,
+        // The operation that read it in full; null when it was written.
+        val readIn: Int?,
     )
+
+    @Volatile
+    private var operation = 0
 
     @Volatile
     private var remembered: Remembered? = null
@@ -51,6 +59,11 @@ internal class LibrarySerializer(
     @Volatile
     var replacing = false
 
+    /** Called before each read or write the store asks DataStore for. */
+    fun newOperation() {
+        operation++
+    }
+
     // The reader goes over the bytes twice. Both times from this one open file, so they are the same bytes.
     // DataStore hands over a FileInputStream; the tests fail if it ever stops doing so.
     override suspend fun readFrom(input: InputStream): Library? {
@@ -61,7 +74,8 @@ internal class LibrarySerializer(
         }
         val file = (input as FileInputStream).channel
         val known = remembered
-        if (saving && known != null && MessageDigest.isEqual(known.digest, digestOf(input))) return known.library
+        val mayReuse = known != null && (saving || known.readIn == operation)
+        if (mayReuse && MessageDigest.isEqual(known.digest, digestOf(input))) return known.library
         onFullRead()
         val digests = mutableListOf<ByteArray>()
         val result =
@@ -80,7 +94,7 @@ internal class LibrarySerializer(
                 if (digests.size == 2 && MessageDigest.isEqual(digests[0], digests[1])) {
                     // The same library as before is given out as the same object, so that only one is held.
                     val library = known?.library?.takeIf { it == result.library } ?: result.library
-                    remembered = Remembered(digests[0], library)
+                    remembered = Remembered(digests[0], library, operation)
                     library
                 } else {
                     remembered = null
@@ -108,7 +122,7 @@ internal class LibrarySerializer(
         // Not closed: DataStore still has to sync the file.
         buffered.flush()
         // Should the commit still fail, the file keeps other bytes and this is never matched.
-        remembered = Remembered(digest.digest(), library)
+        remembered = Remembered(digest.digest(), library, readIn = null)
     }
 
     private fun sha256() = MessageDigest.getInstance("SHA-256")

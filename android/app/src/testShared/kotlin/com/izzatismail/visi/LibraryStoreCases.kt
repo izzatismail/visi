@@ -668,6 +668,19 @@ abstract class LibraryStoreCases {
             assertEquals(5, fullReads)
         }
 
+    // DataStore reads twice in the first operation of a process; only one copy is decoded.
+    @Test
+    fun theFirstLoadOfAProcessDecodesTheDocumentOnce() =
+        run {
+            store().edit(withGoal("Run"))
+            val store = store()
+            fullReads = 0
+            store.load()
+            assertEquals(1, fullReads)
+            store.load()
+            assertEquals(2, fullReads)
+        }
+
     @Test
     fun aFileChangedBetweenSavesIsReadInFullEvenAtTheSameSizeAndTime() =
         run {
