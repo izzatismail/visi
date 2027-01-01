@@ -1,0 +1,55 @@
+{
+  "format": "visi-library",
+  "version": 1,
+  "firstYear": 2026,
+  "settings": {
+    "reminders": {
+      "midMonth": true,
+      "monthEnd": true,
+      "firstNudge": true,
+      "time": "20:00"
+    },
+    "widgetHidden": false
+  },
+  "months": [
+    {
+      "month": "2026-03",
+      "goal": {
+        "text": "Run 5 km without stopping",
+        "category": "health",
+        "result": "achieved"
+      },
+      "layout": "grid3",
+      "photos": [
+        {
+          "id": "photo-0001",
+          "file": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "width": 2048,
+          "height": 1536,
+          "crop": {
+            "x": 0.5,
+            "y": 0.42,
+            "zoom": 1.2
+          }
+        }
+      ],
+      "picks": {
+        "single": "photo-0001",
+        "grid2": [
+          "photo-0001"
+        ],
+        "grid3": [
+          "photo-0001"
+        ]
+      },
+      "notes": [
+        {
+          "id": "note-0001",
+          "date": "2026-03-12",
+          "text": "Ran twice this week.",
+          "created": "2026-03-12T12:04:00Z"
+        }
+      ]
+    }
+  ]
+}

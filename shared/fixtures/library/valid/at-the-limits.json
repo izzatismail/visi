@@ -1,0 +1,178 @@
+{
+  "format": "visi-library",
+  "version": 1,
+  "firstYear": 2000,
+  "settings": {
+    "reminders": {
+      "midMonth": true,
+      "monthEnd": true,
+      "firstNudge": true,
+      "time": "20:00"
+    },
+    "widgetHidden": false
+  },
+  "months": [
+    {
+      "month": "2000-01",
+      "goal": {
+        "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "layout": "grid2",
+      "photos": [
+        {
+          "id": "photo-0001",
+          "file": "1111111111111111111111111111111111111111111111111111111111111111",
+          "width": 2048,
+          "height": 1536,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "zoom": 1
+          }
+        },
+        {
+          "id": "photo-0002",
+          "file": "2222222222222222222222222222222222222222222222222222222222222222",
+          "width": 2048,
+          "height": 1536,
+          "crop": {
+            "x": 1,
+            "y": 1,
+            "zoom": 8
+          }
+        },
+        {
+          "id": "photo-0003",
+          "file": "3333333333333333333333333333333333333333333333333333333333333333",
+          "width": 2048,
+          "height": 1536,
+          "crop": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1.0
+          }
+        },
+        {
+          "id": "photo-0004",
+          "file": "4444444444444444444444444444444444444444444444444444444444444444",
+          "width": 2048,
+          "height": 1536,
+          "crop": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1.0
+          }
+        },
+        {
+          "id": "photo-0005",
+          "file": "5555555555555555555555555555555555555555555555555555555555555555",
+          "width": 2048,
+          "height": 1536,
+          "crop": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1.0
+          }
+        },
+        {
+          "id": "photo-0006",
+          "file": "6666666666666666666666666666666666666666666666666666666666666666",
+          "width": 2048,
+          "height": 1536,
+          "crop": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1.0
+          }
+        },
+        {
+          "id": "photo-0007",
+          "file": "7777777777777777777777777777777777777777777777777777777777777777",
+          "width": 2048,
+          "height": 1536,
+          "crop": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1.0
+          }
+        },
+        {
+          "id": "photo-0008",
+          "file": "8888888888888888888888888888888888888888888888888888888888888888",
+          "width": 2048,
+          "height": 1536,
+          "crop": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1.0
+          }
+        },
+        {
+          "id": "photo-0009",
+          "file": "9999999999999999999999999999999999999999999999999999999999999999",
+          "width": 2048,
+          "height": 1536,
+          "crop": {
+            "x": 0.5,
+            "y": 0.5,
+            "zoom": 1.0
+          }
+        }
+      ],
+      "picks": {
+        "single": "photo-0009",
+        "grid2": [
+          "photo-0001",
+          "photo-0002",
+          "photo-0003",
+          "photo-0004"
+        ],
+        "grid3": [
+          "photo-0001",
+          "photo-0002",
+          "photo-0003",
+          "photo-0004",
+          "photo-0005",
+          "photo-0006",
+          "photo-0007",
+          "photo-0008"
+        ]
+      },
+      "notes": [
+        {
+          "id": "note-0001",
+          "date": "2000-01-31",
+          "text": "abcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghi\nabcdefghij",
+          "created": "2000-01-31T12:04:00Z"
+        },
+        {
+          "id": "note-0002",
+          "date": "2000-01-01",
+          "text": "a\r\nb",
+          "created": "2000-01-01T12:04:00Z"
+        }
+      ]
+    },
+    {
+      "month": "2200-12",
+      "goal": {
+        "text": "\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe\ud83c\uddf2\ud83c\uddfe",
+        "result": "notYet"
+      },
+      "layout": "single",
+      "photos": [],
+      "picks": {
+        "grid2": [],
+        "grid3": []
+      },
+      "notes": [
+        {
+          "id": "note-0003",
+          "date": "2200-12-31",
+          "text": "Ran twice this week.",
+          "created": "2200-12-31T12:04:00Z"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 /// One month of one year. `month` runs from 1 (January) to 12 (December).
-public struct CalendarMonth: Equatable, Sendable {
+public struct CalendarMonth: Hashable, Sendable {
     public let year: Int
     public let month: Int
 

@@ -1,0 +1,136 @@
+{
+  "format": "visi-library",
+  "version": 1,
+  "firstYear": 2026,
+  "settings": {
+    "reminders": {
+      "midMonth": true,
+      "monthEnd": true,
+      "firstNudge": true,
+      "time": "20:00"
+    },
+    "widgetHidden": false
+  },
+  "months": [
+    {
+      "month": "2026-01",
+      "goal": {
+        "text": "Goal",
+        "category": "health",
+        "result": "achieved"
+      },
+      "layout": "single",
+      "photos": [],
+      "picks": {
+        "grid2": [],
+        "grid3": []
+      },
+      "notes": []
+    },
+    {
+      "month": "2026-02",
+      "goal": {
+        "text": "Goal",
+        "category": "career",
+        "result": "partly"
+      },
+      "layout": "single",
+      "photos": [],
+      "picks": {
+        "grid2": [],
+        "grid3": []
+      },
+      "notes": []
+    },
+    {
+      "month": "2026-03",
+      "goal": {
+        "text": "Goal",
+        "category": "money",
+        "result": "notYet"
+      },
+      "layout": "single",
+      "photos": [],
+      "picks": {
+        "grid2": [],
+        "grid3": []
+      },
+      "notes": []
+    },
+    {
+      "month": "2026-04",
+      "goal": {
+        "text": "Goal",
+        "category": "family",
+        "result": "achieved"
+      },
+      "layout": "single",
+      "photos": [],
+      "picks": {
+        "grid2": [],
+        "grid3": []
+      },
+      "notes": []
+    },
+    {
+      "month": "2026-05",
+      "goal": {
+        "text": "Goal",
+        "category": "learning",
+        "result": "partly"
+      },
+      "layout": "single",
+      "photos": [],
+      "picks": {
+        "grid2": [],
+        "grid3": []
+      },
+      "notes": []
+    },
+    {
+      "month": "2026-06",
+      "goal": {
+        "text": "Goal",
+        "category": "travel",
+        "result": "notYet"
+      },
+      "layout": "single",
+      "photos": [],
+      "picks": {
+        "grid2": [],
+        "grid3": []
+      },
+      "notes": []
+    },
+    {
+      "month": "2026-07",
+      "goal": {
+        "text": "Goal",
+        "category": "personal",
+        "result": "achieved"
+      },
+      "layout": "single",
+      "photos": [],
+      "picks": {
+        "grid2": [],
+        "grid3": []
+      },
+      "notes": []
+    },
+    {
+      "month": "2026-08",
+      "goal": {
+        "text": "Goal",
+        "category": "other",
+        "result": "partly"
+      },
+      "layout": "single",
+      "photos": [],
+      "picks": {
+        "grid2": [],
+        "grid3": []
+      },
+      "notes": []
+    }
+  ]
+}

@@ -48,6 +48,15 @@ UTF-8 JSON. Sample data:
 
 Not included: whether cloud backup is on, setup done, suggestion shown, install ID, recap choices. Recap choices are not kept after the recap is left (the PRD does not ask for it). The choices for a month picture are also not kept (SAV-18), so "Save this month" does not change this format (**Approved (2026-12-30), TASK-019**, [ADR-008](decisions/ADR-008-month-picture.md)).
 
+## Exact form
+**Approved (2027-01-01), TASK-022.** Where this section is more exact than the table above, it applies. The version stays 1.
+
+- `photos`, `picks`, `grid2`, `grid3` and `notes` are always written, as `[]` when empty. Only `goal`, `category`, `result` and `picks.single` may be absent. `null` is refused everywhere.
+- `created` is `YYYY-MM-DDTHH:MM:SSZ`.
+- Months are written oldest first. A file with its months in another order is accepted and sorted.
+- A photo's `file` is lower-case hex.
+- A photo or note `id` is 1 to 64 ASCII letters, digits or hyphens.
+
 ## Export file
 `Visi-YYYY-MM-DD.zip` with `library.json` and `photos/<file>.jpg`, stored without compression, no ZIP64.
 
