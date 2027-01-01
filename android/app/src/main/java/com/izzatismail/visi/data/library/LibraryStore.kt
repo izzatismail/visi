@@ -2,7 +2,6 @@ package com.izzatismail.visi.data.library
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
-import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import com.izzatismail.visi.domain.model.Library
 import com.izzatismail.visi.domain.model.ReminderSettings
 import com.izzatismail.visi.domain.model.Settings
@@ -16,7 +15,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -39,7 +37,8 @@ fun interface ExclusiveSession {
  * [directory] is that folder; [scope] lives as long as the app, so a save outlives the screen that asked for it.
  *
  * DataStore's own copy is not trusted: it keeps a new value before the file is renamed, so it can hold one that
- * was never stored. Every read here goes to the file.
+ * was never stored. Every read here goes to the file: [load], a snapshot and clean-up read it in full, and a save
+ * reads every byte of it, skipping only the decoding of bytes already known (see [LibrarySerializer]).
  */
 class LibraryStore internal constructor(
     private val directory: File,
@@ -48,7 +47,7 @@ class LibraryStore internal constructor(
     private val setupDone: suspend () -> Boolean,
     private val folderSync: FolderSync,
     private val onSavedWithoutSync: () -> Unit,
-    serializer: LibrarySerializer,
+    private val serializer: LibrarySerializer,
 ) : LibraryRepository {
     constructor(
         directory: File,
@@ -69,41 +68,42 @@ class LibraryStore internal constructor(
     private val startMutex = Mutex()
     private var started = false
 
-    // Set only inside an exclusive run, to let DataStore write over a document it cannot read.
-    @Volatile
-    private var replacement: Library? = null
-
     private val dataStore: DataStore<Library?> =
         DataStoreFactory.create(
             serializer = serializer,
-            corruptionHandler = ReplaceFileCorruptionHandler { corruption -> replacement ?: throw corruption },
             scope = scope,
             produceFile = { file },
         )
 
-    override suspend fun load(): LibraryState =
-        inApp {
+    override suspend fun load(): LibraryState {
+        gate.checkOutside()
+        return inApp {
             start()
             gate.edit { read() }
         }
+    }
 
-    override suspend fun edit(change: (Library) -> Library): SaveResult =
-        inApp {
+    override suspend fun edit(change: (Library) -> Library): SaveResult {
+        gate.checkOutside()
+        return inApp {
             start()
             gate.edit { save(change) }
         }
+    }
 
     /**
      * Runs a backup with one snapshot of the library. Edits go on meanwhile; photo files stay. A restore or Delete
      * all cancels it. Null, and [block] does not run, when the document cannot be read: nothing is then uploaded.
      */
     suspend fun <T : Any> backUp(block: suspend (Library) -> T): T? {
+        gate.checkOutside()
         start()
         return gate.backup { snapshot()?.let { block(it) } }
     }
 
     /** Like [backUp], for an export, which nothing cancels. */
     suspend fun <T : Any> export(block: suspend (Library) -> T): T? {
+        gate.checkOutside()
         start()
         return gate.session { snapshot()?.let { block(it) } }
     }
@@ -113,6 +113,7 @@ class LibraryStore internal constructor(
      * the document cannot be read. Change the document with the session, never with [edit].
      */
     suspend fun <T : Any> importing(block: suspend ImportSession.() -> T): T? {
+        gate.checkOutside()
         start()
         return gate.session {
             val session = ImportSession { change -> toTheEnd { gate.write { save(change) } } }
@@ -125,6 +126,7 @@ class LibraryStore internal constructor(
      * other change until [block] is done.
      */
     suspend fun <T> exclusively(block: suspend ExclusiveSession.() -> T): T {
+        gate.checkOutside()
         start()
         return gate.exclusive {
             val session = ExclusiveSession { library -> toTheEnd { replace(library) } }
@@ -136,8 +138,9 @@ class LibraryStore internal constructor(
      * Deletes the photo files the document does not name (ADR-003, rule 6 and P3). Only when there is no session,
      * the document loads, and its folder can be synced now. Returns how many were deleted.
      */
-    suspend fun cleanUpPhotos(): Int =
-        inApp {
+    suspend fun cleanUpPhotos(): Int {
+        gate.checkOutside()
+        return inApp {
             start()
             gate.cleanUp {
                 val library = (read() as? LibraryState.Loaded)?.library
@@ -145,10 +148,11 @@ class LibraryStore internal constructor(
                     0
                 } else {
                     val named = library.months.flatMapTo(HashSet()) { month -> month.photos.map { "${it.file}.jpg" } }
-                    photoFiles().count { photoName.matches(it.name) && it.name !in named && it.delete() }
+                    photoFiles().orEmpty().count { photoName.matches(it.name) && it.name !in named && it.delete() }
                 }
             } ?: 0
         }
+    }
 
     // On the app's scope, so that a caller who goes away does not stop a write.
     private suspend fun <T> inApp(block: suspend () -> T): T = scope.async { block() }.await()
@@ -166,19 +170,25 @@ class LibraryStore internal constructor(
             }
         }
 
-    private fun photoFiles(): List<File> = photos.listFiles()?.filter { it.isFile }.orEmpty()
+    // Null when the folder is there and cannot be listed, which is not the same as holding no photos.
+    private fun photoFiles(): List<File>? {
+        if (!photos.exists()) return emptyList()
+        return photos.listFiles()?.filter { it.isFile }
+    }
 
     private suspend fun snapshot(): Library? = inApp { gate.write { (read() as? LibraryState.Loaded)?.library } }
 
     // Only under the writer lock, like everything below.
     private suspend fun read(): LibraryState {
         val existed = file.exists()
-        if (!existed && (setupDone() || photoFiles().any { it.name.endsWith(".jpg") })) return LibraryState.Missing
+        if (!existed) {
+            if (setupDone()) return LibraryState.Missing
+            val found = photoFiles() ?: return LibraryState.ReadFailed
+            if (found.any { it.name.endsWith(".jpg") }) return LibraryState.Missing
+        }
         return try {
             // A change that changes nothing reads the file again and writes only when there is none.
-            val onDisk = checkNotNull(dataStore.updateData { it ?: emptyLibrary() })
-            // DataStore holds a copy of its own. When it is the same, give that one out, so only one is kept.
-            val library = dataStore.data.first()?.takeIf { it == onDisk } ?: onDisk
+            val library = checkNotNull(dataStore.updateData { it ?: emptyLibrary() })
             if (!existed) syncAfterSave(andParent = true)
             LibraryState.Loaded(library)
         } catch (cancellation: CancellationException) {
@@ -200,17 +210,21 @@ class LibraryStore internal constructor(
     private suspend fun save(change: (Library) -> Library): SaveResult {
         // Creates the document at the first start, and refuses to make one up in place of a missing one.
         if (!file.exists() && read() !is LibraryState.Loaded) return SaveResult.Failed
-        return commit { current -> change(checkNotNull(current)) }
+        serializer.saving = true
+        return try {
+            commit { current -> change(checkNotNull(current)) }
+        } finally {
+            serializer.saving = false
+        }
     }
 
+    // The old document is not read, so one that is damaged, newer, unreadable or too large is replaced all the same.
     private suspend fun replace(library: Library): SaveResult {
-        // Before DataStore can take it: over an unreadable document it writes the replacement without asking again.
-        LibraryChecks.firstFailure(library)?.let { return SaveResult.Refused(it) }
-        replacement = LibraryJson.exactForm(library)
+        serializer.replacing = true
         return try {
             commit { library }
         } finally {
-            replacement = null
+            serializer.replacing = false
         }
     }
 
@@ -250,12 +264,17 @@ class LibraryStore internal constructor(
     }
 
     // What the app writes at its first start: this year, every reminder on at 8pm, the widget not hidden.
-    private fun emptyLibrary() =
-        Library(
-            firstYear = clock.today().year.coerceIn(LibraryChecks.FIRST_YEARS),
-            settings = Settings(ReminderSettings(true, true, true, LocalTime.of(20, 0)), widgetHidden = false),
-            months = emptyList(),
-        )
+    private fun emptyLibrary(): Library {
+        val library =
+            Library(
+                firstYear = clock.today().year.coerceIn(LibraryChecks.FIRST_YEARS),
+                settings = Settings(ReminderSettings(true, true, true, LocalTime.of(20, 0)), widgetHidden = false),
+                months = emptyList(),
+            )
+        // Checked and in exact form, like everything that is written.
+        check(LibraryChecks.firstFailure(library) == null)
+        return LibraryJson.exactForm(library)
+    }
 
     private companion object {
         const val FILE = "library.json"

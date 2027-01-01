@@ -26,6 +26,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
+import java.util.Collections
 import java.util.Locale
 import kotlin.math.roundToLong
 
@@ -206,6 +207,8 @@ object LibraryJson {
      * [library] as it reads back after being written: empty months left out, months oldest first, crops with four
      * decimals, times to the minute and moments to the second. Only for a library that passed the checks: they judge
      * a crop before it is rounded.
+     *
+     * Every list in the result is its own and cannot be changed, so whoever keeps the result can trust it.
      */
     fun exactForm(library: Library): Library {
         val reminders = library.settings.reminders
@@ -215,14 +218,29 @@ object LibraryJson {
                     reminders = reminders.copy(time = reminders.time.truncatedTo(ChronoUnit.MINUTES)),
                 ),
             months =
-                library.months.asStored().map { month ->
-                    month.copy(
-                        photos = month.photos.map { it.copy(crop = it.crop.rounded()) },
-                        notes = month.notes.map { it.inWholeSeconds() },
-                    )
-                },
+                library.months
+                    .asStored()
+                    .map { month ->
+                        month.copy(
+                            photos = month.photos.map { it.copy(crop = it.crop.rounded()) }.frozen(),
+                            picks =
+                                month.picks.copy(
+                                    grid2 =
+                                        month.picks.grid2
+                                            .toList()
+                                            .frozen(),
+                                    grid3 =
+                                        month.picks.grid3
+                                            .toList()
+                                            .frozen(),
+                                ),
+                            notes = month.notes.map { it.inWholeSeconds() }.frozen(),
+                        )
+                    }.frozen(),
         )
     }
+
+    private fun <T> List<T>.frozen(): List<T> = Collections.unmodifiableList(this)
 
     // A month with nothing in it is left out (DATA-FORMAT.md).
     private fun List<MonthEntry>.asStored() =

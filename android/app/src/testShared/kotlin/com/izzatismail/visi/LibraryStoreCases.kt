@@ -24,16 +24,23 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -48,6 +55,7 @@ import java.io.File
 import java.io.FilterOutputStream
 import java.io.IOException
 import java.io.OutputStream
+import java.io.RandomAccessFile
 import java.time.Instant
 import java.time.LocalDate
 import java.util.concurrent.CountDownLatch
@@ -76,6 +84,10 @@ abstract class LibraryStoreCases {
     // Stands for a full disk and the like: runs around the bytes of each write.
     private var onWrite: () -> Unit = {}
     private var onFlush: () -> Unit = {}
+
+    // Runs before each full read of the document, which a save of unchanged bytes does not need.
+    private var onFullRead: () -> Unit = {}
+    private var fullReads = 0
 
     private val scopes = mutableListOf<CoroutineScope>()
 
@@ -117,7 +129,11 @@ abstract class LibraryStoreCases {
                 syncWorks && realSync.sync(it)
             },
             onSavedWithoutSync = { unsyncedSaves++ },
-            serializer = LibrarySerializer(maxBytes, ::faulty),
+            serializer =
+                LibrarySerializer(maxBytes, ::faulty) {
+                    fullReads++
+                    onFullRead()
+                },
         )
     }
 
@@ -418,16 +434,42 @@ abstract class LibraryStoreCases {
             assertFalse(photo!!.exists())
         }
 
+    // Runs [block] while a session of the given kind is open, from outside that session.
+    private suspend fun CoroutineScope.during(
+        open: suspend (suspend () -> Unit) -> Unit,
+        block: suspend () -> Unit,
+    ) {
+        val opened = CompletableDeferred<Unit>()
+        val close = CompletableDeferred<Unit>()
+        val session =
+            launch {
+                open {
+                    opened.complete(Unit)
+                    close.await()
+                }
+            }
+        opened.await()
+        block()
+        close.complete(Unit)
+        session.join()
+    }
+
+    private fun sessions(store: LibraryStore): Map<String, suspend (suspend () -> Unit) -> Unit> =
+        mapOf(
+            "backup" to { body -> store.backUp { body() } },
+            "export" to { body -> store.export { body() } },
+            "import" to { body -> store.importing { body() } },
+        )
+
     @Test
     fun cleanUpDoesNotRunDuringABackupExportOrImport() =
         run {
             val store = store()
             store.load()
             val unnamed = photoFile(hashB)
-            store.backUp { assertEquals(0, store.cleanUpPhotos()) }
-            store.export { assertEquals(0, store.cleanUpPhotos()) }
-            store.importing { assertEquals(0, store.cleanUpPhotos()) }
-            store.exclusively { assertTrue(unnamed.exists()) }
+            for ((name, open) in sessions(store)) {
+                during(open) { assertEquals(name, 0, store.cleanUpPhotos()) }
+            }
             assertTrue(unnamed.exists())
             assertEquals(1, store.cleanUpPhotos())
         }
@@ -437,19 +479,276 @@ abstract class LibraryStoreCases {
         run {
             val store = store()
             store.edit(withGoal("Before"))
-            store.backUp { snapshot ->
+            val snapshot = CompletableDeferred<Library>()
+            during({ body ->
+                store.backUp {
+                    snapshot.complete(it)
+                    body()
+                }
+            }) {
                 assertTrue(store.edit(withGoal("During a backup")) is SaveResult.Saved)
-                assertEquals(
-                    "Before",
-                    snapshot.months
-                        .single()
-                        .goal
-                        ?.text,
-                )
             }
-            store.export { assertTrue(store.edit(withGoal("During an export")) is SaveResult.Saved) }
+            assertEquals(
+                "Before",
+                snapshot
+                    .await()
+                    .months
+                    .single()
+                    .goal
+                    ?.text,
+            )
+            during({ body -> store.export { body() } }) {
+                assertTrue(store.edit(withGoal("During an export")) is SaveResult.Saved)
+            }
             store.importing { assertTrue(edit(withGoal("By the import")) is SaveResult.Saved) }
             assertEquals("By the import", store.goal())
+        }
+
+    @Test
+    fun enteringTheStoreAgainFromASessionFailsAtOnce() =
+        run {
+            val store = store()
+            store.load()
+            val calls =
+                mapOf<String, suspend () -> Unit>(
+                    "load" to { store.load() },
+                    "edit" to { store.edit(withGoal("Run")) },
+                    "clean-up" to { store.cleanUpPhotos() },
+                    "backup" to { store.backUp { } },
+                    "export" to { store.export { } },
+                    "import" to { store.importing { } },
+                    "exclusive" to { store.exclusively { } },
+                    // A coroutine started inside is still inside.
+                    "child" to { coroutineScope { async { store.load() }.await() } },
+                )
+            val inside =
+                sessions(store) + ("restore" to { body: suspend () -> Unit -> store.exclusively { body() } })
+            for ((kind, open) in inside) {
+                for ((name, call) in calls) {
+                    var failure: Throwable? = null
+                    open { failure = runCatching { call() }.exceptionOrNull() }
+                    assertTrue("$name inside $kind: $failure", failure is IllegalStateException)
+                }
+            }
+            // Nothing is left held.
+            assertTrue(store.edit(withGoal("Run")) is SaveResult.Saved)
+        }
+
+    @Test
+    fun aCancelledBackupStaysASessionUntilItsWorkHasEnded() =
+        run {
+            val store = store()
+            store.load()
+            val unnamed = photoFile(hashB)
+            val working = CompletableDeferred<Unit>()
+            val finish = CompletableDeferred<Unit>()
+            var finished = false
+            val caller =
+                launch {
+                    store.backUp {
+                        // Work that does not stop when asked to.
+                        withContext(NonCancellable) {
+                            working.complete(Unit)
+                            finish.await()
+                            finished = true
+                        }
+                    }
+                }
+            working.await()
+            caller.cancel()
+            delay(100)
+            assertEquals(0, store.cleanUpPhotos())
+            assertTrue(unnamed.exists())
+            val restore = async { store.exclusively { finished } }
+            delay(200)
+            assertFalse(restore.isCompleted)
+            finish.complete(Unit)
+            assertTrue(restore.await())
+            assertEquals(1, store.cleanUpPhotos())
+        }
+
+    @Test
+    fun cleanUpWaitsForARestoreAndThenKeepsWhatItNames() =
+        run {
+            val store = store()
+            val restored = store.stored().copy(months = listOf(month(photo = hashA)))
+            val named = photoFile(hashA)
+            val unnamed = photoFile(hashB)
+            val cleanUp = async(start = CoroutineStart.LAZY) { store.cleanUpPhotos() }
+            store.exclusively {
+                cleanUp.start()
+                delay(200)
+                assertFalse(cleanUp.isCompleted)
+                assertTrue(replace(restored) is SaveResult.Saved)
+            }
+            assertEquals(1, cleanUp.await())
+            assertTrue(named.exists())
+            assertFalse(unnamed.exists())
+        }
+
+    @Test
+    fun aPhotoFolderThatCannotBeListedIsNotTakenForAnEmptyOne() {
+        photos.mkdirs()
+        photos.setReadable(false)
+        try {
+            run {
+                val store = store()
+                assertEquals(LibraryState.ReadFailed, store.load())
+                assertEquals(SaveResult.Failed, store.edit(withGoal("Run")))
+                assertEquals(0, store.cleanUpPhotos())
+                assertFalse(file.exists())
+            }
+        } finally {
+            photos.setReadable(true)
+        }
+    }
+
+    @Test
+    fun aRestoreReplacesADocumentTooLargeForTheMemoryOrNotReadable() {
+        for (case in listOf("out of memory", "read error", "too large")) {
+            run {
+                val library = store().stored().copy(months = listOf(month(goal = "Restored")))
+                store().edit(withGoal("Old".repeat(20)))
+                val store = store()
+                when (case) {
+                    // Past the format's limit without holding that much in memory.
+                    "too large" -> RandomAccessFile(file, "rw").use { it.setLength(StrictJson.MAX_BYTES + 1) }
+
+                    "out of memory" -> onFullRead = { throw OutOfMemoryError() }
+
+                    "read error" -> onFullRead = { throw IOException("Input/output error") }
+                }
+                val unread =
+                    if (case == "too large") LibraryState.Rejected(LibraryCheck.SIZE) else LibraryState.ReadFailed
+                assertEquals(case, unread, store.load())
+                assertEquals(case, SaveResult.Failed, store.edit(withGoal("Edit")))
+                assertTrue(case, store.exclusively { replace(library) } is SaveResult.Saved)
+                onFullRead = {}
+                assertEquals(case, library, store.stored())
+                assertTrue(case, store.edit(withGoal("After")) is SaveResult.Saved)
+            }
+        }
+    }
+
+    // A limit, not a wish: DataStore opens the file before the serializer can say it need not be read.
+    @Test
+    fun aDocumentThatCannotEvenBeOpenedIsLeftAsItIs() =
+        run {
+            val library = store().stored()
+            val before = file.readBytes()
+            file.setReadable(false)
+            try {
+                val store = store()
+                assertEquals(LibraryState.ReadFailed, store.load())
+                assertEquals(SaveResult.Failed, store.exclusively { replace(library) })
+            } finally {
+                file.setReadable(true)
+            }
+            assertArrayEquals(before, file.readBytes())
+        }
+
+    @Test
+    fun aSaveDoesNotDecodeBytesItAlreadyKnowsAndALoadAlwaysDoes() =
+        run {
+            store().edit(withGoal("Run"))
+            val store = store()
+            fullReads = 0
+            // The first read of a process is a full one.
+            store.edit(withGoal("One"))
+            assertEquals(1, fullReads)
+            store.edit(withGoal("Two"))
+            store.edit(withGoal("Three"))
+            assertEquals(1, fullReads)
+            assertEquals("Three", store.goal())
+            store.load()
+            assertEquals(3, fullReads)
+            store.export { }
+            assertEquals(4, fullReads)
+            store.importing { edit(withGoal("Four")) }
+            assertEquals(5, fullReads)
+        }
+
+    @Test
+    fun aFileChangedBetweenSavesIsReadInFullEvenAtTheSameSizeAndTime() =
+        run {
+            val store = store()
+            store.edit(withGoal("Run"))
+            val time = file.lastModified()
+
+            fun change(
+                old: String,
+                new: String,
+            ) {
+                val size = file.length()
+                file.writeText(file.readText().replace(old, new))
+                assertEquals(size, file.length())
+                file.setLastModified(time)
+            }
+
+            change("\"Run\"", "\"Sun\"")
+            fullReads = 0
+            val saved = store.edit { it.copy(settings = it.settings.copy(widgetHidden = true)) } as SaveResult.Saved
+            assertEquals(1, fullReads)
+            assertEquals(
+                "Sun",
+                saved.library.months
+                    .single()
+                    .goal
+                    ?.text,
+            )
+
+            change("\"months\"", "\"mouths\"")
+            val damaged = file.readText()
+            assertEquals(SaveResult.Failed, store.edit(withGoal("Lost")))
+            assertEquals(damaged, file.readText())
+        }
+
+    @Test
+    fun whatASaveKeepsInMemoryIsWhatAFullReadGives() {
+        val accepted =
+            Json
+                .parseToJsonElement(fixture("library/cases.json").decodeToString())
+                .jsonObject
+                .getValue("cases")
+                .jsonArray
+                .map { it.jsonObject }
+                .filter { "check" !in it }
+                .map { it.getValue("file").jsonPrimitive.content }
+        assertTrue(accepted.size > 10)
+        run {
+            val store = store()
+            for (name in accepted) {
+                val bytes = fixture("library/$name")
+                val library = (LibraryJson.read { bytes.inputStream() } as LibraryRead.Loaded).library
+                assertTrue(name, store.exclusively { replace(library) } is SaveResult.Saved)
+                fullReads = 0
+                val kept = (store.edit { it } as SaveResult.Saved).library
+                assertEquals(name, 0, fullReads)
+                assertEquals(name, LibraryRead.Loaded(kept), LibraryJson.read { file.inputStream() })
+                assertEquals(name, library, kept)
+            }
+        }
+    }
+
+    @Test
+    fun whatTheStoreKeepsCannotBeChangedFromOutside() =
+        run {
+            val store = store()
+            val picks = mutableListOf("p3")
+            val months = mutableListOf(month(photo = hashA).copy(picks = Picks(null, picks, picks)))
+            val saved = (store.edit { it.copy(months = months) } as SaveResult.Saved).library
+            picks.add("not a photo")
+            months.clear()
+            assertEquals(
+                listOf("p3"),
+                saved.months
+                    .single()
+                    .picks.grid2,
+            )
+            val kept = store.stored()
+            for (list in listOf(kept.months, kept.months[0].photos, kept.months[0].picks.grid2, kept.months[0].notes)) {
+                assertThrows(UnsupportedOperationException::class.java) { (list as MutableList<*>).clear() }
+            }
         }
 
     @Test
