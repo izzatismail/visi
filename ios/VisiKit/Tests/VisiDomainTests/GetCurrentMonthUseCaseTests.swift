@@ -3,21 +3,28 @@ import Testing
 import VisiDomain
 
 struct GetCurrentMonthUseCaseTests {
-    /// 2026-12-31 20:00 UTC, which is already January 2027 in Kuala Lumpur.
-    private let newYearsEve = Date(timeIntervalSince1970: 1_798_747_200)
+    private struct FixedClock: VisiDomain.Clock {
+        let year: Int
+        let month: Int
+        let day: Int
 
-    private func month(in zone: String) throws -> CalendarMonth {
-        let timeZone = try #require(TimeZone(identifier: zone))
-        let now = newYearsEve
-        return GetCurrentMonthUseCase(now: { now }, timeZone: { timeZone })()
+        func now() -> Date { Date(timeIntervalSince1970: 0) }
+        func today() -> LocalDate { LocalDate(year: year, month: month, day: day)! }
     }
 
-    @Test func givesTheYearAndMonthOfNow() throws {
-        #expect(try month(in: "UTC") == CalendarMonth(year: 2026, month: 12))
+    @Test func givesTheMonthOfToday() {
+        let useCase = GetCurrentMonthUseCase(clock: FixedClock(year: 2026, month: 3, day: 31))
+        #expect(useCase() == CalendarMonth(year: 2026, month: 3))
     }
 
-    @Test func followsThePhonesTimeZone() throws {
-        #expect(try month(in: "Asia/Kuala_Lumpur") == CalendarMonth(year: 2027, month: 1))
+    @Test func aDayThatDoesNotExistIsRefused() {
+        #expect(LocalDate(year: 2026, month: 2, day: 29) == nil)
+        #expect(LocalDate(year: 2100, month: 2, day: 29) == nil)
+        #expect(LocalDate(year: 2000, month: 2, day: 29) != nil)
+        #expect(LocalDate(year: 2026, month: 4, day: 31) == nil)
+        #expect(LocalDate(year: 2026, month: 13, day: 1) == nil)
+        #expect(LocalTime(hour: 24, minute: 0) == nil)
+        #expect(LocalTime(hour: 23, minute: 60) == nil)
     }
 }
 

@@ -36,7 +36,7 @@ struct MonthTests {
 
     @Test func viewModelShowsTheMonthFromTheUseCase() {
         let date = Date(timeIntervalSince1970: 1_773_100_800)  // 10 March 2026 UTC
-        let useCase = GetCurrentMonthUseCase(now: { date }, timeZone: { .gmt })
+        let useCase = GetCurrentMonthUseCase(clock: DeviceClock(currentDate: { date }, timeZone: { .gmt }))
         #expect(MonthViewModel(getCurrentMonth: useCase).month == CalendarMonth(year: 2026, month: 3))
     }
 }
