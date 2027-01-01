@@ -33,7 +33,7 @@ The checksum is Gradle's official one for 9.6.0 (Verified). The jar in the repo 
 | Check | Script (made in) |
 |---|---|
 | Permissions, reachable (exported) components and their intent filters in the merged manifest match the approved list; no cleartext traffic, no network security config | `scripts/check-manifest.sh` (B01) |
-| Backup rules: cloud excludes all, transfer includes the library | unit test on the XML, which also fails on a copy outside `src/main/res/xml/` (B01); transfer test script (B03; see the limit below) |
+| Backup rules: cloud excludes all, transfer includes the library | unit test on the XML, which also fails on a copy outside `src/main/res/xml/` (B01); `scripts/check-transfer.sh emulator-NNNN` (B03; uninstalls the app; see the limit below) |
 | Same text keys and wording as iOS, both languages complete | `../scripts/check-strings.py` (B01) |
 | Shared fonts, themes, artwork and animations are the approved files | `../scripts/check-shared.py`, by SHA-256 (B02) |
 | No log calls outside the debug source set; no networking outside `data/backup` | `scripts/check-sources.sh` (B01) |

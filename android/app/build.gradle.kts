@@ -38,6 +38,12 @@ android {
             kotlin.directories += "src/testShared/kotlin"
             assets.directories += "../../shared/fixtures"
         }
+        // scripts/check-transfer.sh only. It changes the debug build, so a release can never be made without rules.
+        if (providers.gradleProperty("visiTransferReceiver").isPresent) {
+            getByName("debug") {
+                manifest.srcFile("src/transferReceiver/AndroidManifest.xml")
+            }
+        }
     }
 
     buildTypes {
