@@ -1,0 +1,261 @@
+package com.izzatismail.visi.data.library
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.DataStoreFactory
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import com.izzatismail.visi.domain.model.Library
+import com.izzatismail.visi.domain.model.ReminderSettings
+import com.izzatismail.visi.domain.model.Settings
+import com.izzatismail.visi.domain.repository.Clock
+import com.izzatismail.visi.domain.repository.LibraryRepository
+import com.izzatismail.visi.domain.repository.LibraryState
+import com.izzatismail.visi.domain.repository.SaveResult
+import com.izzatismail.visi.domain.rules.LibraryCheck
+import com.izzatismail.visi.domain.rules.LibraryChecks
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.time.LocalTime
+
+/** What a session that holds photo files may do: change the document, through the same writer as everyone. */
+fun interface ImportSession {
+    suspend fun edit(change: (Library) -> Library): SaveResult
+}
+
+/** What a restore or Delete all may do while it holds everything else. */
+fun interface ExclusiveSession {
+    /** Stores [library] in place of the document, whether or not that one can be read. */
+    suspend fun replace(library: Library): SaveResult
+}
+
+/**
+ * The store of `files/library/` (ADR-003): `library.json` through DataStore, and the photo files beside it.
+ * [directory] is that folder; [scope] lives as long as the app, so a save outlives the screen that asked for it.
+ *
+ * DataStore's own flow of data is not used: it keeps a new value before the file is renamed, so it can hold one
+ * that was never stored. Every read here goes to the file.
+ */
+class LibraryStore internal constructor(
+    private val directory: File,
+    private val scope: CoroutineScope,
+    private val clock: Clock,
+    private val setupDone: suspend () -> Boolean,
+    private val folderSync: FolderSync,
+    private val onSavedWithoutSync: () -> Unit,
+    serializer: LibrarySerializer,
+) : LibraryRepository {
+    constructor(
+        directory: File,
+        scope: CoroutineScope,
+        clock: Clock,
+        setupDone: suspend () -> Boolean,
+        folderSync: FolderSync,
+        onSavedWithoutSync: () -> Unit,
+    ) : this(directory, scope, clock, setupDone, folderSync, onSavedWithoutSync, LibrarySerializer())
+
+    private val file = File(directory, FILE)
+    private val photos = File(directory, "photos")
+
+    // DataStore writes here and renames it over the document.
+    private val scratch = File(directory, "$FILE.tmp")
+
+    private val gate = LibraryGate()
+    private val startMutex = Mutex()
+    private var started = false
+
+    // Set only inside an exclusive run, to let DataStore write over a document it cannot read.
+    @Volatile
+    private var replacement: Library? = null
+
+    private val dataStore: DataStore<Library?> =
+        DataStoreFactory.create(
+            serializer = serializer,
+            corruptionHandler = ReplaceFileCorruptionHandler { corruption -> replacement ?: throw corruption },
+            scope = scope,
+            produceFile = { file },
+        )
+
+    override suspend fun load(): LibraryState =
+        inApp {
+            start()
+            gate.edit { read() }
+        }
+
+    override suspend fun edit(change: (Library) -> Library): SaveResult =
+        inApp {
+            start()
+            gate.edit { save(change) }
+        }
+
+    /**
+     * Runs a backup with one snapshot of the library. Edits go on meanwhile; photo files stay. A restore or Delete
+     * all cancels it. Null, and [block] does not run, when the document cannot be read: nothing is then uploaded.
+     */
+    suspend fun <T : Any> backUp(block: suspend (Library) -> T): T? {
+        start()
+        return gate.backup { snapshot()?.let { block(it) } }
+    }
+
+    /** Like [backUp], for an export, which nothing cancels. */
+    suspend fun <T : Any> export(block: suspend (Library) -> T): T? {
+        start()
+        return gate.session { snapshot()?.let { block(it) } }
+    }
+
+    /**
+     * Runs a photo import, which writes files before the document names them: no clean-up runs meanwhile. Null when
+     * the document cannot be read. Change the document with the session, never with [edit].
+     */
+    suspend fun <T : Any> importing(block: suspend ImportSession.() -> T): T? {
+        start()
+        return gate.session {
+            val session = ImportSession { change -> toTheEnd { gate.write { save(change) } } }
+            if (snapshot() == null) null else session.block()
+        }
+    }
+
+    /**
+     * For a restore or Delete all: stops a running backup, waits for an export or import to end, then holds every
+     * other change until [block] is done.
+     */
+    suspend fun <T> exclusively(block: suspend ExclusiveSession.() -> T): T {
+        start()
+        return gate.exclusive {
+            val session = ExclusiveSession { library -> toTheEnd { replace(library) } }
+            session.block()
+        }
+    }
+
+    /**
+     * Deletes the photo files the document does not name (ADR-003, rule 6 and P3). Only when there is no session,
+     * the document loads, and its folder can be synced now. Returns how many were deleted.
+     */
+    suspend fun cleanUpPhotos(): Int =
+        inApp {
+            start()
+            gate.cleanUp {
+                val library = (read() as? LibraryState.Loaded)?.library
+                if (library == null || !folderSync.sync(directory)) {
+                    0
+                } else {
+                    val named = library.months.flatMapTo(HashSet()) { month -> month.photos.map { "${it.file}.jpg" } }
+                    photoFiles().count { photoName.matches(it.name) && it.name !in named && it.delete() }
+                }
+            } ?: 0
+        }
+
+    // On the app's scope, so that a caller who goes away does not stop a write.
+    private suspend fun <T> inApp(block: suspend () -> T): T = scope.async { block() }.await()
+
+    // For a write inside a session: the session does not end, even when cancelled, before the write has.
+    private suspend fun <T> toTheEnd(block: suspend () -> T): T = withContext(NonCancellable) { inApp(block) }
+
+    // Once, before anything else: removes what an interrupted write left.
+    private suspend fun start() =
+        startMutex.withLock {
+            if (!started) {
+                scratch.delete()
+                photos.listFiles { _, name -> name.endsWith(".tmp") }?.forEach { it.delete() }
+                started = true
+            }
+        }
+
+    private fun photoFiles(): List<File> = photos.listFiles()?.filter { it.isFile }.orEmpty()
+
+    private suspend fun snapshot(): Library? = inApp { gate.write { (read() as? LibraryState.Loaded)?.library } }
+
+    // Only under the writer lock, like everything below.
+    private suspend fun read(): LibraryState {
+        val existed = file.exists()
+        if (!existed && (setupDone() || photoFiles().any { it.name.endsWith(".jpg") })) return LibraryState.Missing
+        return try {
+            // A change that changes nothing reads the file again and writes only when there is none.
+            val library = checkNotNull(dataStore.updateData { it ?: emptyLibrary() })
+            if (!existed) syncAfterSave(andParent = true)
+            LibraryState.Loaded(library)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            failedState(error)
+        } catch (_: OutOfMemoryError) {
+            scratch.delete()
+            LibraryState.ReadFailed
+        }
+    }
+
+    private fun failedState(error: Exception): LibraryState {
+        scratch.delete()
+        val rejection = generateSequence<Throwable>(error) { it.cause }.filterIsInstance<LibraryRejectedException>()
+        return rejection.firstOrNull()?.let { LibraryState.Rejected(it.check) } ?: LibraryState.ReadFailed
+    }
+
+    private suspend fun save(change: (Library) -> Library): SaveResult {
+        // Creates the document at the first start, and refuses to make one up in place of a missing one.
+        if (!file.exists() && read() !is LibraryState.Loaded) return SaveResult.Failed
+        return commit { current -> change(checkNotNull(current)) }
+    }
+
+    private suspend fun replace(library: Library): SaveResult {
+        // Before DataStore can take it: over an unreadable document it writes the replacement without asking again.
+        LibraryChecks.firstFailure(library)?.let { return SaveResult.Refused(it) }
+        replacement = LibraryJson.exactForm(library)
+        return try {
+            commit { library }
+        } finally {
+            replacement = null
+        }
+    }
+
+    private class Refusal(
+        val check: LibraryCheck,
+    ) : Exception()
+
+    // The checks run here, before every write (ADR-003, rule 7).
+    private suspend fun commit(next: (Library?) -> Library): SaveResult =
+        try {
+            val stored =
+                dataStore.updateData { current ->
+                    val changed = next(current)
+                    LibraryChecks.firstFailure(changed)?.let { throw Refusal(it) }
+                    LibraryJson.exactForm(changed)
+                }
+            syncAfterSave(andParent = false)
+            SaveResult.Saved(checkNotNull(stored))
+        } catch (refusal: Refusal) {
+            SaveResult.Refused(refusal.check)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (_: Exception) {
+            // A full disk, a file that cannot be read or renamed, or a document past the limit.
+            scratch.delete()
+            SaveResult.Failed
+        } catch (_: OutOfMemoryError) {
+            scratch.delete()
+            SaveResult.Failed
+        }
+
+    // The document is already in place, so a failure here does not undo the save (ADR-003, P3 step 5).
+    private fun syncAfterSave(andParent: Boolean) {
+        val synced = folderSync.sync(directory)
+        val parentSynced = !andParent || directory.parentFile?.let(folderSync::sync) != false
+        if (!synced || !parentSynced) onSavedWithoutSync()
+    }
+
+    // What the app writes at its first start: this year, every reminder on at 8pm, the widget not hidden.
+    private fun emptyLibrary() =
+        Library(
+            firstYear = clock.today().year.coerceIn(LibraryChecks.FIRST_YEARS),
+            settings = Settings(ReminderSettings(true, true, true, LocalTime.of(20, 0)), widgetHidden = false),
+            months = emptyList(),
+        )
+
+    private companion object {
+        const val FILE = "library.json"
+        val photoName = Regex("[0-9a-f]{64}[.]jpg")
+    }
+}
