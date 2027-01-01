@@ -369,6 +369,19 @@ class IosSourceCheckTest(unittest.TestCase):
         for line in ('print("x")', "import os", 'NSLog("x")', 'let log = Logger(subsystem: "a", category: "b")'):
             self.assertEqual(1, self.check("Visi/Visi/A.swift", line), line)
 
+    def test_one_file_may_log_in_debug_builds_only(self):
+        allowed = "Visi/Visi/Data/SavedWithoutSync.swift"
+        debug = "#if DEBUG\n    import os\n#endif\nfunc f() {\n    #if DEBUG\n        Logger().warning(\"E\")\n    #endif\n}\n"
+        self.assertEqual(0, self.check(allowed, debug))
+        self.assertEqual(1, self.check("Visi/Visi/Data/Other.swift", debug))
+        for text in (
+            'print("x")\n',
+            "#if DEBUG\n#else\n    import os\n#endif\n",
+            "#if DEBUG\n#endif\nimport os\n",
+            "#if !DEBUG\n    import os\n#endif\n",
+        ):
+            self.assertEqual(1, self.check(allowed, text), text)
+
     def test_networking_is_allowed_only_in_data_backup(self):
         line = "let session = URLSession.shared\n"
         self.assertEqual(1, self.check("Visi/Visi/UI/A.swift", line))
