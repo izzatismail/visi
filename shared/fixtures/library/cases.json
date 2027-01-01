@@ -448,6 +448,21 @@
       "file": "bad/goal-c1-control-character.json",
       "check": "goal",
       "problem": "ruleBreaking"
+    },
+    {
+      "file": "bad/note-id-with-a-newline.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/photo-file-with-a-newline.json",
+      "check": "fields",
+      "problem": "damaged"
+    },
+    {
+      "file": "bad/pick-that-only-looks-like-an-id.json",
+      "check": "picks",
+      "problem": "ruleBreaking"
     }
   ]
 }
