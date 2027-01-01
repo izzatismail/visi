@@ -69,7 +69,7 @@ object LibraryChecks {
         val texts = listOfNotNull(month.goal?.text) + month.notes.map { it.text }
         return month.photos.all { photoFile.matches(it.file) } &&
             ids.all(id::matches) &&
-            texts.none { text -> text.codePoints().anyMatch(TextRules::isSurrogate) }
+            texts.none(TextRules::hasUnpairedSurrogate)
     }
 
     // Written so that NaN fails.

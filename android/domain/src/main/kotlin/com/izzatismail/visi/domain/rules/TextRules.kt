@@ -28,7 +28,7 @@ object TextRules {
     fun isSpace(codePoint: Int): Boolean = codePoint in spaces
 
     /** True when [text] is empty or holds only spaces and line breaks. */
-    fun isBlank(text: String): Boolean = text.codePoints().allMatch(::isSpace)
+    fun isBlank(text: String): Boolean = text.all { isSpace(it.code) }
 
     /** Each line break or tab becomes one space. */
     fun lineBreaksToSpaces(text: String): String = lineBreak.replace(text, " ").replace('\t', ' ')
@@ -106,6 +106,20 @@ object TextRules {
             .filter { it == LINE_FEED || it == TAB || !(Character.isISOControl(it) || isSurrogate(it)) }
             .forEach { kept.appendCodePoint(it) }
         return Normalizer.normalize(kept, Normalizer.Form.NFC)
+    }
+
+    /** True when [text] holds half of a pair. A plain loop: the save-time checks run it over every note (P6). */
+    internal fun hasUnpairedSurrogate(text: String): Boolean {
+        var index = 0
+        while (index < text.length) {
+            val unit = text[index++]
+            if (unit.isSurrogate()) {
+                val paired = unit.isHighSurrogate() && index < text.length && text[index].isLowSurrogate()
+                if (!paired) return true
+                index++
+            }
+        }
+        return false
     }
 
     /** True for a surrogate code point, which [String.codePoints] only returns when it has no partner. */

@@ -76,6 +76,14 @@ class LibraryChecksTest {
     }
 
     @Test
+    fun halfOfAPairIsRefusedWhereverItStands() {
+        for (text in listOf("\uD83D", "\uDC00", "a\uD83Da", "\uDC00\uD83D", "\uD83D\uD83D\uDE00", "a\uDE00")) {
+            assertEquals(LibraryCheck.FIELDS, check(empty.copy(notes = listOf(note(text)))))
+        }
+        assertNull(check(empty.copy(notes = listOf(note("a\uD83D\uDE00\uD83D\uDE00")))))
+    }
+
+    @Test
     fun aMonthWithNoGoalPhotoOrNoteIsEmpty() {
         assertTrue(empty.isEmpty)
         assertTrue(empty.copy(layout = Layout.GRID3).isEmpty)

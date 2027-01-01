@@ -16,6 +16,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -37,8 +38,8 @@ fun interface ExclusiveSession {
  * The store of `files/library/` (ADR-003): `library.json` through DataStore, and the photo files beside it.
  * [directory] is that folder; [scope] lives as long as the app, so a save outlives the screen that asked for it.
  *
- * DataStore's own flow of data is not used: it keeps a new value before the file is renamed, so it can hold one
- * that was never stored. Every read here goes to the file.
+ * DataStore's own copy is not trusted: it keeps a new value before the file is renamed, so it can hold one that
+ * was never stored. Every read here goes to the file.
  */
 class LibraryStore internal constructor(
     private val directory: File,
@@ -175,7 +176,9 @@ class LibraryStore internal constructor(
         if (!existed && (setupDone() || photoFiles().any { it.name.endsWith(".jpg") })) return LibraryState.Missing
         return try {
             // A change that changes nothing reads the file again and writes only when there is none.
-            val library = checkNotNull(dataStore.updateData { it ?: emptyLibrary() })
+            val onDisk = checkNotNull(dataStore.updateData { it ?: emptyLibrary() })
+            // DataStore holds a copy of its own. When it is the same, give that one out, so only one is kept.
+            val library = dataStore.data.first()?.takeIf { it == onDisk } ?: onDisk
             if (!existed) syncAfterSave(andParent = true)
             LibraryState.Loaded(library)
         } catch (cancellation: CancellationException) {
