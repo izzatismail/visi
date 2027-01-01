@@ -5,8 +5,26 @@ Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-arc
 ## Minimum version
 iOS 26.0 (decided by the user, 2026-12-30; ADR-002). Built with Xcode 27. The only planned call that needs a newer version is the fold position (iOS 27.1).
 
-## Today (Verified from the repo, 2027-01-01, after B03 step 1)
-A SwiftUI app with an empty Month screen (year and month name) in a `NavigationStack`, `AppContainer` wiring, and the local package `VisiKit` with two libraries: `VisiDomain` (the data model, text rules, library checks, clock and current month) and `VisiDesign` (tokens, text styles, shared components and artwork drawing). `VisiDesign` carries `shared/fonts` and `shared/artwork` through links in its `Resources` folder; the build copies the files. Its fonts are registered in code on first use, without `UIAppFonts`. A debug-only gallery, started by the launch argument `-designGallery`, shows the components. Minimum iOS 26.0, Swift 6 mode, main-actor isolation by default in the app and test targets, English and Malay string catalog, iPhone and iPad, all orientations except upside down on iPhone. Unit tests (`VisiTests`, `VisiKit`) and UI tests (`VisiUITests`). `Data/Library` reads and writes `library.json` with `Codable`; nothing stores it yet. The strict check (unknown and repeated keys, nesting depth, UTF-8, size) is not built, and `Codable` alone also takes a trailing comma, UTF-16 and `1.0` for a whole number. Both apps run the fixtures in `shared/fixtures`; here they are in `VisiTests`, so that they run on a simulator. No widget, extensions, entitlements, third-party packages, privacy manifest or committed team ID. Built and tested here on simulators only.
+## Today (Verified from the repo, 2027-01-01, after B03 step 2)
+A SwiftUI app with an empty Month screen (year and month name) in a `NavigationStack`, `AppContainer` wiring, and the local package `VisiKit` with two libraries: `VisiDomain` (the data model, text rules, library checks, the repository protocol, clock and current month) and `VisiDesign` (tokens, text styles, shared components and artwork drawing). `VisiDesign` carries `shared/fonts` and `shared/artwork` through links in its `Resources` folder; the build copies the files. Its fonts are registered in code on first use, without `UIAppFonts`. A debug-only gallery, started by the launch argument `-designGallery`, shows the components. Minimum iOS 26.0, Swift 6 mode, main-actor isolation by default in the app and test targets, English and Malay string catalog, iPhone and iPad, all orientations except upside down on iPhone. Unit tests (`VisiTests`, `VisiKit`) and UI tests (`VisiUITests`). `Data/Library` runs the strict check and stores `library.json` (below); the app opens it when its first scene is shown, and no screen reads it yet. Both apps run the fixtures in `shared/fixtures`; here they are in `VisiTests`, so that they run on a simulator. No widget, extensions, entitlements, third-party packages, privacy manifest or committed team ID. Built and tested here on simulators only.
+
+## The library store (B03 step 2)
+| File in `Data/Library` | Holds |
+|---|---|
+| `StrictJson` | The strict check of DATA-FORMAT.md, one pass over the bytes. It also notes unknown keys and fractions in whole numbers, from the `JsonShape` beside the document types, because `Codable` lets both through |
+| `LibraryJson`, `LibraryDocument`, `LibraryTimestamp` | Reading and writing with `Codable`, and the exact form |
+| `LibraryStore` | The actor that is the one writer, on a dispatch queue of its own. Reading, changing and replacing the document has no suspension in it |
+| `LibraryGate` | The one lock: edits and clean-up one at a time, sessions (backup, export, import), and restore or Delete all alone |
+| `LibraryDisk` | The system calls, behind a protocol so tests can make each fail. Write, `F_FULLFSYNC`, rename, then `F_FULLFSYNC` on the folder |
+
+- Every read goes to the file. A save reads all its bytes and skips decoding only when their SHA-256 is that of a document the store has already read in full or written.
+- Only a file seen to be missing (`ENOENT`) becomes an empty library, and only before setup and without photos. A photos folder that cannot be listed is a read failure.
+- Restore and Delete all never read the old document. Unlike Android, this also replaces a file that cannot be opened.
+- Entering the store again from inside a session throws `LibraryReentered` (a task-local mark, which detached tasks do not carry). A backup's session ends only when its work has ended, also when cancelled.
+- Each edit and each write of a session asks UIKit for background time (`BackgroundTime`).
+- A folder sync that fails after the rename leaves the edit saved; debug builds log `E-SYNC-1` (`Data/SavedWithoutSync.swift`), and clean-up deletes nothing until a sync succeeds.
+- **Running out of memory** cannot be caught on iOS: the system ends the app. The write order keeps the old document, but no "save failed" is shown. Android shows it.
+- For later tasks: `setupDone` is fixed at false until B09; a photo import writes `.tmp` then `.jpg` names inside `importing` and changes the document with its session; there is no observable state yet.
 
 ## Stack
 Swift 6 mode, SwiftUI, WidgetKit, AVFoundation, Core Graphics and Core Text, PhotosUI, CloudKit, UserNotifications, BackgroundTasks. Third party: Lottie and ZIPFoundation only. Versions, licences and sizes: [plan](../04-development/IMPLEMENTATION-PLAN.md), section 3.
