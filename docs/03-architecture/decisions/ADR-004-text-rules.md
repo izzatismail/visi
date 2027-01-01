@@ -7,6 +7,7 @@ Both apps must accept and reject the same text. The two languages count differen
 
 ## Decision
 1. **Clean first:** line breaks and tabs become a space (single-line fields); other control characters and unpaired surrogates are dropped; spaces at both ends are removed on save. "Space" is the fixed list in the shared fixture, not each platform's own list.
+   - **Approved (2027-01-01), TASK-023:** on iOS, typed text that reaches the app with an unpaired surrogate holds U+FFFD there instead of dropping it, and that U+FFFD counts as 1. A Swift string cannot hold an unpaired surrogate. The difference is accepted.
 2. **Normalise** to Unicode NFC, so "é" typed in two ways is one character. The stored text is the normalised text.
 3. **Count Unicode code points.**
 4. **Limit:** input that would pass the limit is not accepted. An emoji or accented letter is accepted whole or not at all. **Pasted text** that is too long is cut at the last whole visible character that fits, and the counter shows the limit is reached.

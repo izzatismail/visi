@@ -57,6 +57,24 @@ Not included: whether cloud backup is on, setup done, suggestion shown, install 
 - A photo's `file` is lower-case hex.
 - A photo or note `id` is 1 to 64 ASCII letters, digits or hyphens.
 
+**Approved (2027-01-01), TASK-023.**
+- `created` lies in the years 0000 to 9999.
+- A photo's `width` and `height` are at least 1. A smaller one fails the "Photos" row of the checks below (rule-breaking).
+- A month with nothing in it (no goal, photo or note) is left out when writing. A file that holds one is accepted, and the month is left out when it is read, whatever its layout. The checks run before that, so such a month still has to pass them.
+
+## Strict check
+**Approved (2027-01-01), TASK-023.** Both apps run this on `library.json` before anything else reads it, on an import and when loading the stored document.
+
+1. **Size:** at most 33,554,432 bytes (32 MB). A larger file is "too large", whatever else is wrong with it.
+2. **UTF-8:** valid UTF-8 (RFC 3629): no overlong form, no encoded surrogate, nothing above U+10FFFF. No byte order mark. No other encoding.
+3. **Grammar:** exactly the JSON of RFC 8259, one object and nothing after it but white space (space, tab, line feed, carriage return). So no trailing or missing comma, no comment, no raw control character inside a string, no `NaN` or `Infinity`, no leading `+` or zero.
+4. **Depth:** objects and arrays nest at most 16 deep; the outer object is 1.
+5. **Repeated keys:** no object holds a key twice. Keys are compared after their escapes are read, code point by code point, with no normalisation.
+6. **Half surrogates:** no string, key or value, holds an unpaired surrogate (`\ud800` to `\udfff` written as an escape without its partner).
+7. **Numbers out of range:** each number is read as an IEEE 754 double, rounded to nearest. It is refused if that is infinite, or if the number has a digit other than 0 before its exponent and the double is smaller in size than 2.2250738585072014e-308 (the smallest normal double; this includes zero). `1e999`, `1e-999` and `1e-320` are refused; `0e999` and `-0` are zero and accepted.
+
+Rules 2 to 7 are "damaged". Only then is the version header read (`format` and `version`): a higher `version` is "newer version", whatever other keys the file has. Unknown keys are refused after that. `version`, `firstYear`, `width` and `height` are written without a fraction or exponent; `1.0` is refused.
+
 ## Export file
 `Visi-YYYY-MM-DD.zip` with `library.json` and `photos/<file>.jpg`, stored without compression, no ZIP64.
 
@@ -66,7 +84,7 @@ The document rules in this table also run before every normal save (ADR-003, rul
 | Check | Limit | Message group |
 |---|---|---|
 | Readable ZIP with only the expected entries, each once, stored, not encrypted | at most 25,000 entries | damaged |
-| `library.json` size | 32 MB | too large |
+| `library.json` size | 32 MB (33,554,432 bytes) | too large |
 | One photo | 15 MB, long edge 4096 pixels, JPEG | too large or damaged |
 | Whole file | 4 GB, and it must fit in free space with room to unpack | too large |
 | `version` | known | newer version |
@@ -75,15 +93,15 @@ The document rules in this table also run before every normal save (ADR-003, rul
 | Crop | finite numbers; x and y 0 to 1, zoom 1 to 8 | damaged |
 | Months unique, years `firstYear` to `firstYear` + 200, `firstYear` 2000 to 2200 | | rule-breaking |
 | Goal | 1 to 80 characters, counted as in ADR-004; not blank; no line breaks or control characters | rule-breaking |
-| Photos | at most 9 a month; IDs unique in the whole document | rule-breaking |
+| Photos | at most 9 a month; IDs unique in the whole document; width and height at least 1 | rule-breaking |
 | Picks | only IDs of photos in that month, none repeated within a layout, at most 1, 4 and 8 | rule-breaking |
-| Notes | IDs unique in the whole document; dates in their month; not blank; 1 to 500 characters, counted as in ADR-004 (plan, U3); no control characters except line breaks | rule-breaking |
+| Notes | IDs unique in the whole document; dates in their month; `created` in the years 0000 to 9999; not blank; 1 to 500 characters, counted as in ADR-004 (plan, U3); no control characters except line breaks | rule-breaking |
 | Every photo named exists, matches its SHA-256 and its stated width and height, and no extra files | | damaged |
 | No photo holds GPS in EXIF, or an XMP or IPTC block | | rule-breaking |
 
 Notes or a result in a month that has not started are accepted, because a wrong phone clock must not make a user's own backup unusable. The app still hides editing them until the month starts (MON-6).
 
-Unknown fields are refused so that a changed format always raises `version`. **Neither platform's JSON library rejects everything needed by itself** (from memory: Swift ignores unknown keys, and both keep one of two repeated keys). So both apps first run a small strict check for unknown keys, repeated keys and nesting deeper than 16, against the same bad-file fixtures. Limits are far above real use: a full year is about 110 MB at most (estimate).
+Unknown fields are refused so that a changed format always raises `version`. **Neither platform's JSON library rejects everything needed by itself** (from memory: Swift ignores unknown keys, and both keep one of two repeated keys). So both apps first run their own strict check (above) and refuse unknown keys, against the same bad-file fixtures. Limits are far above real use: a full year is about 110 MB at most (estimate).
 
 **Found by spike S4 (TASK-018).** iOS ImageIO writes an APP13 block holding an empty IPTC record, which the last rule above does not allow. **Approved (2026-12-30), TASK-018**: the rule stays as it is and the iOS app removes the block before the photo's SHA-256 is taken (ADR-003, P5). Also approved (ADR-003, P1): the 32 MB limit is enforced while a save is written, before the commit, and the strict check for unknown and repeated keys reads the file as a stream. The 32 MB limit for `library.json` is also unchanged; on Android a file that large was too slow to save, and could not be saved on the API 29 emulator (ADR-003).
 
