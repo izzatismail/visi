@@ -29,6 +29,7 @@ private nonisolated struct App {
     let deleteNote: DeleteNoteUseCase
     let setLayout: SetLayoutUseCase
     let setPicks: SetPicksUseCase
+    let layouts: EmptyMonthLayouts
     let lowerFirstYear: LowerFirstYearUseCase
 
     init(_ folder: TestFolder, _ clock: SetClock) {
@@ -36,14 +37,19 @@ private nonisolated struct App {
         let layouts = EmptyMonthLayouts()
         let ids = Box(0)
         self.store = store
+        self.layouts = layouts
         observeToday = ObserveTodayUseCase(clock: clock)
         observeMonth = ObserveMonthUseCase(repository: store, observeToday: observeToday, emptyMonthLayouts: layouts)
         saveGoal = SaveGoalUseCase(repository: store, emptyMonthLayouts: layouts)
         deleteGoal = DeleteGoalUseCase(repository: store, emptyMonthLayouts: layouts)
         setResult = SetResultUseCase(repository: store, emptyMonthLayouts: layouts, clock: clock)
         addNote = AddNoteUseCase(repository: store, emptyMonthLayouts: layouts, clock: clock) {
-            ids.update { $0 += 1 }
-            return "note-\(ids.value)"
+            var number = 0
+            ids.update {
+                $0 += 1
+                number = $0
+            }
+            return "note-\(number)"
         }
         editNote = EditNoteUseCase(repository: store, emptyMonthLayouts: layouts, clock: clock)
         deleteNote = DeleteNoteUseCase(repository: store, emptyMonthLayouts: layouts, clock: clock)
@@ -94,6 +100,22 @@ private nonisolated func photos(_ count: Int) -> [Photo] {
         Photo(
             id: "p\(number)", file: String(repeating: String(number), count: 64), width: 10, height: 10,
             crop: Crop(x: 0.5, y: 0.5, zoom: 1))
+    }
+}
+
+/// The store, with something that happens between a commit and the caller hearing of it.
+private nonisolated struct AfterCommit: LibraryRepository {
+    let store: LibraryStore
+    let then: @Sendable () async -> Void
+
+    var state: any LiveValue<LibraryState?> { store.state }
+
+    func load() async throws -> LibraryState { try await store.load() }
+
+    func edit(_ change: @Sendable (Library) throws -> Library) async throws -> SaveResult {
+        let result = try await store.edit(change)
+        await then()
+        return result
     }
 }
 
@@ -326,6 +348,39 @@ nonisolated struct UseCaseTests {
         #expect(try await app.entry(march)?.layout == .single)
     }
 
+    // The delete runs once the save has committed and before the save has returned to its caller.
+    @Test func aGoalDeletedRightAfterASaveStillLeavesTheLayout() async throws {
+        let app = app()
+        _ = await app.setLayout(march, layout: .grid2)
+        let repository = AfterCommit(store: app.store) {
+            #expect(await app.deleteGoal(march) == .saved)
+        }
+        let saveGoal = SaveGoalUseCase(repository: repository, emptyMonthLayouts: app.layouts)
+        #expect(await saveGoal(march, text: "Run", category: nil) == .saved)
+        #expect(try await app.entry(march) == nil)
+        #expect(try await app.shown(march).entry.layout == .grid2)
+    }
+
+    // Swift calls the two forms of "é" equal; the document does not.
+    @Test func aGoalSavedAgainInItsComposedFormIsWritten() async throws {
+        let app = app()
+        _ = try await app.store.edit { library in
+            var library = library
+            library.months = [
+                MonthEntry(
+                    month: march, goal: Goal(text: "Cafe\u{301}", category: nil, result: nil), layout: .single,
+                    photos: [], picks: Picks(single: nil, grid2: [], grid3: []), notes: [])
+            ]
+            return library
+        }
+        #expect(await app.saveGoal(march, text: "Cafe\u{301}", category: nil) == .saved)
+        let written = try folder.bytes()
+        #expect(written.range(of: Data("Caf\u{E9}".utf8)) != nil)
+        #expect(written.range(of: Data("Cafe\u{301}".utf8)) == nil)
+        let text = try await app.entry(march)?.goal?.text
+        #expect(text?.unicodeScalars.count == 4)
+    }
+
     @Test func picksAreThisMonthsPhotosUpToWhatTheLayoutHolds() async throws {
         let app = app()
         try await withPhotos(app, march, 9)
@@ -450,10 +505,17 @@ nonisolated struct UseCaseTests {
         #expect(try await app.library().firstYear == 2026)
     }
 
-    @Test func aPhoneYearOutsideTheAllowedYearsIsBroughtIntoThem() async throws {
+    // A phone that has lost its clock.
+    @Test func aPhoneYearBefore2000LowersNothing() async throws {
         let app = app()
         _ = try await app.library()
-        clock.date.value = day(1970, 1, 1)
+        let before = try folder.bytes()
+        for year in [1970, 1999] {
+            clock.date.value = day(year, 12, 31)
+            await app.lowerFirstYear()
+            #expect(try folder.bytes() == before)
+        }
+        clock.date.value = day(2000, 1, 1)
         await app.lowerFirstYear()
         #expect(try await app.library().firstYear == 2000)
     }

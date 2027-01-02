@@ -1,6 +1,6 @@
 /// For a phone whose clock was ahead at the first start: when the app opens or returns and the phone's year is before
-/// the first year, the first year is lowered to it. It is never raised, and does nothing when the library cannot be
-/// loaded.
+/// the first year, the first year is lowered to it. It is never raised. It does nothing when the phone's year is before
+/// the years a library may start in, as on a phone that has lost its clock, or when the library cannot be loaded.
 public struct LowerFirstYearUseCase: Sendable {
     private let repository: any LibraryRepository
     private let clock: any Clock
@@ -11,8 +11,8 @@ public struct LowerFirstYearUseCase: Sendable {
     }
 
     public func callAsFunction() async {
-        let years = LibraryChecks.firstYears
-        let year = min(max(clock.today().year, years.lowerBound), years.upperBound)
+        let year = clock.today().year
+        if year < LibraryChecks.firstYears.lowerBound { return }
         var state = repository.state.value
         if state == nil { state = try? await repository.load() }
         guard case .loaded(let library) = state, year < library.firstYear else { return }

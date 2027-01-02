@@ -297,11 +297,21 @@ actor LibraryStore: LibraryRepository {
         }
         guard let library = current(), let changed = try? change(library) else { return .failed }
         // A change that changes nothing writes nothing, as on Android.
-        if changed == library {
+        if isSameDocument(changed, library) {
             published.value = .loaded(library)
             return .saved(library)
         }
         return commit(changed)
+    }
+
+    // Swift's `==` calls composed and decomposed text equal, which would leave the stored form as it was where Android
+    // writes the new one. So what it calls equal is compared again as it would be written.
+    private func isSameDocument(_ changed: Library, _ stored: Library) -> Bool {
+        // An ordinary save stops at the first line.
+        guard changed == stored, let new = try? LibraryJson.write(LibraryJson.exactForm(changed)),
+            let old = try? LibraryJson.write(stored)
+        else { return false }
+        return new == old
     }
 
     // The checks run here, before every write (ADR-003, rule 7). The old document is not read, so a restore or

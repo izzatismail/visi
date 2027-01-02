@@ -94,16 +94,19 @@ struct LiveValueTests {
     @Test func givesTheValueNowAndThenTheLatest() async {
         let value = MutableLiveValue(1)
         var values = value.values.makeAsyncIterator()
-        #expect(await values.next() == 1)
+        #expect(await values.next(isolation: #isolation) == 1)
         value.value = 2
         value.value = 3
-        #expect(await values.next() == 3)
+        #expect(await values.next(isolation: #isolation) == 3)
     }
 
     @Test func anUnchangedValueIsNotToldTwice() {
         let value = MutableLiveValue(1)
         let told = MutableLiveValue([Int]())
-        let stop = value.watch { new in told.update { $0.append(new) } }
+        let stop = value.watch {
+            let new = value.value
+            told.update { $0.append(new) }
+        }
         value.setIfChanged(1)
         value.setIfChanged(2)
         value.setIfChanged(2)

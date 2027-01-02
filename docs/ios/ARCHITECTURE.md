@@ -18,7 +18,7 @@ A SwiftUI app with an empty Month screen (year and month name) in a `NavigationS
 | `LibraryDisk` | The system calls, behind a protocol so tests can make each fail. Write, `F_FULLFSYNC`, rename, then `F_FULLFSYNC` on the folder |
 
 - Every read goes to the file. A save reads all its bytes and skips decoding only when their SHA-256 is that of a document the store has already read in full or written.
-- A change that changes nothing writes nothing and returns `saved`, as on Android.
+- A change that changes nothing writes nothing and returns `saved`, as on Android. Text is compared as it would be written, so a change between composed and decomposed forms is a change.
 - Only a file seen to be missing (`ENOENT`) becomes an empty library, and only before setup and without photos. A photos folder that cannot be listed is a read failure.
 - Restore and Delete all never read the old document. Unlike Android, this also replaces a file that cannot be opened.
 - Entering the store again from inside a session throws `LibraryReentered` (a task-local mark, which detached tasks do not carry). A backup's session ends only when its work has ended, also when cancelled. A write through the session of an import, restore or Delete all that has ended is refused. A restore or Delete all cancelled while it waits does not run; it throws once the wait is over.
@@ -28,6 +28,8 @@ A SwiftUI app with an empty Month screen (year and month name) in a `NavigationS
 - For later tasks: `setupDone` is fixed at false until B09; a photo import writes `.tmp` then `.jpg` names inside `importing` and changes the document with its session.
 
 ## Use cases
+Status: describes what is built; **not submitted for approval**. Only the two points labelled "Approved (2027-01-02), TASK-024" in the [PRD](../01-product/PRD.md) and [DATA-FORMAT](../03-architecture/DATA-FORMAT.md) are approved.
+
 Built in B03 step 3 (TASK-024), with the same names and behaviour as Android. One type each, in `VisiDomain/UseCase`.
 
 | Use case | Does |
@@ -38,10 +40,10 @@ Built in B03 step 3 (TASK-024), with the same names and behaviour as Android. On
 | `SaveGoalUseCase`, `DeleteGoalUseCase`, `SetResultUseCase` | Goal with category; delete (notes and photos stay); set or clear the result |
 | `AddNoteUseCase`, `EditNoteUseCase`, `DeleteNoteUseCase`, `DefaultNoteDateUseCase` | Notes |
 | `SetLayoutUseCase`, `SetPicksUseCase` | Layout; the photos each layout shows |
-| `LowerFirstYearUseCase` | Lowers a `firstYear` that lies after the phone's year, when the app opens or returns ([DATA-FORMAT](../03-architecture/DATA-FORMAT.md)) |
+| `LowerFirstYearUseCase` | Lowers a `firstYear` that lies after the phone's year, when the app opens or returns, unless that year is before 2000 ([DATA-FORMAT](../03-architecture/DATA-FORMAT.md)) |
 | `GetCurrentMonthUseCase` | The phone's month |
 
-- **Observing:** `LiveValue` (in `Repository`) stands in for Android's `StateFlow`, because `VisiDomain` imports Foundation only: a value that can be read now and followed. `LibraryRepository.state` is what was last read from the file or committed, set by the store's actor. A refused or failed edit leaves it as it was.
+- **Observing:** `LiveValue` (in `Repository`) stands in for Android's `StateFlow`, because `VisiDomain` imports Foundation only: a value that can be read now and followed. `LibraryRepository.state` is what was last read from the file or committed, set by the store's actor. It never holds a change that was not saved. A refused or failed edit commits nothing, but an edit that finds no file, or cannot see whether there is one, reads first, and what that read finds (for example `missing`) is published. A `LiveValue` tells its watchers with no lock held, and each reads the latest value.
 - **Writing:** every change is an `edit` through the single writer and applies to the latest stored month. A change returns `saved`, `refused` with a fixed reason, or `failed`; none holds user content. A month left with no goal, photo or note is taken out.
 - **Month not started** (MON-6): the result and note use cases refuse, by `Clock`.
 - **Layout of an empty month:** it is not stored. `EmptyMonthLayouts` keeps it in memory, for a month that never had content or lost it, until the process ends; the first goal or note stores it. Photo import (B04) must take it the same way, and restore and Delete all (B10, B18) have to clear it.

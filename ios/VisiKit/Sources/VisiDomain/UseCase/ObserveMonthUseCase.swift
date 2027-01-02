@@ -29,9 +29,9 @@ public struct ObserveMonthUseCase: Sendable {
     public func callAsFunction(_ month: CalendarMonth) -> AsyncStream<MonthState> {
         let (changes, changed) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
         let stops = [
-            repository.state.watch { _ in changed.yield() },
-            observeToday().watch { _ in changed.yield() },
-            emptyMonthLayouts.layouts.watch { _ in changed.yield() },
+            repository.state.watch { changed.yield() },
+            observeToday().watch { changed.yield() },
+            emptyMonthLayouts.layouts.watch { changed.yield() },
         ]
         let (states, continuation) = AsyncStream.makeStream(
             of: MonthState.self, bufferingPolicy: .bufferingNewest(1))

@@ -1,7 +1,8 @@
 /// The stored library. Every change goes through one writer that outlives the screen asking for it.
 public protocol LibraryRepository: Sendable {
     /// What was last read from the file or committed to it; nil before the first read. It never holds a change
-    /// that was not saved: a refused or failed edit leaves it as it was.
+    /// that was not saved. A refused or failed edit commits nothing, but an edit that finds no file, or cannot see
+    /// whether there is one, reads first, and what that read finds is published, for example `missing`.
     var state: any LiveValue<LibraryState?> { get }
 
     /// The stored document, read and checked now. At the first start it is created, empty.
