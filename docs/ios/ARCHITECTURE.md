@@ -11,7 +11,7 @@ A SwiftUI app with an empty Month screen (year and month name) in a `NavigationS
 ## The library store (B03 step 2)
 | File in `Data/Library` | Holds |
 |---|---|
-| `StrictJson` | The strict check of DATA-FORMAT.md, one pass over the bytes. It also notes unknown keys and fractions in whole numbers, from the `JsonShape` beside the document types, because `Codable` lets both through |
+| `StrictJson` | The strict check of DATA-FORMAT.md, one pass over the bytes. It also notes unknown keys and fractions in whole numbers, from the `JsonShape` beside the document types, because `Codable` lets both through. It also notes where a zero crop number has an exponent: `JSONDecoder` refuses `0e5`, so the exponent is blanked before decoding |
 | `LibraryJson`, `LibraryDocument`, `LibraryTimestamp` | Reading and writing with `Codable`, and the exact form |
 | `LibraryStore` | The actor that is the one writer, on a dispatch queue of its own. Reading, changing and replacing the document has no suspension in it |
 | `LibraryGate` | The one lock: edits and clean-up one at a time, sessions (backup, export, import), and restore or Delete all alone |
@@ -20,7 +20,7 @@ A SwiftUI app with an empty Month screen (year and month name) in a `NavigationS
 - Every read goes to the file. A save reads all its bytes and skips decoding only when their SHA-256 is that of a document the store has already read in full or written.
 - Only a file seen to be missing (`ENOENT`) becomes an empty library, and only before setup and without photos. A photos folder that cannot be listed is a read failure.
 - Restore and Delete all never read the old document. Unlike Android, this also replaces a file that cannot be opened.
-- Entering the store again from inside a session throws `LibraryReentered` (a task-local mark, which detached tasks do not carry). A backup's session ends only when its work has ended, also when cancelled.
+- Entering the store again from inside a session throws `LibraryReentered` (a task-local mark, which detached tasks do not carry). A backup's session ends only when its work has ended, also when cancelled. A write through the session of an import, restore or Delete all that has ended is refused.
 - Each edit and each write of a session asks UIKit for background time (`BackgroundTime`).
 - A folder sync that fails after the rename leaves the edit saved; debug builds log `E-SYNC-1` (`Data/SavedWithoutSync.swift`), and clean-up deletes nothing until a sync succeeds.
 - **Running out of memory** cannot be caught on iOS: the system ends the app. The write order keeps the old document, but no "save failed" is shown. Android shows it.

@@ -192,7 +192,7 @@ P1 to P6 are written out in ADR-003.
 | Item | Task | Addition |
 |---|---|---|
 | (U13, decided) | B01 | Compile with SDK 37.1 |
-| P1 | B03, B10 | Streaming, buffered, counted serializer and streaming strict check. Near the 32 MB limit, on both platforms: running out of memory is "save failed"; test a restore and then an edit; if a real Android 10 phone fails, the limit goes back to the user |
+| P1 | B03, B10 | Streaming, buffered, counted serializer and streaming strict check. Near the 32 MB limit, on both platforms: running out of memory is "save failed"; test a restore and then an edit; if a real Android 10 phone fails, the limit goes back to the user. **Approved (2027-01-02), TASK-023:** on iOS a failed memory allocation cannot become "save failed" (the system ends the app; the old document stays); B19 adds a near-limit load on the oldest supported iPhone, and a failure goes back to the user |
 | P2 | B03 | One serial writer owned by the app. Tests: leave the screen during a save, send the app to the background, make rapid edits during a save; none is lost and a failure shows "save failed" |
 | P3 | B03, B04, B10 | Write order for documents (B03), photos (B04) and restore (B10), on both platforms; clean-up waits for a successful folder sync. Tests: a failure at each step, including a folder sync and a full disk, keeps the old document and leaves no temporary file after the next start; with a failing folder sync, clean-up runs and deletes no photo (B03). B03 shows that the sync call succeeds on each test version and times it; it cannot show survival of a power cut. If folder sync is unsound on either platform, that and the clean-up rule go back to the user |
 | P4 | B04 | iOS JPEG quality 0.6; compare with 0.85 by eye, including night photos |
@@ -436,6 +436,7 @@ Also: iCloud container; test accounts, two on each platform.
 ### B19 Final quality pass
 **Accept:** GEN-1 to GEN-9, BAK-1, BAK-15 (wording), PRI-1 to PRI-5 in the app, LAY-8, LAY-11.
 **Steps:** Malay review by the product owner; full TalkBack and VoiceOver run; largest text on every screen; airplane-mode run; every flow on iOS 26.0 and Android 10; release builds with size recorded; permission and privacy manifest check; data safety answers drafted from what the app does; privacy policy link (needs LB-1).
+**Approved (2027-01-02), TASK-023:** also load a document near the 32 MB limit on the oldest supported iPhone (ADR-003, P1). A failure goes back to the user.
 
 **After B19, a separate launch plan:** signing, store listings, LB-1 to LB-8, test tracks, CloudKit schema moved to production. Not part of this plan.
 
