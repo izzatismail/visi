@@ -615,6 +615,79 @@ nonisolated struct LibraryStoreTests {
         #expect(!folder.exists(unnamed))
     }
 
+    @Test func aRestoreCancelledWhileItWaitsLeavesTheDocumentAlone() async throws {
+        let store = store()
+        var changed = try await stored(store)
+        changed.months = [month(goal: "Restored")]
+        let library = changed
+        let before = try folder.bytes()
+        for (name, open) in sessions(store) where name != "backup" {
+            let ran = Box(false)
+            var restore: Task<SaveResult, any Error>?
+            try await during(open) {
+                let task = Task {
+                    try await store.exclusively { session in
+                        ran.value = true
+                        return await session.replace(library)
+                    }
+                }
+                try await Task.sleep(for: .milliseconds(200))
+                #expect(!ran.value, "\(name)")
+                task.cancel()
+                restore = task
+            }
+            let cancelled = try #require(restore)
+            await #expect(throws: CancellationError.self, "\(name)") { _ = try await cancelled.value }
+            #expect(!ran.value, "\(name)")
+            #expect(try folder.bytes() == before, "\(name)")
+        }
+        // Nothing is left held.
+        let result = try await store.edit(withGoal("After"))
+        #expect(isSaved(result))
+    }
+
+    /// The write has been asked for and is still waiting for background time when its session ends.
+    @Test(arguments: ["import", "restore"])
+    func aWriteStillWaitingWhenItsSessionEndsIsRefused(kind: String) async throws {
+        let holding = Box(false)
+        let waiting = Signal()
+        let go = Signal()
+        let store = LibraryStore(
+            directory: folder.directory,
+            clock: FixedClock(),
+            setupDone: { false },
+            disk: disk,
+            holdAwake: {
+                if holding.value {
+                    waiting.fire()
+                    await go.wait()
+                }
+                return {}
+            }
+        )
+        var changed = try await stored(store)
+        changed.months = [month(goal: "Late")]
+        let library = changed
+        let before = try folder.bytes()
+        holding.value = true
+        let late = Box<Task<SaveResult, Never>?>(nil)
+        if kind == "import" {
+            _ = try await store.importing { session in
+                late.value = Task { await session.edit(withGoal("Late")) }
+                await waiting.wait()
+            }
+        } else {
+            try await store.exclusively { session in
+                late.value = Task { await session.replace(library) }
+                await waiting.wait()
+            }
+        }
+        go.fire()
+        let write = try #require(late.value)
+        #expect(await write.value == .failed)
+        #expect(try folder.bytes() == before)
+    }
+
     @Test func aSessionThatHasEndedWritesNothing() async throws {
         let store = store()
         var changed = try await stored(store)

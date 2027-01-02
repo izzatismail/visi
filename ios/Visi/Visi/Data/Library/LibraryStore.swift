@@ -146,13 +146,18 @@ actor LibraryStore: LibraryRepository {
     }
 
     /// For a restore or Delete all: stops a running backup, waits for an export or import to end, then holds every
-    /// other change until `work` is done.
+    /// other change until `work` is done. When the caller is cancelled while this waits, `work` does not run.
     func exclusively<Value: Sendable>(
         _ work: @concurrent @Sendable (ExclusiveSession) async throws -> Value
     ) async throws -> Value {
         try LibrarySessionMark.checkOutside()
         start()
         await gate.lockExclusively()
+        // The wait above does not end early, so a caller that gave up during it is only seen here.
+        if Task.isCancelled {
+            await gate.unlock()
+            throw CancellationError()
+        }
         let id = openWritingSession()
         let session = ExclusiveSession { [self] library in await write(id) { store in store.commit(library) } }
         let result: Result<Value, any Error>

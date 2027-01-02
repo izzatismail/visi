@@ -20,7 +20,7 @@ A SwiftUI app with an empty Month screen (year and month name) in a `NavigationS
 - Every read goes to the file. A save reads all its bytes and skips decoding only when their SHA-256 is that of a document the store has already read in full or written.
 - Only a file seen to be missing (`ENOENT`) becomes an empty library, and only before setup and without photos. A photos folder that cannot be listed is a read failure.
 - Restore and Delete all never read the old document. Unlike Android, this also replaces a file that cannot be opened.
-- Entering the store again from inside a session throws `LibraryReentered` (a task-local mark, which detached tasks do not carry). A backup's session ends only when its work has ended, also when cancelled. A write through the session of an import, restore or Delete all that has ended is refused.
+- Entering the store again from inside a session throws `LibraryReentered` (a task-local mark, which detached tasks do not carry). A backup's session ends only when its work has ended, also when cancelled. A write through the session of an import, restore or Delete all that has ended is refused. A restore or Delete all cancelled while it waits does not run; it throws once the wait is over.
 - Each edit and each write of a session asks UIKit for background time (`BackgroundTime`).
 - A folder sync that fails after the rename leaves the edit saved; debug builds log `E-SYNC-1` (`Data/SavedWithoutSync.swift`), and clean-up deletes nothing until a sync succeeds.
 - **Running out of memory** cannot be caught on iOS: the system ends the app. The write order keeps the old document, but no "save failed" is shown. Android shows it.
