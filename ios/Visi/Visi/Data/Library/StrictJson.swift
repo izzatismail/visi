@@ -6,6 +6,8 @@ import VisiDomain
 nonisolated indirect enum JsonShape: Sendable {
     case any
     case wholeNumber
+    /// A number that may have a fraction and an exponent.
+    case decimal
     /// The keys are UTF-8, so they are compared code point by code point.
     case object([[UInt8]: JsonShape])
     case list(JsonShape)
@@ -26,6 +28,9 @@ nonisolated enum StrictJson {
         /// False when there is a key the shape does not have, or a fraction or exponent where it wants a whole
         /// number. The caller looks at this after the version, so a newer format is reported as newer.
         var fitsShape = true
+        /// Where a zero at a `decimal` place has its exponent, as offsets into the bytes. Apple's `JSONDecoder`
+        /// refuses some of these, such as `0e5`.
+        var zeroExponents: [Range<Int>] = []
     }
 
     /// Throws `LibraryCheck.size` or `LibraryCheck.fields`.
@@ -90,8 +95,12 @@ nonisolated enum StrictJson {
             case Int(UInt8(ascii: "f")): try word("false")
             case Int(UInt8(ascii: "n")): try word("null")
             default:
-                let isWhole = try number().isWhole
-                if case .wholeNumber = shape, !isWhole { report.fitsShape = false }
+                let (range, isWhole) = try number()
+                switch shape {
+                case .wholeNumber: if !isWhole { report.fitsShape = false }
+                case .decimal: noteZeroExponent(range)
+                default: break
+                }
             }
         }
 
@@ -255,6 +264,14 @@ nonisolated enum StrictJson {
             }
             // A surrogate, or above U+10FFFF, is no scalar.
             guard codePoint >= smallest, Unicode.Scalar(codePoint) != nil else { throw LibraryCheck.fields }
+        }
+
+        private mutating func noteZeroExponent(_ range: Range<Int>) {
+            let (e, capital) = (UInt8(ascii: "e"), UInt8(ascii: "E"))
+            guard let exponent = bytes[range].firstIndex(where: { $0 == e || $0 == capital }),
+                !bytes[range.lowerBound..<exponent].contains(where: { (0x31...0x39).contains($0) })
+            else { return }
+            report.zeroExponents.append(exponent..<range.upperBound)
         }
 
         private var isDigit: Bool { next >= 0x30 && next <= 0x39 }

@@ -78,6 +78,22 @@ nonisolated struct StrictJsonTests {
         #expect((failure(Data("{\"a\":\(number)}".utf8)) == nil) == accepted)
     }
 
+    /// `JSONDecoder` refuses `0e1` and others like it for a `Double`, which the format accepts.
+    @Test(arguments: [
+        "0e0", "0e1", "0e2", "0e5", "0e9", "0E5", "0e+5", "0e-5", "0e00", "-0e5", "0.0e5", "-0.000E9", "0e999",
+    ])
+    func aZeroWithAnExponentIsReadAsACrop(zero: String) throws {
+        let sample = try #require(
+            String(data: SharedFixtures.data("library/valid/sample.json"), encoding: .utf8))
+        let place = try #require(sample.range(of: #""x": 0.5"#))
+        let text = sample.replacingCharacters(in: place, with: #""x": \#(zero)"#)
+        guard case .loaded(let library) = LibraryJson.read(Data(text.utf8)) else {
+            Issue.record("\(zero) was refused")
+            return
+        }
+        #expect(library.months[0].photos[0].crop.x == 0)
+    }
+
     @Test func aKeyOrFractionTheShapeDoesNotAllowIsNoted() throws {
         let shape = JsonShape.object([Array("a".utf8): .list(.object([Array("n".utf8): .wholeNumber]))])
         #expect(try check(#"{"a":[{"n":1},{}]}"#, shape: shape).fitsShape)

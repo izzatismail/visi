@@ -26,7 +26,8 @@ nonisolated enum LibraryJson {
             }
             guard written == version else { return .rejected(.version) }
             guard report.fitsShape else { return .rejected(.fields) }
-            let library = try model(JSONDecoder().decode(LibraryDocument.self, from: data))
+            let readable = withoutExponents(report.zeroExponents, in: data)
+            let library = try model(JSONDecoder().decode(LibraryDocument.self, from: readable))
             if let failure = LibraryChecks.firstFailure(library) { return .rejected(failure) }
             return .loaded(exactForm(library))
         } catch let check as LibraryCheck {
@@ -35,6 +36,19 @@ nonisolated enum LibraryJson {
             // The decoder's errors can quote the file, so they go no further (PRI-3).
             return .rejected(.fields)
         }
+    }
+
+    // `JSONDecoder` refuses a zero such as 0e5, which the format accepts. A zero is the same without its exponent,
+    // and spaces in its place leave the JSON as valid as it was.
+    private static func withoutExponents(_ exponents: [Range<Int>], in data: Data) -> Data {
+        guard !exponents.isEmpty else { return data }
+        var copy = data
+        copy.withUnsafeMutableBytes { bytes in
+            for range in exponents {
+                for offset in range { bytes[offset] = UInt8(ascii: " ") }
+            }
+        }
+        return copy
     }
 
     /// The caller runs the checks first (ADR-003, rule 7).

@@ -137,7 +137,7 @@ nonisolated extension JsonShape {
             .object(Dictionary(uniqueKeysWithValues: shapes.map { (Array($0.key.utf8), $0.value) }))
         }
         let reminders = keys(["midMonth": .any, "monthEnd": .any, "firstNudge": .any, "time": .any])
-        let crop = keys(["x": .any, "y": .any, "zoom": .any])
+        let crop = keys(["x": .decimal, "y": .decimal, "zoom": .decimal])
         let photo = keys(["id": .any, "file": .any, "width": .wholeNumber, "height": .wholeNumber, "crop": crop])
         let month = keys([
             "month": .any,

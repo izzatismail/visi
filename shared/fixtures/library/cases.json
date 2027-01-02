@@ -675,6 +675,20 @@
       "readsAs": "valid/smallest-numbers-read.json"
     },
     {
+      "file": "valid/crop-zero-with-a-small-exponent.json",
+      "readsAs": "valid/crop-zero-with-a-small-exponent-read.json"
+    },
+    {
+      "file": "valid/crop-zero-with-a-small-exponent-read.json"
+    },
+    {
+      "file": "valid/crop-zero-with-a-capital-exponent.json",
+      "readsAs": "valid/crop-zero-with-a-capital-exponent-read.json"
+    },
+    {
+      "file": "valid/crop-zero-with-a-capital-exponent-read.json"
+    },
+    {
       "file": "bad/newer-version-depth-16.json",
       "check": "version",
       "problem": "newerVersion"
