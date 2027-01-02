@@ -41,7 +41,7 @@ Built in B03 step 3 (TASK-024). One class each, in `domain/usecase`.
 | `SaveGoalUseCase`, `DeleteGoalUseCase`, `SetResultUseCase` | Goal with category; delete (notes and photos stay); set or clear the result |
 | `AddNoteUseCase`, `EditNoteUseCase`, `DeleteNoteUseCase`, `DefaultNoteDateUseCase` | Notes |
 | `SetLayoutUseCase`, `SetPicksUseCase` | Layout; the photos each layout shows |
-| `LowerFirstYearUseCase` | Lowers a `firstYear` that lies after the phone's year, when the app opens or returns ([DATA-FORMAT](../03-architecture/DATA-FORMAT.md)) |
+| `LowerFirstYearUseCase` | Lowers a `firstYear` that lies after the phone's year, when the app opens or returns, unless that year is before 2000 ([DATA-FORMAT](../03-architecture/DATA-FORMAT.md)) |
 | `GetCurrentMonthUseCase` | The phone's month |
 
 - **Observing:** `LibraryRepository.state` is what was last read from the file or committed, set under the writer lock. It is never `DataStore.data` and never holds a change that was not saved. A refused or failed edit commits nothing, but an edit that finds no file reads first, and what that read finds (for example `Missing`) is published.

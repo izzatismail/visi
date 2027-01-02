@@ -381,6 +381,47 @@ nonisolated struct UseCaseTests {
         #expect(text?.unicodeScalars.count == 4)
     }
 
+    @Test func aNoteSavedAgainInItsComposedFormIsWritten() async throws {
+        let app = app()
+        _ = try await app.store.edit { library in
+            var library = library
+            library.months = [
+                MonthEntry(
+                    month: march, goal: nil, layout: .single, photos: [],
+                    picks: Picks(single: nil, grid2: [], grid3: []),
+                    notes: [
+                        Note(id: "n1", date: day(2026, 3, 1), text: "Cafe\u{301}", created: clock.now())
+                    ])
+            ]
+            return library
+        }
+        #expect(await app.editNote(march, id: "n1", date: day(2026, 3, 1), text: "Cafe\u{301}") == .saved)
+        let written = try folder.bytes()
+        #expect(written.range(of: Data("Caf\u{E9}".utf8)) != nil)
+        #expect(written.range(of: Data("Cafe\u{301}".utf8)) == nil)
+    }
+
+    // The Kelvin sign is equal to "K" for Swift, and is no letter an ID may hold.
+    @Test func anIDThatOnlyLooksTheSameIsNotTakenForNoChange() async throws {
+        let app = app()
+        _ = try await app.store.edit { library in
+            var library = library
+            library.months = [
+                MonthEntry(
+                    month: march, goal: nil, layout: .single, photos: [],
+                    picks: Picks(single: nil, grid2: [], grid3: []),
+                    notes: [Note(id: "K", date: day(2026, 3, 1), text: "Ran", created: clock.now())])
+            ]
+            return library
+        }
+        let result = try await app.store.edit { library in
+            var library = library
+            library.months[0].notes[0].id = "\u{212A}"
+            return library
+        }
+        #expect(result == .refused(.fields))
+    }
+
     @Test func picksAreThisMonthsPhotosUpToWhatTheLayoutHolds() async throws {
         let app = app()
         try await withPhotos(app, march, 9)

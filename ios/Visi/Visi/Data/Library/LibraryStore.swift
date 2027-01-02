@@ -305,13 +305,19 @@ actor LibraryStore: LibraryRepository {
     }
 
     // Swift's `==` calls composed and decomposed text equal, which would leave the stored form as it was where Android
-    // writes the new one. So what it calls equal is compared again as it would be written.
+    // writes the new one. So the strings of what it calls equal are compared again, byte by byte.
     private func isSameDocument(_ changed: Library, _ stored: Library) -> Bool {
-        // An ordinary save stops at the first line.
-        guard changed == stored, let new = try? LibraryJson.write(LibraryJson.exactForm(changed)),
-            let old = try? LibraryJson.write(stored)
-        else { return false }
-        return new == old
+        // Equal libraries have the same shape, so their strings pair up.
+        changed == stored
+            && zip(changed.months, stored.months).allSatisfy { new, old in
+                strings(of: new).elementsEqual(strings(of: old)) { $0.utf8.elementsEqual($1.utf8) }
+            }
+    }
+
+    // Every string of a month. An ID or file name too: the Kelvin sign equals "K".
+    private func strings(of month: MonthEntry) -> [String] {
+        [month.goal?.text ?? "", month.picks.single ?? ""] + month.picks.grid2 + month.picks.grid3
+            + month.photos.flatMap { [$0.id, $0.file] } + month.notes.flatMap { [$0.id, $0.text] }
     }
 
     // The checks run here, before every write (ADR-003, rule 7). The old document is not read, so a restore or
