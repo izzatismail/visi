@@ -388,6 +388,21 @@ nonisolated struct LibraryStoreTests {
         #expect(!disk.sync(folder: folder.root.appending(path: "none", directoryHint: .isDirectory)))
     }
 
+    /// A directory entry is only as long as its name, so each name is read from its own bytes and no further. Run
+    /// with Address Sanitizer to see a read past the end.
+    @Test func aFolderOfSeveralHundredFilesIsListed() throws {
+        var expected = Set<String>()
+        for number in 0..<400 {
+            let hex = String(number, radix: 16)
+            let hash = String(repeating: "0", count: 64 - hex.count) + hex
+            _ = try folder.photoFile(hash)
+            expected.insert("\(hash).jpg")
+        }
+        let names = try #require(PosixDisk().fileNames(in: folder.photos))
+        #expect(names.count == expected.count)
+        #expect(Set(names) == expected)
+    }
+
     @Test func cleanUpRemovesOnlyPhotoFilesNothingNames() async throws {
         let store = store()
         _ = try await store.load()
@@ -598,6 +613,38 @@ nonisolated struct LibraryStoreTests {
         #expect(try await cleanUp.value == 1)
         #expect(folder.exists(named))
         #expect(!folder.exists(unnamed))
+    }
+
+    @Test func aSessionThatHasEndedWritesNothing() async throws {
+        let store = store()
+        var changed = try await stored(store)
+        changed.months = [month(goal: "Late")]
+        let library = changed
+        let imports = Box<ImportSession?>(nil)
+        let restores = Box<ExclusiveSession?>(nil)
+        _ = try await store.importing { imports.value = $0 }
+        try await store.exclusively { restores.value = $0 }
+        // One that ended because its work threw.
+        let failed = Box<ExclusiveSession?>(nil)
+        await #expect(throws: CancellationError.self) {
+            try await store.exclusively {
+                failed.value = $0
+                throw CancellationError()
+            }
+        }
+        let before = try folder.bytes()
+        let late = try #require(imports.value)
+        #expect(await late.edit(withGoal("Late")) == .failed)
+        for session in [restores.value, failed.value] {
+            let ended = try #require(session)
+            #expect(await ended.replace(library) == .failed)
+            // Also while a later session of the same kind is open.
+            let during = try await store.exclusively { _ in await ended.replace(library) }
+            #expect(during == .failed)
+        }
+        let during = try await store.importing { _ in await late.edit(withGoal("Late")) }
+        #expect(during == .failed)
+        #expect(try folder.bytes() == before)
     }
 
     // MARK: Restore and Delete all

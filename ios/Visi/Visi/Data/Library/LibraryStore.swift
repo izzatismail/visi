@@ -43,6 +43,9 @@ actor LibraryStore: LibraryRepository {
 
     private let gate = LibraryGate()
     private var started = false
+    /// The imports, restores and Delete alls that are still running. Only they may write through their session.
+    private var writingSessions: Set<Int> = []
+    private var lastWritingSession = 0
     /// The SHA-256 of one document and the library it holds: one this store read in full without fault, or wrote.
     private var known: (digest: SHA256.Digest, library: Library)?
 
@@ -133,9 +136,11 @@ actor LibraryStore: LibraryRepository {
     func importing<Value: Sendable>(
         _ work: @concurrent @Sendable (ImportSession) async throws -> Value
     ) async throws -> Value? {
-        let session = ImportSession { [self] change in await write { store in store.save(change) } }
         return try await self.session { [self] () async throws -> Value? in
             guard snapshot() != nil else { return nil }
+            let id = openWritingSession()
+            defer { writingSessions.remove(id) }
+            let session = ImportSession { [self] change in await write(id) { store in store.save(change) } }
             return try await work(session)
         }
     }
@@ -147,14 +152,16 @@ actor LibraryStore: LibraryRepository {
     ) async throws -> Value {
         try LibrarySessionMark.checkOutside()
         start()
-        let session = ExclusiveSession { [self] library in await write { store in store.commit(library) } }
         await gate.lockExclusively()
+        let id = openWritingSession()
+        let session = ExclusiveSession { [self] library in await write(id) { store in store.commit(library) } }
         let result: Result<Value, any Error>
         do {
             result = .success(try await LibrarySessionMark.$inside.withValue(true) { try await work(session) })
         } catch {
             result = .failure(error)
         }
+        writingSessions.remove(id)
         await gate.unlock()
         return try result.get()
     }
@@ -188,10 +195,21 @@ actor LibraryStore: LibraryRepository {
         return try result.get()
     }
 
-    /// A write by a session that is already in.
-    private func write(_ body: @Sendable (isolated LibraryStore) -> SaveResult) async -> SaveResult {
+    private func openWritingSession() -> Int {
+        lastWritingSession += 1
+        writingSessions.insert(lastWritingSession)
+        return lastWritingSession
+    }
+
+    /// A write by a session that is already in. A session that has ended writes nothing: it no longer holds what
+    /// kept clean-up, and for a restore everyone else, out of its way.
+    private func write(
+        _ session: Int,
+        _ body: @Sendable (isolated LibraryStore) -> SaveResult
+    ) async -> SaveResult {
         let release = await holdAwake()
-        let result = body(self)
+        // Looked at after the wait, with no suspension before the write.
+        let result = writingSessions.contains(session) ? body(self) : .failed
         await release()
         return result
     }

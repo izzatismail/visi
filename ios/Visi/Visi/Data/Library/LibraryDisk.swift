@@ -113,10 +113,10 @@ nonisolated struct PosixDisk: LibraryDisk {
             errno = 0
             guard let entry = readdir(listing) else { return errno == 0 ? names : nil }
             guard entry.pointee.d_type == DT_REG else { continue }
-            let name = withUnsafeBytes(of: entry.pointee.d_name) { bytes in
-                String(decoding: bytes.prefix(Int(entry.pointee.d_namlen)), as: UTF8.self)
-            }
-            names.append(name)
+            // An entry is only as long as its name, so the 1024 bytes of `d_name` are never copied out.
+            let start = UnsafeRawPointer(entry) + MemoryLayout<dirent>.offset(of: \.d_name)!
+            let bytes = UnsafeRawBufferPointer(start: start, count: Int(entry.pointee.d_namlen))
+            names.append(String(decoding: bytes, as: UTF8.self))
         }
     }
 }
