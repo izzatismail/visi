@@ -39,7 +39,7 @@ enum class LibraryCheck(
 object LibraryChecks {
     const val MAX_PHOTOS = 9
     val FIRST_YEARS = 2000..2200
-    private const val YEARS_AFTER_FIRST = 200
+    const val YEARS_AFTER_FIRST = 200
 
     private val photoFile = Regex("[0-9a-f]{64}")
     private val id = Regex("[A-Za-z0-9-]{1,64}")

@@ -2,9 +2,17 @@ package com.izzatismail.visi.domain.repository
 
 import com.izzatismail.visi.domain.model.Library
 import com.izzatismail.visi.domain.rules.LibraryCheck
+import kotlinx.coroutines.flow.StateFlow
 
 /** The stored library. Every change goes through one writer that outlives the screen asking for it. */
 interface LibraryRepository {
+    /**
+     * What was last read from the file or committed to it; null before the first read. It never holds a change
+     * that was not saved. A refused or failed edit commits nothing, but an edit that finds no file reads first, and
+     * what that read finds is published, for example [LibraryState.Missing].
+     */
+    val state: StateFlow<LibraryState?>
+
     /** The stored document, read and checked now. At the first start it is created, empty. */
     suspend fun load(): LibraryState
 

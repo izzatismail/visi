@@ -5,8 +5,8 @@ Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-arc
 ## Minimum version
 iOS 26.0 (decided by the user, 2026-12-30; ADR-002). Built with Xcode 27. The only planned call that needs a newer version is the fold position (iOS 27.1).
 
-## Today (Verified from the repo, 2027-01-01, after B03 step 2)
-A SwiftUI app with an empty Month screen (year and month name) in a `NavigationStack`, `AppContainer` wiring, and the local package `VisiKit` with two libraries: `VisiDomain` (the data model, text rules, library checks, the repository protocol, clock and current month) and `VisiDesign` (tokens, text styles, shared components and artwork drawing). `VisiDesign` carries `shared/fonts` and `shared/artwork` through links in its `Resources` folder; the build copies the files. Its fonts are registered in code on first use, without `UIAppFonts`. A debug-only gallery, started by the launch argument `-designGallery`, shows the components. Minimum iOS 26.0, Swift 6 mode, main-actor isolation by default in the app and test targets, English and Malay string catalog, iPhone and iPad, all orientations except upside down on iPhone. Unit tests (`VisiTests`, `VisiKit`) and UI tests (`VisiUITests`). `Data/Library` runs the strict check and stores `library.json` (below); the app opens it when its first scene is shown, and no screen reads it yet. Both apps run the fixtures in `shared/fixtures`; here they are in `VisiTests`, so that they run on a simulator. No widget, extensions, entitlements, third-party packages, privacy manifest or committed team ID. Built and tested here on simulators only.
+## Today (Verified from the repo, 2027-01-02, after B03 step 3)
+A SwiftUI app with an empty Month screen (year and month name) in a `NavigationStack`, `AppContainer` wiring, and the local package `VisiKit` with two libraries: `VisiDomain` (the data model, text rules, library checks, the repository protocol, clock and current month) and `VisiDesign` (tokens, text styles, shared components and artwork drawing). `VisiDesign` carries `shared/fonts` and `shared/artwork` through links in its `Resources` folder; the build copies the files. Its fonts are registered in code on first use, without `UIAppFonts`. A debug-only gallery, started by the launch argument `-designGallery`, shows the components. Minimum iOS 26.0, Swift 6 mode, main-actor isolation by default in the app and test targets, English and Malay string catalog, iPhone and iPad, all orientations except upside down on iPhone. Unit tests (`VisiTests`, `VisiKit`) and UI tests (`VisiUITests`). `Data/Library` runs the strict check and stores `library.json` (below); the app opens it when its first scene is shown. The use cases for goal, result, notes, layout and picks are built and wired in `AppContainer` (see "Use cases"), but no screen calls them yet, and the Month screen still shows the month it was opened in. Both apps run the fixtures in `shared/fixtures`; here they are in `VisiTests`, so that they run on a simulator. No widget, extensions, entitlements, third-party packages, privacy manifest or committed team ID. Built and tested here on simulators only.
 
 ## The library store (B03 step 2)
 | File in `Data/Library` | Holds |
@@ -18,13 +18,37 @@ A SwiftUI app with an empty Month screen (year and month name) in a `NavigationS
 | `LibraryDisk` | The system calls, behind a protocol so tests can make each fail. Write, `F_FULLFSYNC`, rename, then `F_FULLFSYNC` on the folder |
 
 - Every read goes to the file. A save reads all its bytes and skips decoding only when their SHA-256 is that of a document the store has already read in full or written.
+- A change that changes nothing writes nothing and returns `saved`, as on Android. Text is compared as it would be written, so a change between composed and decomposed forms is a change.
 - Only a file seen to be missing (`ENOENT`) becomes an empty library, and only before setup and without photos. A photos folder that cannot be listed is a read failure.
 - Restore and Delete all never read the old document. Unlike Android, this also replaces a file that cannot be opened.
 - Entering the store again from inside a session throws `LibraryReentered` (a task-local mark, which detached tasks do not carry). A backup's session ends only when its work has ended, also when cancelled. A write through the session of an import, restore or Delete all that has ended is refused. A restore or Delete all cancelled while it waits does not run; it throws once the wait is over.
 - Each edit and each write of a session asks UIKit for background time (`BackgroundTime`).
 - A folder sync that fails after the rename leaves the edit saved; debug builds log `E-SYNC-1` (`Data/SavedWithoutSync.swift`), and clean-up deletes nothing until a sync succeeds.
 - **Running out of memory** cannot be caught on iOS: the system ends the app. The write order keeps the old document, but no "save failed" is shown. Android shows it.
-- For later tasks: `setupDone` is fixed at false until B09; a photo import writes `.tmp` then `.jpg` names inside `importing` and changes the document with its session; there is no observable state yet.
+- For later tasks: `setupDone` is fixed at false until B09; a photo import writes `.tmp` then `.jpg` names inside `importing` and changes the document with its session.
+
+## Use cases
+Status: describes what is built; **not submitted for approval**. Only the two points labelled "Approved (2027-01-02), TASK-024" in the [PRD](../01-product/PRD.md) and [DATA-FORMAT](../03-architecture/DATA-FORMAT.md) are approved.
+
+Built in B03 step 3 (TASK-024), with the same names and behaviour as Android. One type each, in `VisiDomain/UseCase`.
+
+| Use case | Does |
+|---|---|
+| `ObserveMonthUseCase` | An `AsyncStream<MonthState>`: `loading`, `couldNotLoad`, or `loaded` with the month's entry (empty when nothing is stored, notes newest first: date, then time written), `hasStarted` and `firstYear` |
+| `LoadLibraryUseCase` | Reads the document again (Retry) |
+| `ObserveTodayUseCase` | The phone's date as a `LiveValue`. `follow()` runs while a scene is on screen: it reads the clock at once, then after midnight, and at least every minute |
+| `SaveGoalUseCase`, `DeleteGoalUseCase`, `SetResultUseCase` | Goal with category; delete (notes and photos stay); set or clear the result |
+| `AddNoteUseCase`, `EditNoteUseCase`, `DeleteNoteUseCase`, `DefaultNoteDateUseCase` | Notes |
+| `SetLayoutUseCase`, `SetPicksUseCase` | Layout; the photos each layout shows |
+| `LowerFirstYearUseCase` | Lowers a `firstYear` that lies after the phone's year, when the app opens or returns, unless that year is before 2000 ([DATA-FORMAT](../03-architecture/DATA-FORMAT.md)) |
+| `GetCurrentMonthUseCase` | The phone's month |
+
+- **Observing:** `LiveValue` (in `Repository`) stands in for Android's `StateFlow`, because `VisiDomain` imports Foundation only: a value that can be read now and followed. `LibraryRepository.state` is what was last read from the file or committed, set by the store's actor. It never holds a change that was not saved. A refused or failed edit commits nothing, but an edit that finds no file, or cannot see whether there is one, reads first, and what that read finds (for example `missing`) is published. A `LiveValue` tells its watchers with no lock held, and each reads the latest value.
+- **Writing:** every change is an `edit` through the single writer and applies to the latest stored month. A change returns `saved`, `refused` with a fixed reason, or `failed`; none holds user content. A month left with no goal, photo or note is taken out.
+- **Month not started** (MON-6): the result and note use cases refuse, by `Clock`.
+- **Layout of an empty month:** it is not stored. `EmptyMonthLayouts` keeps it in memory, for a month that never had content or lost it, until the process ends; the first goal or note stores it. Photo import (B04) must take it the same way, and restore and Delete all (B10, B18) have to clear it.
+- **On screen:** `RootView` runs `AppContainer.whileVisible()` while its scene is not in the background, and again on each return. It follows the date and, after the opening load, lowers the first year.
+- **Time zone:** Foundation keeps the zone it read first, so `DeviceClock` resets it before each read.
 
 ## Stack
 Swift 6 mode, SwiftUI, WidgetKit, AVFoundation, Core Graphics and Core Text, PhotosUI, CloudKit, UserNotifications, BackgroundTasks. Third party: Lottie and ZIPFoundation only. Versions, licences and sizes: [plan](../04-development/IMPLEMENTATION-PLAN.md), section 3.

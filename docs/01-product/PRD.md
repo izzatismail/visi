@@ -1,6 +1,6 @@
 # Visi: Product Requirements (version 1)
 
-**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29); amendment 2 (D45 to D51) Approved (2026-12-29); amendment 3 (D52 to D56) Approved (2026-12-30); amendment 4 (D57 to D72, section 8.1) Approved (2026-12-30).** One addition to SAV-21 is **Approved (2026-12-30), TASK-019**. Drafted and revised 2026-12-29. One PRD for Android and iOS.
+**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29); amendment 2 (D45 to D51) Approved (2026-12-29); amendment 3 (D52 to D56) Approved (2026-12-30); amendment 4 (D57 to D72, section 8.1) Approved (2026-12-30).** One addition to SAV-21 is **Approved (2026-12-30), TASK-019**. Two additions, to P4 (first year lowered to the phone's year) and PHO-7 (a layout-only month is not stored), are **Approved (2027-01-02), TASK-024**. Drafted and revised 2026-12-29. One PRD for Android and iOS.
 Source: [product brief](../00-overview/PROJECT-BRIEF.md) and the decisions in section 2.
 
 ## How to read the status column
@@ -170,6 +170,8 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | MON-13 | When a goal's text is erased to empty, Save is disabled. A goal is removed only by Delete, which asks first (MON-9). | Approved (D49) |
 | MON-14 | A month cannot have a category without a goal: a category is saved only together with a goal, including in setup and on the Goal screen. | Approved (D51) |
 
+**Addition to P4, Approved (2027-01-02), TASK-024:** when the app opens or returns and the phone's year is before the stored first year, the first year is lowered to the phone's year. Nothing is done when the phone's year is before 2000, or when the data cannot be loaded. The first year stays within 2000 to 2200, is never made invalid for a saved month, and no saved month is lost.
+
 ## 5. Notes
 
 **Story:** As a user, I want to jot down how the month is going, with a little help if I am stuck.
@@ -200,6 +202,8 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | PHO-10 | A goal without a category, and a month without a goal, still have placeholder artwork. | Approved (P11) |
 | PHO-11 | Location metadata is removed from each photo when it is added, so stored copies, backups and export files carry none. The original in the phone's library is not changed. | Approved (P35) |
 | PHO-12 | With 9 photos in 3x3, the user picks the 8 around the card; the ninth is kept and appears in the full video. | Approved (P36) |
+
+**Addition to PHO-7, Approved (2027-01-02), TASK-024:** a month with only a chosen layout is not stored. The layout is remembered once the month has a goal, photo or note.
 
 ## 7. Reminders
 

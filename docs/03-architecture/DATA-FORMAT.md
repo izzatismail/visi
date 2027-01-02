@@ -35,7 +35,7 @@ UTF-8 JSON. Sample data:
 | Field | Rule |
 |---|---|
 | `version` | Whole number. Higher than the app knows: "newer version", rejected. Lower: upgraded in memory |
-| `firstYear` | First year the user can open: the year Visi was first used, or that of the restored data (P4) |
+| `firstYear` | First year the user can open: the year Visi was first used, or that of the restored data (P4). **Approved (2027-01-02), TASK-024:** when the app opens or returns and the phone's year is before it, it is lowered to the phone's year. Nothing is done when the phone's year is before 2000, or when the data cannot be loaded. It stays within 2000 to 2200, is never made invalid for a saved month, and no saved month is lost |
 | `months` | At most one entry per month, oldest first. A month with nothing in it is left out |
 | `goal` | Absent when there is no goal. Category and result live inside it, so neither can exist without a goal (MON-14, D50) |
 | `category` | `health`, `career`, `money`, `family`, `learning`, `travel`, `personal`, `other`, or absent |

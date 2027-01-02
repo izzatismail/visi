@@ -42,6 +42,9 @@ actor LibraryStore: LibraryRepository {
     private let holdAwake: HoldAwake
 
     private let gate = LibraryGate()
+    /// Set only by this actor, where it reads and commits, so it follows the file in order.
+    private nonisolated let published = MutableLiveValue<LibraryState?>(nil)
+    nonisolated var state: any LiveValue<LibraryState?> { published }
     private var started = false
     /// The imports, restores and Delete alls that are still running. Only they may write through their session.
     private var writingSessions: Set<Int> = []
@@ -236,6 +239,12 @@ actor LibraryStore: LibraryRepository {
     // MARK: Reading and writing, with no suspension
 
     private func read() -> LibraryState {
+        let state = readFile()
+        published.value = state
+        return state
+    }
+
+    private func readFile() -> LibraryState {
         switch disk.presence(file) {
         case .unknown:
             return .readFailed
@@ -287,7 +296,28 @@ actor LibraryStore: LibraryRepository {
             guard case .loaded = read() else { return .failed }
         }
         guard let library = current(), let changed = try? change(library) else { return .failed }
+        // A change that changes nothing writes nothing, as on Android.
+        if isSameDocument(changed, library) {
+            published.value = .loaded(library)
+            return .saved(library)
+        }
         return commit(changed)
+    }
+
+    // Swift's `==` calls composed and decomposed text equal, which would leave the stored form as it was where Android
+    // writes the new one. So the strings of what it calls equal are compared again, byte by byte.
+    private func isSameDocument(_ changed: Library, _ stored: Library) -> Bool {
+        // Equal libraries have the same shape, so their strings pair up.
+        changed == stored
+            && zip(changed.months, stored.months).allSatisfy { new, old in
+                strings(of: new).elementsEqual(strings(of: old)) { $0.utf8.elementsEqual($1.utf8) }
+            }
+    }
+
+    // Every string of a month. An ID or file name too: the Kelvin sign equals "K".
+    private func strings(of month: MonthEntry) -> [String] {
+        [month.goal?.text ?? "", month.picks.single ?? ""] + month.picks.grid2 + month.picks.grid3
+            + month.photos.flatMap { [$0.id, $0.file] } + month.notes.flatMap { [$0.id, $0.text] }
     }
 
     // The checks run here, before every write (ADR-003, rule 7). The old document is not read, so a restore or
@@ -315,6 +345,7 @@ actor LibraryStore: LibraryRepository {
             return .failed
         }
         sync(isNew: isNew, made: made)
+        published.value = .loaded(exact)
         return .saved(exact)
     }
 

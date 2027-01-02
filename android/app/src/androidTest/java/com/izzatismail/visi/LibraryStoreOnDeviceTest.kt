@@ -13,7 +13,9 @@ import com.izzatismail.visi.domain.model.MonthEntry
 import com.izzatismail.visi.domain.model.Picks
 import com.izzatismail.visi.domain.repository.LibraryState
 import com.izzatismail.visi.domain.repository.SaveResult
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -32,6 +34,12 @@ class LibraryStoreOnDeviceTest : LibraryStoreCases() {
             .context.assets
             .open(path)
             .use { it.readBytes() }
+}
+
+class UseCaseOnDeviceTest : UseCaseCases() {
+    override val realSync = OsFolderSync
+
+    override val realPresence = OsFilePresence
 }
 
 class AppLibraryOnDeviceTest {
@@ -69,6 +77,25 @@ class AppLibraryOnDeviceTest {
         assertNull(OsFilePresence.exists(File(file, "inside")))
         assertNull(OsFilePresence.exists(File(application.cacheDir, "n".repeat(300))))
         file.delete()
+    }
+
+    // The app's own wiring: a return lowers a first year that lies after the phone's year.
+    @Test
+    fun aReturnToTheAppLowersAFirstYearThatIsAhead() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val library = application.container.library
+            val year = application.container.getCurrentMonth().year
+
+            suspend fun firstYear() = (library.load() as LibraryState.Loaded).library.firstYear
+            runBlocking {
+                scenario.moveToState(Lifecycle.State.CREATED)
+                assertTrue(library.edit { it.copy(firstYear = year + 1, months = emptyList()) } is SaveResult.Saved)
+                assertEquals(year + 1, firstYear())
+                scenario.moveToState(Lifecycle.State.RESUMED)
+                withTimeout(10_000) { library.state.first { (it as? LibraryState.Loaded)?.library?.firstYear == year } }
+                assertEquals(year, firstYear())
+            }
+        }
     }
 
     // ADR-003, P2: a save asked for as the app goes to the background is kept.

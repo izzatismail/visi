@@ -15,5 +15,9 @@ kotlin {
 }
 
 dependencies {
+    // The observable state in the domain interfaces is a Flow.
+    api(libs.kotlinx.coroutines.core)
+
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

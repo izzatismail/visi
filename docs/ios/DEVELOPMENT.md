@@ -76,5 +76,19 @@ Measured 2027-01-01 (TASK-023), on simulators only (Apple silicon host), two run
 
 The highest peak memory footprint was 131 MB (near limit, iOS 26.0); at the worst case 85 MB. A simulator's times and memory say little about a phone: real phones are not measured (B19). The folder sync call succeeds on both versions; that says nothing about surviving a power cut.
 
+Measured again 2027-01-02 (TASK-024, after the store began publishing its state), the same way and on the same simulators, with a rewritten harness (the TASK-023 one was not committed); each save changes the last note of the last month. Two runs each, on an otherwise idle machine; ms, median of 15 saves, range as above. The TASK-023 figures are the table above.
+
+| Document | iPhone 18 Pro, iOS 27.3 | "Visi iOS 26", iOS 26.0 | P6 limit |
+|---|---|---|---|
+| Expected (0.9 MB), full save | 23 | 24 | 100 |
+| Worst case (16.0 MB), full save | 125 to 126 | 148 to 149 | 300 |
+| Near limit (31.9 MB), full save | 235 to 241 | 284 to 288 | none |
+| Worst case, encode, write and rename | 33 | 47 to 49 | 100 |
+| Worst case, `LibraryChecks` alone | 76 | 84 to 85 | none |
+| Worst case, first load of a process | 138 to 141 | 149 to 151 | none |
+| Folder sync | 3 to 5 | 3 to 4 | none |
+
+No limit was missed. The sizes differ a little from the TASK-023 ones because the sample text is not the same. The highest peak memory footprint was 136 MB (near limit, iOS 26.0); at the worst case 85 MB (TASK-023: 131 and 85). These two are from a second run of the same harness, after a fix; the times were not taken from it. The first run gave 162 and 95 MB: the extra memory was the app's, which then encoded the document twice to see that an edit had changed nothing (one save of the second phase is such an edit). It now compares the strings.
+
 ## Secrets
 None in the app or repo. Signing certificates and the Apple account stay with the user. The team ID is not a secret but is kept out of this public repo.

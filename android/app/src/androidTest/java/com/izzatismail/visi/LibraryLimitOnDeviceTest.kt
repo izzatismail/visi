@@ -36,6 +36,7 @@ import org.junit.Test
 import java.io.File
 import java.security.DigestInputStream
 import java.security.MessageDigest
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -66,6 +67,8 @@ class LibraryLimitOnDeviceTest {
                 override fun now(): Instant = Instant.parse("2026-03-12T12:00:00Z")
 
                 override fun today(): LocalDate = LocalDate.of(2026, 3, 12)
+
+                override fun untilTomorrow(): Duration = Duration.ofHours(12)
             }
         return LibraryStore(directory, next, clock, { false }, OsFolderSync, {})
     }

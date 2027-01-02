@@ -60,6 +60,7 @@ import java.io.FilterOutputStream
 import java.io.IOException
 import java.io.OutputStream
 import java.io.RandomAccessFile
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.util.concurrent.CountDownLatch
@@ -105,6 +106,8 @@ abstract class LibraryStoreCases {
             override fun now(): Instant = Instant.parse("2026-03-12T12:00:00Z")
 
             override fun today(): LocalDate = LocalDate.of(2026, 3, 12)
+
+            override fun untilTomorrow(): Duration = Duration.ofHours(12)
         }
 
     private fun faulty(output: OutputStream) =
@@ -1035,4 +1038,57 @@ abstract class LibraryStoreCases {
             }
         }
     }
+
+    @Test
+    fun theStateFollowsWhatIsReadAndCommittedAndNothingElse() =
+        run {
+            val store = store()
+            assertNull(store.state.value)
+            val first = store.stored()
+            assertEquals(LibraryState.Loaded(first), store.state.value)
+
+            store.edit(withGoal("Run"))
+            assertEquals("Run", store.published())
+            // Refused, and a write that fails: the state still holds what is in the file.
+            store.edit(withGoal("a".repeat(81)))
+            assertEquals("Run", store.published())
+            onWrite = { throw IOException("full") }
+            assertEquals(SaveResult.Failed, store.edit(withGoal("Swim")))
+            assertEquals("Run", store.published())
+            onWrite = {}
+
+            store.exclusively { replace(first) }
+            assertEquals(LibraryState.Loaded(first), store.state.value)
+
+            file.writeText("{")
+            assertTrue(store.load() is LibraryState.Rejected)
+            assertTrue(store.state.value is LibraryState.Rejected)
+        }
+
+    @Test
+    fun aReadForASessionOrForCleanUpIsPublishedToo() =
+        run {
+            val reads =
+                mapOf<String, suspend (LibraryStore) -> Unit>(
+                    "backup" to { it.backUp {} },
+                    "export" to { it.export {} },
+                    "import" to { it.importing {} },
+                    "clean-up" to { it.cleanUpPhotos() },
+                )
+            for ((kind, read) in reads) {
+                file.delete()
+                val store = store()
+                store.load()
+                file.writeText("{")
+                read(store)
+                assertEquals(kind, LibraryState.Rejected(LibraryCheck.FIELDS), store.state.value)
+            }
+        }
+
+    private fun LibraryStore.published(): String? =
+        (state.value as LibraryState.Loaded)
+            .library.months
+            .single()
+            .goal
+            ?.text
 }
