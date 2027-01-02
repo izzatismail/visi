@@ -170,7 +170,7 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | MON-13 | When a goal's text is erased to empty, Save is disabled. A goal is removed only by Delete, which asks first (MON-9). | Approved (D49) |
 | MON-14 | A month cannot have a category without a goal: a category is saved only together with a goal, including in setup and on the Goal screen. | Approved (D51) |
 
-**Addition to P4, Approved (2027-01-02), TASK-024:** the first year is the year of first use. If the phone's clock was ahead then, the stored first year is lowered when the app opens or returns and the phone's year is before it (within 2000 to 2200). It is never lowered in a way that would make the stored data break a check, no saved month is lost, and nothing is done if the data cannot be loaded.
+**Addition to P4, Approved (2027-01-02), TASK-024:** when the app opens or returns and the phone's year is before the stored first year, the first year is lowered to the phone's year. Nothing is done when the phone's year is before 2000, or when the data cannot be loaded. The first year stays within 2000 to 2200, is never made invalid for a saved month, and no saved month is lost.
 
 ## 5. Notes
 

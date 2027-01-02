@@ -1065,6 +1065,26 @@ abstract class LibraryStoreCases {
             assertTrue(store.state.value is LibraryState.Rejected)
         }
 
+    @Test
+    fun aReadForASessionOrForCleanUpIsPublishedToo() =
+        run {
+            val reads =
+                mapOf<String, suspend (LibraryStore) -> Unit>(
+                    "backup" to { it.backUp {} },
+                    "export" to { it.export {} },
+                    "import" to { it.importing {} },
+                    "clean-up" to { it.cleanUpPhotos() },
+                )
+            for ((kind, read) in reads) {
+                file.delete()
+                val store = store()
+                store.load()
+                file.writeText("{")
+                read(store)
+                assertEquals(kind, LibraryState.Rejected(LibraryCheck.FIELDS), store.state.value)
+            }
+        }
+
     private fun LibraryStore.published(): String? =
         (state.value as LibraryState.Loaded)
             .library.months

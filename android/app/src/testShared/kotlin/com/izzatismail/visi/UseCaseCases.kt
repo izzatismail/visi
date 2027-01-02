@@ -16,7 +16,9 @@ import com.izzatismail.visi.domain.model.MonthEntry
 import com.izzatismail.visi.domain.model.Photo
 import com.izzatismail.visi.domain.model.Picks
 import com.izzatismail.visi.domain.repository.Clock
+import com.izzatismail.visi.domain.repository.LibraryRepository
 import com.izzatismail.visi.domain.repository.LibraryState
+import com.izzatismail.visi.domain.repository.SaveResult
 import com.izzatismail.visi.domain.usecase.AddNoteUseCase
 import com.izzatismail.visi.domain.usecase.DefaultNoteDateUseCase
 import com.izzatismail.visi.domain.usecase.DeleteGoalUseCase
@@ -98,7 +100,7 @@ abstract class UseCaseCases {
                 serializer = LibrarySerializer(StrictJson.MAX_BYTES),
                 presence = realPresence,
             )
-        private val layouts = EmptyMonthLayouts()
+        val layouts = EmptyMonthLayouts()
         private var ids = 0
         val observeToday = ObserveTodayUseCase(clock)
         val observeMonth = ObserveMonthUseCase(store, observeToday, layouts)
@@ -350,6 +352,38 @@ abstract class UseCaseCases {
             assertEquals(Layout.SINGLE, app.entry(march)?.layout)
         }
 
+    // The delete runs once the save has committed and before the save has returned to its caller.
+    @Test
+    fun aGoalDeletedRightAfterASaveStillLeavesTheLayout() =
+        run {
+            val app = app()
+            app.setLayout(march, Layout.GRID2)
+            var afterCommit: (suspend () -> Unit)? = null
+            val repository =
+                object : LibraryRepository by app.store {
+                    override suspend fun edit(change: (Library) -> Library): SaveResult =
+                        app.store.edit(change).also { afterCommit?.invoke() }
+                }
+            afterCommit = { assertEquals(EditResult.Saved, app.deleteGoal(march)) }
+            assertEquals(EditResult.Saved, SaveGoalUseCase(repository, app.layouts)(march, "Run", null))
+            assertNull(app.entry(march))
+            assertEquals(Layout.GRID2, app.shown(march).entry.layout)
+        }
+
+    @Test
+    fun monthsStayOldestFirst() =
+        run {
+            val app = app()
+            app.library()
+            today = LocalDate.of(2027, 2, 1)
+            val months = listOf(CalendarMonth(2027, 1), april, CalendarMonth(2026, 12), march)
+            months.forEach { assertEquals(EditResult.Saved, app.saveGoal(it, "Run", null)) }
+            assertEquals(
+                listOf(march, april, CalendarMonth(2026, 12), CalendarMonth(2027, 1)),
+                app.library().months.map { it.month },
+            )
+        }
+
     @Test
     fun picksAreThisMonthsPhotosUpToWhatTheLayoutHolds() =
         run {
@@ -474,12 +508,19 @@ abstract class UseCaseCases {
             assertEquals(2026, app.library().firstYear)
         }
 
+    // A phone that has lost its clock.
     @Test
-    fun aPhoneYearOutsideTheAllowedYearsIsBroughtIntoThem() =
+    fun aPhoneYearBefore2000LowersNothing() =
         run {
             val app = app()
             app.library()
-            today = LocalDate.of(1970, 1, 1)
+            val before = file.readText()
+            for (year in listOf(1970, 1999)) {
+                today = LocalDate.of(year, 12, 31)
+                app.lowerFirstYear()
+                assertEquals(before, file.readText())
+            }
+            today = LocalDate.of(2000, 1, 1)
             app.lowerFirstYear()
             assertEquals(2000, app.library().firstYear)
         }

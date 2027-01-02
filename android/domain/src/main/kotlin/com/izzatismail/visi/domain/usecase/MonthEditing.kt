@@ -25,7 +25,6 @@ internal suspend fun LibraryRepository.editMonth(
     change: (MonthEntry) -> MonthChange,
 ): EditResult {
     var refusal: EditRefusal? = null
-    var keptSomething = false
     val result =
         edit { library ->
             val index = library.months.indexOfFirst { it.month == month }
@@ -39,8 +38,9 @@ internal suspend fun LibraryRepository.editMonth(
 
                 is MonthChange.To -> {
                     val entry = changed.entry
-                    keptSomething = !entry.isEmpty
                     // Before the commit, so that a month that empties does not show the default layout meanwhile.
+                    // It is never forgotten after the commit: a later change, which may already have emptied the
+                    // month, would lose what it remembered. While the month is stored, what is remembered is not used.
                     if (entry.isEmpty) emptyMonthLayouts.remember(month, entry.layout)
                     val others = library.months.filter { it.month != month }
                     val months =
@@ -56,7 +56,6 @@ internal suspend fun LibraryRepository.editMonth(
     refusal?.let { return EditResult.Refused(it) }
     return when (result) {
         is SaveResult.Saved -> {
-            if (keptSomething) emptyMonthLayouts.forget(month)
             EditResult.Saved
         }
 

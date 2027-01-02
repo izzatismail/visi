@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.update
 /**
  * The layouts chosen for months that have nothing in them. Such a month is not stored, so its layout lasts only as
  * long as the app runs, and is stored with the month's first goal, photo or note (PHO-7). One for the whole app.
+ * What is held for a month that is stored is not used, and is replaced when the month next empties.
  */
 class EmptyMonthLayouts {
     private val chosen = MutableStateFlow(emptyMap<CalendarMonth, Layout>())
@@ -21,9 +22,7 @@ class EmptyMonthLayouts {
     internal fun remember(
         month: CalendarMonth,
         layout: Layout,
-    ) = if (layout == Layout.SINGLE) forget(month) else chosen.update { it + (month to layout) }
-
-    internal fun forget(month: CalendarMonth) = chosen.update { it - month }
+    ) = chosen.update { if (layout == Layout.SINGLE) it - month else it + (month to layout) }
 }
 
 /** A month the document does not hold. */

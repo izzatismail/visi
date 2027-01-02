@@ -29,6 +29,8 @@ ui (Compose, ViewModels) -> domain <- data (storage, photos, cloud, video, alarm
 `:domain` cannot see `:app`, so the direction is enforced by the build. ViewModels call use cases only.
 
 ## Use cases
+Status: describes what is built; **not submitted for approval**. Only the two points labelled "Approved (2027-01-02), TASK-024" in the [PRD](../01-product/PRD.md) and [DATA-FORMAT](../03-architecture/DATA-FORMAT.md) are approved.
+
 Built in B03 step 3 (TASK-024). One class each, in `domain/usecase`.
 
 | Use case | Does |
@@ -42,7 +44,7 @@ Built in B03 step 3 (TASK-024). One class each, in `domain/usecase`.
 | `LowerFirstYearUseCase` | Lowers a `firstYear` that lies after the phone's year, when the app opens or returns ([DATA-FORMAT](../03-architecture/DATA-FORMAT.md)) |
 | `GetCurrentMonthUseCase` | The phone's month |
 
-- **Observing:** `LibraryRepository.state` is what was last read from the file or committed, set under the writer lock. It is never `DataStore.data`, and a refused or failed edit leaves it as it was.
+- **Observing:** `LibraryRepository.state` is what was last read from the file or committed, set under the writer lock. It is never `DataStore.data` and never holds a change that was not saved. A refused or failed edit commits nothing, but an edit that finds no file reads first, and what that read finds (for example `Missing`) is published.
 - **Writing:** every change is an `edit` through the single writer and applies to the latest stored month. A change returns `Saved`, `Refused` with a fixed reason, or `Failed`; none holds user content. A month left with no goal, photo or note is taken out.
 - **Month not started** (MON-6): the result and note use cases refuse, by `Clock`.
 - **Layout of an empty month:** it is not stored. `EmptyMonthLayouts` keeps it in memory, for a month that never had content or lost it, until the process ends; the first goal or note stores it. Photo import (B04) must take it the same way, and restore and Delete all (B10, B18) have to clear it.
