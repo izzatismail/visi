@@ -64,5 +64,17 @@ Measured 2027-01-01 (TASK-023), on emulators only, two runs each; ms, median of 
 
 The first save of a process took up to 360 ms at the worst case on API 37. Encoding and writing alone (P6, limit 100 ms median) was measured by a second harness that times `LibrarySerializer.writeTo`, the file flush and the rename 15 times at the worst case: median 42 ms on API 29 and 49 to 52 ms on API 37 (1 core). Real phones are not measured (B19).
 
+Measured again 2027-01-02 (TASK-024, after the store began publishing its state), the same way and on the same emulators, with a rewritten harness; each save changes the last note of the last month. Two runs each, and two more of the worst case on API 37; ms, median of 15 saves, range as above:
+
+| Document | API 29 (4 cores) | API 37 (1 core) | P6 limit |
+|---|---|---|---|
+| Expected (0.7 MB), full save | 16 to 19 | 11 to 21 | 100 |
+| Worst case (15.6 MB), full save | 84 to 86 | 98 to 274 | 300 |
+| Near limit (31.3 MB), full save | 165 to 170 | 191 to 197 | none |
+| Worst case, first load of a process | 319 to 370 | 771 to 1146 | none |
+| Worst case, encode and write | 39 to 40 | 47 to 48 | 100 |
+
+On API 37, seven of the eight worst-case medians were 98 to 101 ms. The 274 ms one was in a process where the checks alone, which this task did not change, also took three times as long as in the others (137 ms against 41 to 44), so it was probably the machine (inferred).
+
 ## Secrets
 None in the app or repo. Later, on the user's machine only: the upload keystore and `keystore.properties` (ignored by git). OAuth client IDs for Android are matched by package name and certificate, so no value goes into the code.
