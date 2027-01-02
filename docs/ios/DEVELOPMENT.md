@@ -49,9 +49,32 @@ xcrun simctl list runtimes
 | Same text keys and wording as Android, both languages complete | `../scripts/check-strings.py` (B01) |
 | Shared fonts, themes, artwork and animations are the approved files | `../scripts/check-shared.py`, by SHA-256 (B02) |
 | Every bundled font loads, in the app and widget | unit test (B02, B11) |
-| No `print` or logging of content; no networking outside `Data/Backup`; no team ID in a committed file. A pattern check on the source text, not proof that the app does no networking | `scripts/check-sources.sh` (B01) |
+| No `print` or logging of content (one debug-only call in `Data/SavedWithoutSync.swift` excepted); no networking outside `Data/Backup`; no team ID in a committed file. A pattern check on the source text, not proof that the app does no networking | `scripts/check-sources.sh` (B01) |
 
 CI: runner `xcode-27` (standard, free for public repos; never `xcode-27-xlarge`), Xcode 27.2, `iPhone 17` with iOS 27.2. It builds for minimum iOS 26.0, so a newer API without a version check fails the build. It runs every check, the unit tests and one start-up UI test on 27.2. **iOS 26.0 is not on the runner.** B01 tries a second job that downloads it, after deleting simulators it does not need. If that does not fit (plan, B01), the iOS 26.0 tests run on the development machine only. Other UI tests, and anything that needs an iCloud account, run by hand.
+
+## Save times and large documents (plan, P1 and P6)
+**In the tests:** `LibraryLimitTests` (part of the unit tests) restores and then edits the expected document, the worst case and one of about 31 MB, also after a restart of the store. It is a debug build and records no times. Running out of memory cannot be caught on iOS: the system ends the app. A simulator sets no memory limit, so this is not shown for a real phone.
+
+**The P6 figures** come from a Release build on a simulator. A temporary harness, never committed, is called from `AppContainer.openLibrary` instead of the load and clean-up. It is started once for each phase with `SIMCTL_CHILD_` environment variables and writes its figures to a file in the app's `Documents`, because the app logs nothing:
+- in a fresh install: a restore (`exclusively { replace(...) }`) of the sample document, then 15 saves that each change one note;
+- after `simctl terminate`, in a new process: the first `load()`, 15 more such saves, 11 runs of `LibraryChecks`, 15 times the encoding, `F_FULLFSYNC` write and rename of the same library, and 15 folder syncs.
+
+Each document holds 240 months, each with a goal, 9 photos and full picks. "Expected" has 4 notes of 200 mixed characters a month, "worst" one note of 500 4-byte characters a day, "near limit" 62 of those a month. A full save is the time of one `edit`, including the request for background time.
+
+Measured 2027-01-01 (TASK-023), on simulators only (Apple silicon host), two runs each; ms, median of 15 saves, range over the runs and over before and after the restart:
+
+| Document | iPhone 18 Pro, iOS 27.3 | "Visi iOS 26", iOS 26.0 | P6 limit |
+|---|---|---|---|
+| Expected (0.7 MB), full save | 21 to 23 | 23 to 24 | 100 |
+| Worst case (15.6 MB), full save | 124 to 128 | 147 to 150 | 300 |
+| Near limit (31.3 MB), full save | 238 to 242 | 285 to 289 | none |
+| Worst case, encode, write and rename | 33 | 47 to 49 | 100 |
+| Worst case, `LibraryChecks` alone | 74 to 77 | 85 to 86 | none |
+| Worst case, first load of a process | 137 to 140 | 148 to 152 | none |
+| Folder sync | 3 to 4 | 3 to 4 | none |
+
+The highest peak memory footprint was 131 MB (near limit, iOS 26.0); at the worst case 85 MB. A simulator's times and memory say little about a phone: real phones are not measured (B19). The folder sync call succeeds on both versions; that says nothing about surviving a power cut.
 
 ## Secrets
 None in the app or repo. Signing certificates and the Apple account stay with the user. The team ID is not a secret but is kept out of this public repo.

@@ -33,7 +33,7 @@ The checksum is Gradle's official one for 9.6.0 (Verified). The jar in the repo 
 | Check | Script (made in) |
 |---|---|
 | Permissions, reachable (exported) components and their intent filters in the merged manifest match the approved list; no cleartext traffic, no network security config | `scripts/check-manifest.sh` (B01) |
-| Backup rules: cloud excludes all, transfer includes the library | unit test on the XML, which also fails on a copy outside `src/main/res/xml/` (B01); transfer test script (B03; see the limit below) |
+| Backup rules: cloud excludes all, transfer includes the library | unit test on the XML, which also fails on a copy outside `src/main/res/xml/` (B01); `scripts/check-transfer.sh emulator-NNNN` (B03; uninstalls the app; see the limit below) |
 | Same text keys and wording as iOS, both languages complete | `../scripts/check-strings.py` (B01) |
 | Shared fonts, themes, artwork and animations are the approved files | `../scripts/check-shared.py`, by SHA-256 (B02) |
 | No log calls outside the debug source set; no networking outside `data/backup` | `scripts/check-sources.sh` (B01) |
@@ -43,6 +43,26 @@ The checksum is Gradle's official one for 9.6.0 (Verified). The jar in the repo 
 **Emulator limits seen in the spikes:** the API 29 image (google_apis arm64) could not encode video and locks night mode, so neither is verified on Android 10.
 
 CI runs all of these except the emulator tests, which run locally.
+
+## Save times and large documents (plan, P1 and P6)
+**In the tests:** `LibraryLimitOnDeviceTest` (part of the emulator tests) restores and then edits the expected document, the worst case and one of about 31 MB, and logs save times: `adb logcat -d -s VisiP6`. It checks that each is saved, and that near the limit a failure leaves the stored document as it was. It is a debug build, so its times are not the P6 figures.
+
+**The P6 figures** come from a release (R8) build signed with the debug key. A temporary harness, never committed, is called from `AppContainer.openLibrary` instead of the load and clean-up, and logs:
+- in a fresh install: a restore (`exclusively { replace(...) }`) of the sample document, then 15 saves that each change one note;
+- after `am force-stop`, in the new process: the first `load()`, 15 more such saves, and 11 runs of `LibraryChecks`.
+
+Each document holds 240 months, each with a goal, 9 photos and full picks. "Expected" has 4 notes of 200 mixed characters a month, "worst" one note of 500 4-byte characters a day, "near limit" 62 of those a month. A full save is the time of one `edit`.
+
+Measured 2027-01-01 (TASK-023), on emulators only, two runs each; ms, median of 15 saves, range over the runs and over before and after the restart:
+
+| Document | API 29 (4 cores) | API 37 (1 core) | P6 limit |
+|---|---|---|---|
+| Expected (0.7 MB), full save | 18 to 25 | 17 to 30 | 100 |
+| Worst case (15.6 MB), full save | 87 to 89 | 98 to 109 | 300 |
+| Near limit (31.3 MB), full save | 169 to 177 | 205 to 494 | none |
+| Worst case, first load of a process | 390 to 395 | 1271 to 1382 | none |
+
+The first save of a process took up to 360 ms at the worst case on API 37. Encoding and writing alone (P6, limit 100 ms median) was measured by a second harness that times `LibrarySerializer.writeTo`, the file flush and the rename 15 times at the worst case: median 42 ms on API 29 and 49 to 52 ms on API 37 (1 core). Real phones are not measured (B19).
 
 ## Secrets
 None in the app or repo. Later, on the user's machine only: the upload keystore and `keystore.properties` (ignored by git). OAuth client IDs for Android are matched by package name and certificate, so no value goes into the code.

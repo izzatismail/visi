@@ -58,6 +58,32 @@ class LibraryChecksTest {
     }
 
     @Test
+    fun aNoteIsCreatedInTheYears0000To9999() {
+        fun checkCreated(moment: String) =
+            check(empty.copy(notes = listOf(note("x").copy(created = Instant.parse(moment)))))
+        assertNull(checkCreated("0000-01-01T00:00:00Z"))
+        assertNull(checkCreated("9999-12-31T23:59:59.999Z"))
+        assertEquals(LibraryCheck.NOTES, checkCreated("-0001-12-31T23:59:59Z"))
+        assertEquals(LibraryCheck.NOTES, checkCreated("+10000-01-01T00:00:00Z"))
+    }
+
+    @Test
+    fun aPhotoHasAWidthAndAHeight() {
+        for (sized in listOf(photo.copy(width = 0), photo.copy(height = 0), photo.copy(width = -1))) {
+            assertEquals(LibraryCheck.PHOTOS, check(empty.copy(photos = listOf(sized))))
+        }
+        assertNull(check(empty.copy(photos = listOf(photo.copy(width = 1, height = 1)))))
+    }
+
+    @Test
+    fun halfOfAPairIsRefusedWhereverItStands() {
+        for (text in listOf("\uD83D", "\uDC00", "a\uD83Da", "\uDC00\uD83D", "\uD83D\uD83D\uDE00", "a\uDE00")) {
+            assertEquals(LibraryCheck.FIELDS, check(empty.copy(notes = listOf(note(text)))))
+        }
+        assertNull(check(empty.copy(notes = listOf(note("a\uD83D\uDE00\uD83D\uDE00")))))
+    }
+
+    @Test
     fun aMonthWithNoGoalPhotoOrNoteIsEmpty() {
         assertTrue(empty.isEmpty)
         assertTrue(empty.copy(layout = Layout.GRID3).isEmpty)

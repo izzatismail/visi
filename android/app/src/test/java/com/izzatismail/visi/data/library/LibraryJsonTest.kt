@@ -70,6 +70,15 @@ class LibraryJsonTest {
     }
 
     @Test
+    fun anEmptyMonthIsLeftOut() {
+        val library = library(goal = null)
+        val empty = library.months.single().copy(month = CalendarMonth(2026, 4), photos = emptyList())
+        val text = written(library.copy(months = library.months + empty))
+        assertTrue(text.contains("2026-03"))
+        assertFalse(text.contains("2026-04"))
+    }
+
+    @Test
     fun theDocumentClassesPrintNothingOfTheUsers() {
         val goal = GoalDocument(secret, CategoryName.HEALTH, ResultName.PARTLY)
         val note = NoteDocument("n", "2026-03-01", secret, "2026-03-01T00:00:00Z")

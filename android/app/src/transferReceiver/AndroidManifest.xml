@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For scripts/check-transfer.sh only: a debug build with no backup rules, to receive what the app sends. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application tools:remove="android:dataExtractionRules,android:fullBackupContent" />
+
+</manifest>

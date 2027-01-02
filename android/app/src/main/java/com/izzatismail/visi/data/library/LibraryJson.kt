@@ -26,6 +26,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
+import java.util.Collections
 import java.util.Locale
 import kotlin.math.roundToLong
 
@@ -42,8 +43,8 @@ sealed interface LibraryRead {
 
 /**
  * Reads and writes library.json (DATA-FORMAT.md). It streams, so the document is never one String (ADR-003, P1).
- * The strict check of DATA-FORMAT.md is not built yet. When it is, its size, UTF-8 and nesting depth checks come
- * before the version is read, and its unknown key check after it, so a newer format is still reported as newer.
+ * [StrictJson] goes first and finds the version header, so a newer format is reported as newer; unknown keys are
+ * refused when the rest is read.
  */
 @OptIn(ExperimentalSerializationApi::class)
 object LibraryJson {
@@ -51,34 +52,28 @@ object LibraryJson {
     private const val VERSION = 1L
 
     private val json = Json { explicitNulls = false }
-    private val headerJson = Json(json) { ignoreUnknownKeys = true }
 
     private val month = Regex("([0-9]{4})-([0-9]{2})")
     private val date = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")
     private val created = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z")
     private val time = Regex("([01][0-9]|2[0-3]):[0-5][0-9]")
+    private val wholeNumber = Regex("-?(0|[1-9][0-9]*)")
 
     /**
-     * Reads and checks a document. [open] gives the bytes from the start and is called twice. A failure to read
-     * them throws, and is not a rejection: the document may be fine.
+     * Reads and checks a document. [open] gives the same bytes from the start and is called twice. A failure to
+     * read them throws, and is not a rejection: the document may be fine.
      */
     fun read(open: () -> InputStream): LibraryRead =
         try {
-            val header = open().use { headerJson.decodeFromStream<HeaderDocument>(it) }
-            when {
-                header.format != FORMAT || header.version < VERSION -> {
-                    reject(LibraryCheck.FIELDS)
-                }
-
-                header.version > VERSION -> {
-                    reject(LibraryCheck.VERSION)
-                }
-
-                else -> {
-                    val library = open().use { json.decodeFromStream<LibraryDocument>(it) }.toLibrary()
-                    LibraryChecks.firstFailure(library)?.let(::reject) ?: LibraryRead.Loaded(library.inExactForm())
-                }
-            }
+            val header = open().use { StrictJson.check(it) }
+            checkHeader(header.format, header.version?.takeIf(wholeNumber::matches)?.toLongOrNull())
+            val document = open().use { json.decodeFromStream<LibraryDocument>(it) }
+            // Again, on what was decoded.
+            checkHeader(document.format, document.version)
+            val library = document.toLibrary()
+            LibraryChecks.firstFailure(library)?.let(::reject) ?: LibraryRead.Loaded(exactForm(library))
+        } catch (failure: StrictJson.Failure) {
+            reject(failure.check)
         } catch (rejection: Rejection) {
             reject(rejection.check)
         } catch (_: IllegalArgumentException) {
@@ -87,6 +82,14 @@ object LibraryJson {
         } catch (_: DateTimeException) {
             reject(LibraryCheck.FIELDS)
         }
+
+    private fun checkHeader(
+        format: String?,
+        version: Long?,
+    ) {
+        require(format == FORMAT && version != null && version >= VERSION)
+        require(version == VERSION, LibraryCheck.VERSION)
+    }
 
     /** Writes [library] and leaves [output] open. The caller runs the checks first (ADR-003, rule 7). */
     fun write(
@@ -172,7 +175,7 @@ object LibraryJson {
                         settings.widgetHidden,
                     )
                 },
-            months = months.oldestFirst().map { it.toDocument() },
+            months = months.asStored().map { it.toDocument() },
         )
 
     private fun MonthEntry.toDocument() =
@@ -200,16 +203,52 @@ object LibraryJson {
                 },
         )
 
-    // Only for a library that passed the checks: they judge a crop before it is rounded.
-    private fun Library.inExactForm() =
-        copy(
+    /**
+     * [library] as it reads back after being written: empty months left out, months oldest first, crops with four
+     * decimals, times to the minute and moments to the second. Only for a library that passed the checks: they judge
+     * a crop before it is rounded.
+     *
+     * Every list in the result is its own and cannot be changed, so whoever keeps the result can trust it.
+     */
+    fun exactForm(library: Library): Library {
+        val reminders = library.settings.reminders
+        return library.copy(
+            settings =
+                library.settings.copy(
+                    reminders = reminders.copy(time = reminders.time.truncatedTo(ChronoUnit.MINUTES)),
+                ),
             months =
-                months.oldestFirst().map { month ->
-                    month.copy(photos = month.photos.map { it.copy(crop = it.crop.rounded()) })
-                },
+                library.months
+                    .asStored()
+                    .map { month ->
+                        month.copy(
+                            photos = month.photos.map { it.copy(crop = it.crop.rounded()) }.frozen(),
+                            picks =
+                                month.picks.copy(
+                                    grid2 =
+                                        month.picks.grid2
+                                            .toList()
+                                            .frozen(),
+                                    grid3 =
+                                        month.picks.grid3
+                                            .toList()
+                                            .frozen(),
+                                ),
+                            notes = month.notes.map { it.inWholeSeconds() }.frozen(),
+                        )
+                    }.frozen(),
         )
+    }
 
-    private fun List<MonthEntry>.oldestFirst() = sortedWith(compareBy({ it.month.year }, { it.month.month }))
+    private fun <T> List<T>.frozen(): List<T> = Collections.unmodifiableList(this)
+
+    // A month with nothing in it is left out (DATA-FORMAT.md).
+    private fun List<MonthEntry>.asStored() =
+        filterNot { it.isEmpty }.sortedWith(compareBy({ it.month.year }, { it.month.month }))
+
+    // Not copied when already whole, as nearly every note is.
+    private fun Note.inWholeSeconds() =
+        if (created.nano == 0) this else copy(created = created.truncatedTo(ChronoUnit.SECONDS))
 
     // A crop is stored with four decimals.
     private fun Crop.rounded() = Crop(x.rounded(), y.rounded(), zoom.rounded())

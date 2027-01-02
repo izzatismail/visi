@@ -1,5 +1,6 @@
 package com.izzatismail.visi.data.library
 
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -15,13 +16,6 @@ import kotlinx.serialization.json.JsonPrimitive
 
 // library.json exactly as DATA-FORMAT.md writes it. A property with `?` may be absent; all others are required.
 // `null` is refused everywhere.
-
-/** What is read first, so a newer format is reported as newer whatever else it holds. */
-@Serializable
-internal data class HeaderDocument(
-    val format: String,
-    @Serializable(with = WholeNumberSerializer::class) val version: Long,
-)
 
 @Serializable
 internal data class LibraryDocument(
@@ -160,6 +154,7 @@ internal open class OptionalSerializer<T : Any>(
     // Nullable, so that a `null` in the file is handed to deserialize.
     override val descriptor: SerialDescriptor = present.nullable.descriptor
 
+    @OptIn(ExperimentalSerializationApi::class)
     override fun deserialize(decoder: Decoder): T? {
         require(decoder.decodeNotNullMark()) { "Null" }
         return decoder.decodeSerializableValue(present)

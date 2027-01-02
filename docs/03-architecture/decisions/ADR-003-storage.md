@@ -56,6 +56,7 @@ Time to encode and write after changing one note, limit 100 ms, in ms. The figur
 The text above under "Decision" is not rewritten; where it differs from these, these apply. P7 to P11 are in the [implementation plan](../../04-development/IMPLEMENTATION-PLAN.md), section 5.
 
 - **P1. Serializer and size.** Android streams into the file through `output.buffered(64 * 1024)`; it flushes and does not close it. The document is never built as one `String`. The bytes pass through a counting stream that aborts the write **before the commit** once the 32 MB limit is passed; iOS checks the size of the encoded data before writing. The strict check for unknown and repeated keys (DATA-FORMAT.md) reads the file as a stream too.
+  - **Approved (2027-01-02), TASK-023:** on iOS a failed memory allocation cannot become "save failed": the system ends the app, and the old document stays. B19 adds a near-limit load on the oldest supported iPhone, and a failure goes back to the user.
 - **P2. One writer (both apps).** One serial writer, owned by the app and not by a screen, does every save off the main thread. Each edit is applied to the latest state **inside** the writer, not to a copy a screen holds (Android: inside DataStore's `updateData`, called from a scope that lasts as long as the app; iOS: inside one actor, with no suspension between reading the state and replacing the file). An edit counts as saved only after the commit, and every failure reaches the screen's "save failed" state. iOS asks the system for background time to finish a save when the app is left.
 - **P3. Durable write order (both apps).**
   1. Each new photo is written to a temporary name, flushed, renamed to its final name, and the `photos/` folder is synced. All photos are done **before** the document commit.
@@ -79,6 +80,8 @@ The text above under "Decision" is not rewritten; where it differs from these, t
   The 300 ms and 1 second limits are judgement, not measurements, and the time a folder sync takes is unknown.
 
 **Limits left open:** Android has no margin at the worst case and fails near the 32 MB limit. B03 and B10 own the near-limit case: running out of memory shows "save failed"; test a restore of such a file and then an edit; if a real Android 10 phone fails, the limit goes back to the user. Re-measure on real phones, including a low-end Android 10 phone.
+
+**A file that cannot be opened** (**Approved (2027-01-02), TASK-023**): on Android, Restore and Delete all do not replace it. On iOS they may.
 
 ## Alternatives
 

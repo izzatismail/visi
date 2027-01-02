@@ -1,7 +1,7 @@
 import Foundation
 
 /// `shared/fixtures`, which both apps run. The simulator can read the repository's files.
-enum SharedFixtures {
+nonisolated enum SharedFixtures {
     private static let root = URL(filePath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().appending(path: "shared/fixtures")

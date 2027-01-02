@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# No logging of content; no networking outside Data/Backup; VisiDomain imports Foundation only;
+# No logging of content (one debug-only file excepted); no networking outside Data/Backup; VisiDomain imports Foundation only;
 # no team ID in a committed file. Usage: scripts/check-sources.sh [ios folder]
 # This is a pattern check: it looks for known names in the source text. It is not proof that the app
 # does no logging or networking; other ways of doing either are not found.
@@ -16,6 +16,9 @@ networking+='|contentsOf(URL)?:[[:space:]]*(NS)?URL[[:space:]]*\([[:space:]]*str
 import_line='^[[:space:]]*(@[A-Za-z_()]+[[:space:]]+)*((public|package|internal|private|fileprivate)[[:space:]]+)?import[[:space:]]'
 foundation='import[[:space:]]+((struct|class|enum|protocol|func|var|let|typealias)[[:space:]]+)?Foundation([.[:space:]]|$)'
 
+# The one file that may log, and only in debug builds.
+debug_log_file=Visi/Visi/Data/SavedWithoutSync.swift
+
 sources=()
 for directory in Visi/Visi Visi/VisiWidget VisiKit/Sources; do
   [ -d "$directory" ] && sources+=("$directory")
@@ -24,7 +27,15 @@ done
 
 status=0
 while IFS= read -r -d '' file; do
-  if grep -HnE "$logging" "$file"; then
+  if [ "$file" = "$debug_log_file" ]; then
+    # The debug-only code of ADR-003, P3 step 5: everything outside `#if DEBUG` is still checked.
+    found=$(awk '/^[[:space:]]*#if DEBUG[[:space:]]*$/ { debug = 1; next }
+      /^[[:space:]]*#(else|elseif|endif)/ { debug = 0 } !debug' "$file" | grep -nE "$logging" || true)
+  else
+    found=$(grep -HnE "$logging" "$file" || true)
+  fi
+  if [ -n "$found" ]; then
+    echo "$found"
     echo "FAIL: logging: $file"
     status=1
   fi

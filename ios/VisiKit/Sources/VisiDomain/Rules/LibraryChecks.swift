@@ -1,16 +1,17 @@
 /// The message a rejected library leads to (DATA-FORMAT.md, "Checks before any replacement").
 public enum LibraryProblem: String, Sendable {
-    case damaged, newerVersion, ruleBreaking
+    case damaged, tooLarge, newerVersion, ruleBreaking
 }
 
 /// Which check a library failed. It is a fixed value that holds nothing of the user's, so it is safe in an error
 /// message (PRI-3). The raw value is the name the shared fixtures use.
 public enum LibraryCheck: String, Error, CaseIterable, Sendable {
-    case fields, version, reminderTime, crop, months, goal, photos, picks, notes
+    case fields, size, version, reminderTime, crop, months, goal, photos, picks, notes
 
     public var problem: LibraryProblem {
         switch self {
         case .fields, .reminderTime, .crop: .damaged
+        case .size: .tooLarge
         case .version: .newerVersion
         case .months, .goal, .photos, .picks, .notes: .ruleBreaking
         }
@@ -18,13 +19,16 @@ public enum LibraryCheck: String, Error, CaseIterable, Sendable {
 }
 
 /// The document rules, run on a restore and before every save (ADR-003, rule 7). The checks on how the file is
-/// written (version, types, reminder time) belong to the reader; the rules on photo files run on import only.
+/// written (size, the strict check, version, types, reminder time) belong to the reader; the rules on photo files run
+/// on import only.
 ///
 /// IDs are compared byte by byte: Swift calls some different strings equal, for example "K" and the Kelvin sign.
 public enum LibraryChecks {
     public static let maxPhotos = 9
     public static let firstYears = 2000...2200
     private static let yearsAfterFirst = 200
+    // The years 0000 to 9999, which is what `YYYY` can hold, in seconds from 1970.
+    private static let createdRange = -62_167_219_200.0..<253_402_300_800.0
 
     /// The first check `library` fails, in the order below, or nil when it passes them all.
     public static func firstFailure(_ library: Library) -> LibraryCheck? {
@@ -44,6 +48,8 @@ public enum LibraryChecks {
         month.photos.allSatisfy { isPhotoFile($0.file) }
             && month.photos.allSatisfy { isID($0.id) }
             && month.notes.allSatisfy { isID($0.id) }
+            // The format holds these in 32 bits, as Android does.
+            && month.photos.allSatisfy { Int32(exactly: $0.width) != nil && Int32(exactly: $0.height) != nil }
     }
 
     private static func isPhotoFile(_ file: String) -> Bool {
@@ -81,7 +87,9 @@ public enum LibraryChecks {
     }
 
     private static func hasValidPhotos(_ months: [MonthEntry]) -> Bool {
-        months.allSatisfy { $0.photos.count <= maxPhotos }
+        months.allSatisfy { month in
+            month.photos.count <= maxPhotos && month.photos.allSatisfy { $0.width >= 1 && $0.height >= 1 }
+        }
             && areUnique(months.flatMap { $0.photos.map { bytes($0.id) } })
     }
 
@@ -104,6 +112,7 @@ public enum LibraryChecks {
     private static func isValid(_ note: Note, in month: MonthEntry) -> Bool {
         note.date.year == month.month.year
             && note.date.month == month.month.month
+            && createdRange.contains(note.created.timeIntervalSince1970)
             && !TextRules.isBlank(note.text)
             && TextRules.fits(note.text, limit: TextRules.noteLimit)
             && !note.text.unicodeScalars.contains { TextRules.isControl($0) && !isNoteLineBreak($0) }

@@ -6,9 +6,10 @@ import com.izzatismail.visi.domain.model.Layout
 import com.izzatismail.visi.domain.model.Library
 import com.izzatismail.visi.domain.model.MonthEntry
 import com.izzatismail.visi.domain.model.Note
+import java.time.Instant
 
 /** The message a rejected library leads to (DATA-FORMAT.md, "Checks before any replacement"). */
-enum class LibraryProblem { DAMAGED, NEWER_VERSION, RULE_BREAKING }
+enum class LibraryProblem { DAMAGED, TOO_LARGE, NEWER_VERSION, RULE_BREAKING }
 
 /**
  * Which check a library failed. It is a fixed value that holds nothing of the user's, so it is safe in an error
@@ -19,6 +20,7 @@ enum class LibraryCheck(
     val problem: LibraryProblem,
 ) {
     FIELDS("fields", LibraryProblem.DAMAGED),
+    SIZE("size", LibraryProblem.TOO_LARGE),
     VERSION("version", LibraryProblem.NEWER_VERSION),
     REMINDER_TIME("reminderTime", LibraryProblem.DAMAGED),
     CROP("crop", LibraryProblem.DAMAGED),
@@ -31,7 +33,8 @@ enum class LibraryCheck(
 
 /**
  * The document rules, run on a restore and before every save (ADR-003, rule 7). The checks on how the file is
- * written (version, types, reminder time) belong to the reader; the rules on photo files run on import only.
+ * written (size, the strict check, version, types, reminder time) belong to the reader; the rules on photo files run
+ * on import only.
  */
 object LibraryChecks {
     const val MAX_PHOTOS = 9
@@ -40,6 +43,10 @@ object LibraryChecks {
 
     private val photoFile = Regex("[0-9a-f]{64}")
     private val id = Regex("[A-Za-z0-9-]{1,64}")
+
+    // The years 0000 to 9999, which is what `YYYY` can hold.
+    private val firstMoment = Instant.parse("0000-01-01T00:00:00Z")
+    private val afterLastMoment = Instant.parse("+10000-01-01T00:00:00Z")
 
     /** The first check [library] fails, in the order below, or null when it passes them all. */
     fun firstFailure(library: Library): LibraryCheck? {
@@ -62,7 +69,7 @@ object LibraryChecks {
         val texts = listOfNotNull(month.goal?.text) + month.notes.map { it.text }
         return month.photos.all { photoFile.matches(it.file) } &&
             ids.all(id::matches) &&
-            texts.none { text -> text.codePoints().anyMatch(TextRules::isSurrogate) }
+            texts.none(TextRules::hasUnpairedSurrogate)
     }
 
     // Written so that NaN fails.
@@ -81,7 +88,9 @@ object LibraryChecks {
             goal.text.none { it.isISOControl() || it == '\u2028' || it == '\u2029' }
 
     private fun hasValidPhotos(months: List<MonthEntry>): Boolean =
-        months.all { it.photos.size <= MAX_PHOTOS } &&
+        months.all { month ->
+            month.photos.size <= MAX_PHOTOS && month.photos.all { it.width >= 1 && it.height >= 1 }
+        } &&
             months.flatMap { month -> month.photos.map { it.id } }.areUnique()
 
     private fun hasValidPicks(month: MonthEntry): Boolean {
@@ -107,6 +116,8 @@ object LibraryChecks {
     ): Boolean =
         note.date.year == month.month.year &&
             note.date.monthValue == month.month.month &&
+            note.created >= firstMoment &&
+            note.created < afterLastMoment &&
             !TextRules.isBlank(note.text) &&
             TextRules.fits(note.text, TextRules.NOTE_LIMIT) &&
             note.text.none { it.isISOControl() && it !in NOTE_LINE_BREAKS }

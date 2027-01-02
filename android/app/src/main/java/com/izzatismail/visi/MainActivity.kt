@@ -12,6 +12,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val container = (application as VisiApplication).container
+        container.openLibrary()
         setContent {
             VisiTheme {
                 VisiNavigation(container)
