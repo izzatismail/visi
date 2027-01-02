@@ -88,6 +88,8 @@ nonisolated struct FixedClock: VisiDomain.Clock {
     func now() -> Date { Date(timeIntervalSince1970: 1_773_316_800) }
 
     func today() -> LocalDate { LocalDate(year: year, month: 3, day: 12)! }
+
+    func untilTomorrow() -> Duration { .seconds(12 * 60 * 60) }
 }
 
 /// A folder of its own for one test, removed with it.

@@ -187,6 +187,50 @@ nonisolated struct LibraryStoreTests {
         #expect(!folder.exists(folder.file))
     }
 
+    @Test func theStateFollowsWhatIsReadAndCommittedAndNothingElse() async throws {
+        let store = store()
+        #expect(store.state.value == nil)
+        let first = try await stored(store)
+        #expect(store.state.value == .loaded(first))
+
+        func published() throws -> String? {
+            let state = try #require(store.state.value)
+            return try library(of: state).months.first?.goal?.text
+        }
+        _ = try await store.edit(withGoal("Run"))
+        #expect(try published() == "Run")
+        // Refused, and a write that fails: the state still holds what is in the file.
+        _ = try await store.edit(withGoal(String(repeating: "a", count: 81)))
+        #expect(try published() == "Run")
+        disk.writeFails.value = true
+        #expect(try await store.edit(withGoal("Swim")) == .failed)
+        #expect(try published() == "Run")
+        // A change that changes nothing writes nothing.
+        #expect(isSaved(try await store.edit { $0 }))
+        disk.writeFails.value = false
+
+        _ = try await store.exclusively { await $0.replace(first) }
+        #expect(store.state.value == .loaded(first))
+
+        try folder.put("{", at: folder.file)
+        _ = try await store.load()
+        #expect(store.state.value == .rejected(.fields))
+    }
+
+    @Test(arguments: ["backup", "export", "import", "clean-up"])
+    func aReadForASessionOrForCleanUpIsPublishedToo(kind: String) async throws {
+        let store = store()
+        _ = try await store.load()
+        try folder.put("{", at: folder.file)
+        switch kind {
+        case "backup": _ = try await store.backUp { _ in true }
+        case "export": _ = try await store.export { _ in true }
+        case "import": _ = try await store.importing { _ in true }
+        default: try await store.cleanUpPhotos()
+        }
+        #expect(store.state.value == .rejected(.fields))
+    }
+
     // MARK: Reading and saving
 
     @Test func aSaveIsReadAfterARestart() async throws {

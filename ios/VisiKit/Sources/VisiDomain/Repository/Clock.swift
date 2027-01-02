@@ -7,4 +7,7 @@ public protocol Clock: Sendable {
 
     /// The date now where the phone is.
     func today() -> LocalDate
+
+    /// How long until `today` changes where the phone is.
+    func untilTomorrow() -> Duration
 }

@@ -10,6 +10,7 @@ struct GetCurrentMonthUseCaseTests {
 
         func now() -> Date { Date(timeIntervalSince1970: 0) }
         func today() -> LocalDate { LocalDate(year: year, month: month, day: day)! }
+        func untilTomorrow() -> Duration { .seconds(24 * 60 * 60) }
     }
 
     @Test func givesTheMonthOfToday() {

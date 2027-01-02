@@ -26,7 +26,7 @@ public enum LibraryCheck: String, Error, CaseIterable, Sendable {
 public enum LibraryChecks {
     public static let maxPhotos = 9
     public static let firstYears = 2000...2200
-    private static let yearsAfterFirst = 200
+    static let yearsAfterFirst = 200
     // The years 0000 to 9999, which is what `YYYY` can hold, in seconds from 1970.
     private static let createdRange = -62_167_219_200.0..<253_402_300_800.0
 

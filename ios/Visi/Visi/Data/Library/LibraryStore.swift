@@ -42,6 +42,9 @@ actor LibraryStore: LibraryRepository {
     private let holdAwake: HoldAwake
 
     private let gate = LibraryGate()
+    /// Set only by this actor, where it reads and commits, so it follows the file in order.
+    private nonisolated let published = MutableLiveValue<LibraryState?>(nil)
+    nonisolated var state: any LiveValue<LibraryState?> { published }
     private var started = false
     /// The imports, restores and Delete alls that are still running. Only they may write through their session.
     private var writingSessions: Set<Int> = []
@@ -236,6 +239,12 @@ actor LibraryStore: LibraryRepository {
     // MARK: Reading and writing, with no suspension
 
     private func read() -> LibraryState {
+        let state = readFile()
+        published.value = state
+        return state
+    }
+
+    private func readFile() -> LibraryState {
         switch disk.presence(file) {
         case .unknown:
             return .readFailed
@@ -287,6 +296,11 @@ actor LibraryStore: LibraryRepository {
             guard case .loaded = read() else { return .failed }
         }
         guard let library = current(), let changed = try? change(library) else { return .failed }
+        // A change that changes nothing writes nothing, as on Android.
+        if changed == library {
+            published.value = .loaded(library)
+            return .saved(library)
+        }
         return commit(changed)
     }
 
@@ -315,6 +329,7 @@ actor LibraryStore: LibraryRepository {
             return .failed
         }
         sync(isNew: isNew, made: made)
+        published.value = .loaded(exact)
         return .saved(exact)
     }
 
