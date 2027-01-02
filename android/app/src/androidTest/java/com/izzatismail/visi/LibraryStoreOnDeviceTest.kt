@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
+import com.izzatismail.visi.data.library.OsFilePresence
 import com.izzatismail.visi.data.library.OsFolderSync
 import com.izzatismail.visi.domain.model.Goal
 import com.izzatismail.visi.domain.model.Layout
@@ -15,12 +16,15 @@ import com.izzatismail.visi.domain.repository.SaveResult
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 class LibraryStoreOnDeviceTest : LibraryStoreCases() {
     override val realSync = OsFolderSync
+
+    override val realPresence = OsFilePresence
 
     override fun fixture(path: String): ByteArray =
         InstrumentationRegistry
@@ -52,6 +56,19 @@ class AppLibraryOnDeviceTest {
         )
         assertFalse(OsFolderSync.sync(File(folder, "none")))
         folder.deleteRecursively()
+    }
+
+    // ADR-003, rule 7: only ENOENT means missing.
+    @Test
+    fun onlyAFileThatIsNotThereIsTakenForMissing() {
+        val file = File(application.cacheDir, "presence-test").apply { writeText("sample") }
+        assertEquals(true, OsFilePresence.exists(file))
+        assertEquals(true, OsFilePresence.exists(application.cacheDir))
+        assertEquals(false, OsFilePresence.exists(File(application.cacheDir, "none")))
+        // A path through a file, and a name too long for the file system: neither answer can be given.
+        assertNull(OsFilePresence.exists(File(file, "inside")))
+        assertNull(OsFilePresence.exists(File(application.cacheDir, "n".repeat(300))))
+        file.delete()
     }
 
     // ADR-003, P2: a save asked for as the app goes to the background is kept.

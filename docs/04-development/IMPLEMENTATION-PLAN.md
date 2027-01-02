@@ -298,7 +298,7 @@ P1 to P6 are written out in ADR-003.
 1. S02 to S04; S18 with rows for later tasks left out until built; S19; Licences.
 2. `PlanRemindersUseCase` and scheduling (ADR-007).
 
-**Accept:** SET-1 to SET-6, REM-1 to REM-9, MON-14 in setup.
+**Accept:** SET-1 to SET-6, REM-1 to REM-9, MON-14 in setup. **Approved (2027-01-02), TASK-023:** B09 supplies the real `setupDone` to the library store on both platforms (until then it is fixed at false, so a lost document with no photos is replaced by an empty one).
 **Tests:** reminder fixtures; a month-end reminder delivered after midnight is checked against, and opens, the month that just ended; restart, time zone and clock changes; refused permission; tap opens the right month, including a month in a past year; an invalid or out-of-range month opens the current one.
 **Risks:** some Android makers stop background alarms; checked on a real phone if available, otherwise unverified.
 

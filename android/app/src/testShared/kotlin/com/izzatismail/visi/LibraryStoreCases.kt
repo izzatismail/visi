@@ -1,6 +1,7 @@
 package com.izzatismail.visi
 
 import com.izzatismail.visi.data.library.ExclusiveSession
+import com.izzatismail.visi.data.library.FilePresence
 import com.izzatismail.visi.data.library.FolderSync
 import com.izzatismail.visi.data.library.ImportSession
 import com.izzatismail.visi.data.library.LibraryJson
@@ -67,6 +68,11 @@ import java.util.concurrent.TimeUnit
 /** The store, on the development machine with a stand-in for the folder sync, and on a phone with the real one. */
 abstract class LibraryStoreCases {
     protected abstract val realSync: FolderSync
+
+    protected abstract val realPresence: FilePresence
+
+    // Stands for a storage error: the files the system cannot tell about.
+    private var cannotTell: (File) -> Boolean = { false }
 
     /** The bytes of a file, by its path under `shared/fixtures`. */
     protected abstract fun fixture(path: String): ByteArray
@@ -137,6 +143,7 @@ abstract class LibraryStoreCases {
                     fullReads++
                     onFullRead()
                 },
+            presence = { if (cannotTell(it)) null else realPresence.exists(it) },
         )
     }
 
@@ -840,6 +847,111 @@ abstract class LibraryStoreCases {
             finish.complete(Unit)
             assertTrue(restore.await())
             export.join()
+        }
+
+    @Test
+    fun aFileThatCannotBeLookedAtIsNeverTakenForAMissingOne() =
+        run {
+            // With no document: it must not be made.
+            for (unknown in listOf(file, photos)) {
+                cannotTell = { it == unknown }
+                val store = store()
+                assertEquals(unknown.name, LibraryState.ReadFailed, store.load())
+                assertEquals(unknown.name, SaveResult.Failed, store.edit(withGoal("New")))
+                assertFalse(unknown.name, file.exists())
+            }
+            // With one: it is left as it is.
+            cannotTell = { false }
+            store().edit(withGoal("Kept"))
+            val before = file.readBytes()
+            cannotTell = { it == file }
+            val store = store()
+            assertEquals(LibraryState.ReadFailed, store.load())
+            assertEquals(SaveResult.Failed, store.edit(withGoal("New")))
+            assertArrayEquals(before, file.readBytes())
+            cannotTell = { false }
+            assertEquals("Kept", store.goal())
+        }
+
+    @Test
+    fun aRestoreCancelledWhileItWaitsLeavesTheDocumentAlone() =
+        run {
+            val store = store()
+            val library = store.stored().copy(months = listOf(month(goal = "Restored")))
+            val before = file.readBytes()
+            for (name in listOf("export", "import")) {
+                var ran = false
+                during(checkNotNull(sessions(store)[name])) {
+                    val restore =
+                        launch {
+                            store.exclusively {
+                                ran = true
+                                replace(library)
+                            }
+                        }
+                    delay(200)
+                    assertFalse(name, restore.isCompleted)
+                    restore.cancelAndJoin()
+                }
+                assertFalse(name, ran)
+                assertArrayEquals(name, before, file.readBytes())
+            }
+            assertTrue(store.edit(withGoal("After")) is SaveResult.Saved)
+        }
+
+    @Test
+    fun aWriteStillWaitingWhenItsSessionEndsIsRefused() =
+        run {
+            val store = store()
+            store.load()
+            val writing = CountDownLatch(1)
+            val go = CountDownLatch(1)
+            onWrite = {
+                writing.countDown()
+                go.await(10, TimeUnit.SECONDS)
+            }
+            var first: Deferred<SaveResult>? = null
+            var late: Deferred<SaveResult>? = null
+            store.importing {
+                // Holds the writer lock, so the session's own write has to wait for it.
+                first = this@run.async(Dispatchers.Default) { store.edit(withGoal("First")) }
+                assertTrue(writing.await(10, TimeUnit.SECONDS))
+                late = this@run.async(Dispatchers.Default) { edit(withGoal("Late")) }
+                delay(200)
+            }
+            assertFalse(checkNotNull(late).isCompleted)
+            go.countDown()
+            assertTrue(checkNotNull(first).await() is SaveResult.Saved)
+            assertEquals(SaveResult.Failed, checkNotNull(late).await())
+            assertEquals("First", store.goal())
+        }
+
+    @Test
+    fun anImportDoesNotEndWhileItsWriteIsUnderWay() =
+        run {
+            val store = store()
+            store.load()
+            val writing = CountDownLatch(1)
+            val go = CountDownLatch(1)
+            onWrite = {
+                writing.countDown()
+                go.await(10, TimeUnit.SECONDS)
+            }
+            var write: Deferred<SaveResult>? = null
+            val import =
+                async(Dispatchers.Default) {
+                    store.importing {
+                        write = this@run.async(Dispatchers.Default) { edit(withGoal("Imported")) }
+                        assertTrue(writing.await(10, TimeUnit.SECONDS))
+                    }
+                }
+            assertTrue(writing.await(10, TimeUnit.SECONDS))
+            delay(200)
+            assertFalse(import.isCompleted)
+            go.countDown()
+            import.await()
+            assertTrue(checkNotNull(write).await() is SaveResult.Saved)
+            assertEquals("Imported", store.goal())
         }
 
     @Test

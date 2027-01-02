@@ -48,6 +48,7 @@ class LibraryStore internal constructor(
     private val folderSync: FolderSync,
     private val onSavedWithoutSync: () -> Unit,
     private val serializer: LibrarySerializer,
+    private val presence: FilePresence = OsFilePresence,
 ) : LibraryRepository {
     constructor(
         directory: File,
@@ -198,17 +199,20 @@ class LibraryStore internal constructor(
             }
         }
 
-    // Null when the folder is there and cannot be listed, which is not the same as holding no photos.
-    private fun photoFiles(): List<File>? {
-        if (!photos.exists()) return emptyList()
-        return photos.listFiles()?.filter { it.isFile }
-    }
+    // Null when the folder cannot be looked at or listed, which is not the same as holding no photos. Entries are
+    // taken by name: asking each whether it is a file would leave out one that cannot be looked at.
+    private fun photoFiles(): List<File>? =
+        when (presence.exists(photos)) {
+            false -> emptyList()
+            true -> photos.listFiles()?.toList()
+            null -> null
+        }
 
     private suspend fun snapshot(): Library? = inApp { gate.write { (read() as? LibraryState.Loaded)?.library } }
 
     // Only under the writer lock, like everything below.
     private suspend fun read(): LibraryState {
-        val existed = file.exists()
+        val existed = presence.exists(file) ?: return LibraryState.ReadFailed
         if (!existed) {
             if (setupDone()) return LibraryState.Missing
             val found = photoFiles() ?: return LibraryState.ReadFailed
@@ -239,7 +243,7 @@ class LibraryStore internal constructor(
 
     private suspend fun save(change: (Library) -> Library): SaveResult {
         // Creates the document at the first start, and refuses to make one up in place of a missing one.
-        if (!file.exists() && read() !is LibraryState.Loaded) return SaveResult.Failed
+        if (presence.exists(file) != true && read() !is LibraryState.Loaded) return SaveResult.Failed
         serializer.saving = true
         return try {
             commit { current -> change(checkNotNull(current)) }
