@@ -116,8 +116,14 @@ class LibraryStore internal constructor(
         gate.checkOutside()
         start()
         return gate.session {
-            val session = ImportSession { change -> toTheEnd { gate.write { save(change) } } }
-            if (snapshot() == null) null else session.block()
+            val writes = SessionWrites()
+            // Looked at under the writer lock, so a write still waiting for it when the session ends is refused.
+            val session = ImportSession { change -> toTheEnd { gate.write { writes.write { save(change) } } } }
+            try {
+                if (snapshot() == null) null else session.block()
+            } finally {
+                writes.end()
+            }
         }
     }
 
@@ -129,8 +135,13 @@ class LibraryStore internal constructor(
         gate.checkOutside()
         start()
         return gate.exclusive {
-            val session = ExclusiveSession { library -> toTheEnd { replace(library) } }
-            session.block()
+            val writes = SessionWrites()
+            val session = ExclusiveSession { library -> toTheEnd { writes.write { replace(library) } } }
+            try {
+                session.block()
+            } finally {
+                writes.end()
+            }
         }
     }
 
@@ -151,6 +162,23 @@ class LibraryStore internal constructor(
                     photoFiles().orEmpty().count { photoName.matches(it.name) && it.name !in named && it.delete() }
                 }
             } ?: 0
+        }
+    }
+
+    // The writes of one session. Once it has ended it no longer holds what kept everyone else out of its way, so it
+    // writes nothing; and it does not end while one of its writes is under way.
+    private class SessionWrites {
+        private val turn = Mutex()
+
+        @Volatile
+        private var ended = false
+
+        suspend fun write(block: suspend () -> SaveResult): SaveResult =
+            turn.withLock { if (ended) SaveResult.Failed else block() }
+
+        suspend fun end() {
+            ended = true
+            withContext(NonCancellable) { turn.withLock {} }
         }
     }
 

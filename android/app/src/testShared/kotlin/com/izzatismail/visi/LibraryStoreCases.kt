@@ -1,6 +1,8 @@
 package com.izzatismail.visi
 
+import com.izzatismail.visi.data.library.ExclusiveSession
 import com.izzatismail.visi.data.library.FolderSync
+import com.izzatismail.visi.data.library.ImportSession
 import com.izzatismail.visi.data.library.LibraryJson
 import com.izzatismail.visi.data.library.LibraryRead
 import com.izzatismail.visi.data.library.LibrarySerializer
@@ -23,6 +25,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
@@ -837,6 +840,63 @@ abstract class LibraryStoreCases {
             finish.complete(Unit)
             assertTrue(restore.await())
             export.join()
+        }
+
+    @Test
+    fun aSessionThatHasEndedWritesNothing() =
+        run {
+            val store = store()
+            val library = store.stored().copy(months = listOf(month(goal = "Late")))
+            var imports: ImportSession? = null
+            var restore: ExclusiveSession? = null
+            var failed: ExclusiveSession? = null
+            store.importing { imports = this }
+            store.exclusively { restore = this }
+            // One that ended because its block threw.
+            runCatching {
+                store.exclusively<Unit> {
+                    failed = this
+                    throw IOException("stopped")
+                }
+            }
+            val before = file.readBytes()
+            val late = checkNotNull(imports)
+            assertEquals(SaveResult.Failed, late.edit(withGoal("Late")))
+            for (ended in listOf(checkNotNull(restore), checkNotNull(failed))) {
+                assertEquals(SaveResult.Failed, ended.replace(library))
+                // Also while a later session of the same kind is open.
+                assertEquals(SaveResult.Failed, store.exclusively { ended.replace(library) })
+            }
+            assertEquals(SaveResult.Failed, store.importing { late.edit(withGoal("Late")) })
+            assertArrayEquals(before, file.readBytes())
+        }
+
+    @Test
+    fun aRestoreDoesNotEndWhileAReplaceStartedInItIsUnderWay() =
+        run {
+            val store = store()
+            val library = store.stored().copy(months = listOf(month(goal = "Restored")))
+            val writing = CountDownLatch(1)
+            val go = CountDownLatch(1)
+            onWrite = {
+                writing.countDown()
+                go.await(10, TimeUnit.SECONDS)
+            }
+            var replacing: Deferred<SaveResult>? = null
+            val restore =
+                async(Dispatchers.Default) {
+                    store.exclusively {
+                        // Not a child of the block, so the block does not wait for it by itself.
+                        replacing = this@run.async(Dispatchers.Default) { replace(library) }
+                        assertTrue(writing.await(10, TimeUnit.SECONDS))
+                    }
+                }
+            assertTrue(writing.await(10, TimeUnit.SECONDS))
+            delay(200)
+            assertFalse(restore.isCompleted)
+            go.countDown()
+            restore.await()
+            assertTrue(checkNotNull(replacing).await() is SaveResult.Saved)
         }
 
     @Test
