@@ -1,6 +1,6 @@
 # Visi: Product Requirements (version 1)
 
-**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29); amendment 2 (D45 to D51) Approved (2026-12-29); amendment 3 (D52 to D56) Approved (2026-12-30); amendment 4 (D57 to D72, section 8.1) Approved (2026-12-30).** One addition to SAV-21 is **Approved (2026-12-30), TASK-019**. Drafted and revised 2026-12-29. One PRD for Android and iOS.
+**Status: Approved (2026-12-29); amendment 1 (D35 to D44) Approved (2026-12-29); amendment 2 (D45 to D51) Approved (2026-12-29); amendment 3 (D52 to D56) Approved (2026-12-30); amendment 4 (D57 to D72, section 8.1) Approved (2026-12-30).** One addition to SAV-21 is **Approved (2026-12-30), TASK-019**. Two additions, to P4 (first year lowered to the phone's year) and PHO-7 (a layout-only month is not stored), are **Approved (2027-01-02), TASK-024**. Drafted and revised 2026-12-29. One PRD for Android and iOS.
 Source: [product brief](../00-overview/PROJECT-BRIEF.md) and the decisions in section 2.
 
 ## How to read the status column
