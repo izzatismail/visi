@@ -1,5 +1,6 @@
 package com.izzatismail.visi.domain.repository
 
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 
@@ -10,4 +11,7 @@ interface Clock {
 
     /** The date now where the phone is. */
     fun today(): LocalDate
+
+    /** How long until [today] changes where the phone is. */
+    fun untilTomorrow(): Duration
 }

@@ -170,6 +170,8 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | MON-13 | When a goal's text is erased to empty, Save is disabled. A goal is removed only by Delete, which asks first (MON-9). | Approved (D49) |
 | MON-14 | A month cannot have a category without a goal: a category is saved only together with a goal, including in setup and on the Goal screen. | Approved (D51) |
 
+**Addition to P4, Approved (2027-01-02), TASK-024:** the first year is the year of first use. If the phone's clock was ahead then, the stored first year is lowered when the app opens or returns and the phone's year is before it (within 2000 to 2200). It is never lowered in a way that would make the stored data break a check, no saved month is lost, and nothing is done if the data cannot be loaded.
+
 ## 5. Notes
 
 **Story:** As a user, I want to jot down how the month is going, with a little help if I am stuck.
@@ -200,6 +202,8 @@ Where this PRD and the brief differ, this PRD's approved decisions win. Brief it
 | PHO-10 | A goal without a category, and a month without a goal, still have placeholder artwork. | Approved (P11) |
 | PHO-11 | Location metadata is removed from each photo when it is added, so stored copies, backups and export files carry none. The original in the phone's library is not changed. | Approved (P35) |
 | PHO-12 | With 9 photos in 3x3, the user picks the 8 around the card; the ninth is kept and appears in the full video. | Approved (P36) |
+
+**Addition to PHO-7, Approved (2027-01-02), TASK-024:** a month with only a chosen layout is not stored. The layout is remembered once the month has a goal, photo or note.
 
 ## 7. Reminders
 

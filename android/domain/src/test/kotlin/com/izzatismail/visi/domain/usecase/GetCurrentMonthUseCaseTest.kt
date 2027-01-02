@@ -5,6 +5,7 @@ import com.izzatismail.visi.domain.repository.Clock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 
@@ -35,5 +36,7 @@ class GetCurrentMonthUseCaseTest {
             override fun now(): Instant = Instant.EPOCH
 
             override fun today(): LocalDate = date()
+
+            override fun untilTomorrow(): Duration = Duration.ofDays(1)
         }
 }

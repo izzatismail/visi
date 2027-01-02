@@ -2,8 +2,8 @@
 
 Status: **Approved (2026-12-30)**, TASK-017. Reasons are in the [ADRs](../03-architecture/decisions/). Requirements: [PRD](../01-product/PRD.md). Text added by TASK-018, including its changes: **Approved (2026-12-30), TASK-018**. Section "Save this month": **Approved (2026-12-30), TASK-019**.
 
-## Today (Verified from the repo, 2027-01-01, after B03 step 2)
-Two modules, `:app` and `:domain`, with AGP 9.5.3, Gradle 9.6.0 (official 9.6.0 wrapper jar), minimum API 29, compile SDK 37.1 and target 37. One activity with Compose and Navigation 3 opens an empty Month screen, with English and Malay strings. `ui/design` holds the tokens, text styles, shared components and artwork drawing; the app packages `shared/fonts` and `shared/artwork` as assets. A debug-only gallery activity shows the components. `allowBackup="true"` with the backup rules of ADR-006 section 1. `appcompat` and `material` are removed. `:domain` holds the models of `library.json`, the text rules (ADR-004), the document checks and the `Clock` interface. `data/library` runs the strict check, reads and writes the JSON and keeps it through DataStore: one writer, one lock for backup, export, import, restore and photo clean-up, and the folder synced after a save. A save does not decode stored bytes it already knows by their SHA-256. The app creates the document and runs the clean-up when it first opens; nothing edits it yet (the use cases come next), and setup done is always false until setup is built. The fixtures in `shared/fixtures/text` and `shared/fixtures/library` run as unit tests and on a phone, from `src/testShared`. The debug and release builds compile on the development machine. The CI workflow ran and passed on the B01 pull request. The rest of this page is the design, mostly not built yet.
+## Today (Verified from the repo, 2027-01-02, after B03 step 3)
+Two modules, `:app` and `:domain`, with AGP 9.5.3, Gradle 9.6.0 (official 9.6.0 wrapper jar), minimum API 29, compile SDK 37.1 and target 37. One activity with Compose and Navigation 3 opens an empty Month screen, with English and Malay strings. `ui/design` holds the tokens, text styles, shared components and artwork drawing; the app packages `shared/fonts` and `shared/artwork` as assets. A debug-only gallery activity shows the components. `allowBackup="true"` with the backup rules of ADR-006 section 1. `appcompat` and `material` are removed. `:domain` holds the models of `library.json`, the text rules (ADR-004), the document checks and the `Clock` interface. `data/library` runs the strict check, reads and writes the JSON and keeps it through DataStore: one writer, one lock for backup, export, import, restore and photo clean-up, and the folder synced after a save. A save does not decode stored bytes it already knows by their SHA-256. The app creates the document and runs the clean-up when it first opens. The use cases for goal, result, notes, layout and picks are built and wired in `AppContainer` (see "Use cases"), but no screen calls them yet, and the Month screen still shows the month it was opened in. Setup done is always false until setup is built. The fixtures in `shared/fixtures/text` and `shared/fixtures/library` run as unit tests and on a phone, from `src/testShared`. The debug and release builds compile on the development machine. The CI workflow ran and passed on the B01 pull request. The rest of this page is the design, mostly not built yet.
 
 ## Stack
 Kotlin 2.5.0, Compose BOM 2026.12.00, Navigation 3, DataStore, Media3 Transformer, WorkManager, Google Identity authorization, Lottie. Versions, licences and sizes: [plan](../04-development/IMPLEMENTATION-PLAN.md), section 3. `appcompat` and `material` from the starter are removed.
@@ -27,6 +27,26 @@ ui (Compose, ViewModels) -> domain <- data (storage, photos, cloud, video, alarm
 | | `AppContainer.kt`, `VisiApplication.kt`, `MainActivity.kt` | Wiring, one activity |
 
 `:domain` cannot see `:app`, so the direction is enforced by the build. ViewModels call use cases only.
+
+## Use cases
+Built in B03 step 3 (TASK-024). One class each, in `domain/usecase`.
+
+| Use case | Does |
+|---|---|
+| `ObserveMonthUseCase` | A `Flow<MonthState>`: `Loading`, `CouldNotLoad`, or `Loaded` with the month's entry (empty when nothing is stored, notes newest first: date, then time written), `hasStarted` and `firstYear` |
+| `LoadLibraryUseCase` | Reads the document again (Retry) |
+| `ObserveTodayUseCase` | The phone's date as a `StateFlow`. `follow()` runs while an activity is on screen: it reads the clock at once, then after midnight, and at least every minute |
+| `SaveGoalUseCase`, `DeleteGoalUseCase`, `SetResultUseCase` | Goal with category; delete (notes and photos stay); set or clear the result |
+| `AddNoteUseCase`, `EditNoteUseCase`, `DeleteNoteUseCase`, `DefaultNoteDateUseCase` | Notes |
+| `SetLayoutUseCase`, `SetPicksUseCase` | Layout; the photos each layout shows |
+| `LowerFirstYearUseCase` | Lowers a `firstYear` that lies after the phone's year, when the app opens or returns ([DATA-FORMAT](../03-architecture/DATA-FORMAT.md)) |
+| `GetCurrentMonthUseCase` | The phone's month |
+
+- **Observing:** `LibraryRepository.state` is what was last read from the file or committed, set under the writer lock. It is never `DataStore.data`, and a refused or failed edit leaves it as it was.
+- **Writing:** every change is an `edit` through the single writer and applies to the latest stored month. A change returns `Saved`, `Refused` with a fixed reason, or `Failed`; none holds user content. A month left with no goal, photo or note is taken out.
+- **Month not started** (MON-6): the result and note use cases refuse, by `Clock`.
+- **Layout of an empty month:** it is not stored. `EmptyMonthLayouts` keeps it in memory, for a month that never had content or lost it, until the process ends; the first goal or note stores it. Photo import (B04) must take it the same way, and restore and Delete all (B10, B18) have to clear it.
+- `:domain` depends on `kotlinx-coroutines-core` for `Flow`, the version the app already ships.
 
 ## Files on the phone
 | Place | Content | Phone transfer |

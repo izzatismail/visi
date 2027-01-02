@@ -15,6 +15,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -68,6 +71,10 @@ class LibraryStore internal constructor(
     private val gate = LibraryGate()
     private val startMutex = Mutex()
     private var started = false
+
+    // Set only under the writer lock, so it follows the file in order. Never from DataStore.data.
+    private val published = MutableStateFlow<LibraryState?>(null)
+    override val state: StateFlow<LibraryState?> = published.asStateFlow()
 
     private val dataStore: DataStore<Library?> =
         DataStoreFactory.create(
@@ -211,7 +218,9 @@ class LibraryStore internal constructor(
     private suspend fun snapshot(): Library? = inApp { gate.write { (read() as? LibraryState.Loaded)?.library } }
 
     // Only under the writer lock, like everything below.
-    private suspend fun read(): LibraryState {
+    private suspend fun read(): LibraryState = readFile().also { published.value = it }
+
+    private suspend fun readFile(): LibraryState {
         val existed = presence.exists(file) ?: return LibraryState.ReadFailed
         if (!existed) {
             if (setupDone()) return LibraryState.Missing
@@ -277,7 +286,8 @@ class LibraryStore internal constructor(
                     LibraryJson.exactForm(changed)
                 }
             syncAfterSave(andParent = false)
-            SaveResult.Saved(checkNotNull(stored))
+            published.value = LibraryState.Loaded(checkNotNull(stored))
+            SaveResult.Saved(stored)
         } catch (refusal: Refusal) {
             SaveResult.Refused(refusal.check)
         } catch (cancellation: CancellationException) {
